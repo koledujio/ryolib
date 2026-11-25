@@ -8,8 +8,10 @@ The library is the repository's top-level project, there's a demo application in
 
 ```
 CMakeLists.txt        library project and target definition
-include/ryolib/       public headers
+include/ryolib/       public C++ headers
+include/ryolibc/      public C ABI headers
 src/                  library implementation and built-in shaders
+src/binding_c/        C ABI to C++ bridge implementation
 cmake/                platform/backend CMake modules
 examples/             example application, assets and build helpers
 examples/build-*.sh   convenience scripts for the example app
@@ -104,6 +106,26 @@ FetchContent_MakeAvailable(ryolib)
 
 target_link_libraries(myproject PRIVATE ryolib::ryolib)
 ```
+
+### Using the C binding
+
+`ryolibc` is a flat C ABI over ryolib. It uses opaque handles, `RYBOOL` return
+values and `ryo_error_get()` for diagnostics, so it can be consumed from C,
+C++, C#, Rust, Zig, Swift and other languages with C FFI.
+
+```cmake
+add_subdirectory(third_party/ryolib)
+
+add_executable(myproject src/main.c)
+target_link_libraries(myproject PRIVATE ryolibc::ryolibc)
+```
+
+Public headers are under `include/ryolibc/`. Include `<ryolibc/ryolib.h>` for
+the umbrella header, or include only the subsystem headers you need. The C++
+implementation stays private behind the shared or static library.
+
+Set `RYOLIBC_BUILD_SHARED=ON` to build a `.dylib`, `.so` or `.dll` instead of a
+static library. Shared builds are not supported on Vita.
 
 ### Assets and application packaging
 
@@ -218,6 +240,7 @@ It is made up out of 4 letters and 5 digits.
 | `RYOLIB_OUTPUT_DIR` | `${CMAKE_BINARY_DIR}/dist` | Folder where `ryolib_package_app()` writes final executables, bundles and VPKs. |
 | `RYO_DEBUG` | `ON` in `Debug`, otherwise `OFF` | Compile in debug assertions that abort on invalid use. |
 | `RYO_SAFETY` | `ON` | Compile in runtime safety checks that report an error and return instead of crashing. |
+| `RYOLIBC_BUILD_SHARED` | `OFF` | Build `ryolibc` as a shared library instead of a static library. |
 
 ## Supported platforms
 

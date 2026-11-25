@@ -36,6 +36,19 @@ option(RYO_SAFETY
     ON
 )
 
+option(RYOLIBC_BUILD_SHARED
+    "Build the C binding as a shared library instead of a static library"
+    OFF
+)
+
+if(RYOLIBC_BUILD_SHARED)
+    if(VITA)
+        message(FATAL_ERROR "[ryolibc] Shared builds are not supported on Vita")
+    endif()
+
+    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 set(RYOLIB_OUTPUT_DIR "${CMAKE_BINARY_DIR}/dist" CACHE STRING
     "Directory for final application outputs (executables, bundles, VPKs)"
 )
@@ -70,6 +83,62 @@ if(NOT VITA)
         POSITION_INDEPENDENT_CODE ON
     )
 endif()
+
+if(RYOLIBC_BUILD_SHARED)
+    set_target_properties(ryolib PROPERTIES
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+    )
+endif()
+
+set(RYOLIBC_SOURCES
+    src/binding_c/ryo.cpp
+    src/binding_c/debug.cpp
+    src/binding_c/math.cpp
+    src/binding_c/audio.cpp
+    src/binding_c/image.cpp
+    src/binding_c/text.cpp
+    src/binding_c/windowing.cpp
+    src/binding_c/graphics.cpp
+)
+
+if(RYOLIBC_BUILD_SHARED)
+    add_library(ryolibc SHARED ${RYOLIBC_SOURCES})
+    target_compile_definitions(ryolibc PRIVATE RYOLIBC_BUILD)
+    set_target_properties(ryolibc PROPERTIES
+        CXX_VISIBILITY_PRESET hidden
+        VISIBILITY_INLINES_HIDDEN ON
+    )
+
+    if(APPLE)
+        set_target_properties(ryolibc PROPERTIES
+            LINK_OPTIONS "-Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/cmake/binding_c/exports_apple.txt"
+        )
+    endif()
+else()
+    add_library(ryolibc STATIC ${RYOLIBC_SOURCES})
+    target_compile_definitions(ryolibc PUBLIC RYOLIBC_STATIC)
+endif()
+
+add_library(ryolibc::ryolibc ALIAS ryolibc)
+
+if(VITA)
+    set(RYOLIBC_PIC OFF)
+else()
+    set(RYOLIBC_PIC ON)
+endif()
+
+set_target_properties(ryolibc PROPERTIES
+    LINKER_LANGUAGE CXX
+    POSITION_INDEPENDENT_CODE ${RYOLIBC_PIC}
+)
+
+target_include_directories(ryolibc PUBLIC
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+    $<INSTALL_INTERFACE:include>
+)
+
+target_link_libraries(ryolibc PRIVATE ryolib)
 
 # Make sure consumers compile with at least the same C++ standard.
 target_compile_features(ryolib PUBLIC cxx_std_17)
