@@ -17,6 +17,19 @@ set(CMAKE_CXX_EXTENSIONS ON)
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/../cmake")
 
 # Add ryolib
+include(Options)
+
+set(RYO_SAFETY OFF CACHE BOOL "" FORCE)
+set(RYOLIB_BUILD_C_BINDING OFF CACHE BOOL "" FORCE)
+set(RYOLIBC_BUILD_SHARED OFF CACHE BOOL "" FORCE)
+set(RYOLIB_COMBINED_SHARED OFF CACHE BOOL "" FORCE)
+
+if(NOT VITA)
+    set(RYOLIB_BUILD_SHARED ON CACHE BOOL "" FORCE)
+    set(RYO_SDL3_DYNAMIC ON CACHE BOOL "" FORCE)
+    set(RYO_SDL3_TTF_DYNAMIC ON CACHE BOOL "" FORCE)
+    set(RYO_SDL3_MIXER_DYNAMIC ON CACHE BOOL "" FORCE)
+endif()
 
 add_subdirectory("${CMAKE_CURRENT_SOURCE_DIR}/.." ryolib_examples)
 
@@ -62,7 +75,9 @@ elseif(WIN32)
         set_property(TARGET RyolibExamplesApp PROPERTY WIN32_EXECUTABLE TRUE)
     endif()
 
-    target_link_options(RyolibExamplesApp PRIVATE -static -static-libgcc -static-libstdc++)
+    if(NOT RYOLIB_BUILD_SHARED)
+        target_link_options(RyolibExamplesApp PRIVATE -static -static-libgcc -static-libstdc++)
+    endif()
 endif()
 
 ryolib_add_assets(RyolibExamplesApp ASSETS_DIR "${EXAMPLE_ASSETS_DIR}")

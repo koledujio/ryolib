@@ -124,8 +124,13 @@ Public headers are under `include/ryolibc/`. Include `<ryolibc/ryolib.h>` for
 the umbrella header, or include only the subsystem headers you need. The C++
 implementation stays private behind the shared or static library.
 
-Set `RYOLIBC_BUILD_SHARED=ON` to build a `.dylib`, `.so` or `.dll` instead of a
-static library. Shared builds are not supported on Vita.
+Set `RYOLIB_BUILD_C_BINDING=OFF` to omit the C ABI target entirely. Set
+`RYOLIBC_BUILD_SHARED=ON` to build a `.dylib`, `.so` or `.dll` instead of a
+static library, or `RYOLIB_BUILD_SHARED=ON` to make the C++ library shared.
+When both shared options are enabled, `RYOLIB_COMBINED_SHARED=ON` builds a
+single shared library containing both the C++ API and C ABI; the CMake targets
+`ryolib::ryolib` and `ryolibc::ryolibc` then point to that library.
+Shared builds are not supported on Vita.
 
 ### Assets and application packaging
 
@@ -235,12 +240,26 @@ It is made up out of 4 letters and 5 digits.
 
 ## CMake options
 
+Options are declared in `cmake/Options.cmake`.
+
 | Option | Default | Description |
 | --- | --- | --- |
 | `RYOLIB_OUTPUT_DIR` | `${CMAKE_BINARY_DIR}/dist` | Folder where `ryolib_package_app()` writes final executables, bundles and VPKs. |
 | `RYO_DEBUG` | `ON` in `Debug`, otherwise `OFF` | Compile in debug assertions that abort on invalid use. |
 | `RYO_SAFETY` | `ON` | Compile in runtime safety checks that report an error and return instead of crashing. |
+| `RYOLIB_BUILD_C_BINDING` | `ON` | Build the `ryolibc` C ABI target. |
+| `RYOLIB_BUILD_SHARED` | `OFF` | Build `ryolib` as a shared library instead of a static library. |
 | `RYOLIBC_BUILD_SHARED` | `OFF` | Build `ryolibc` as a shared library instead of a static library. |
+| `RYOLIB_COMBINED_SHARED` | `OFF` | When both shared options are enabled, build one shared library containing both APIs. |
+| `RYO_SDL3_DYNAMIC` | `OFF` | Link SDL3 dynamically instead of statically. |
+| `RYO_SDL3_TTF_DYNAMIC` | `OFF` | Link SDL3_ttf dynamically instead of statically; enables `RYO_SDL3_DYNAMIC`. |
+| `RYO_SDL3_MIXER_DYNAMIC` | `OFF` | Link SDL3_mixer dynamically instead of statically; enables `RYO_SDL3_DYNAMIC`. |
+| `RYO_SDL3_TAG` | `release-3.4.20` | SDL3 git tag/revision used by `FetchContent`. |
+| `RYO_SDL3_TTF_TAG` | `release-3.2.2` | SDL3_ttf git tag/revision used by `FetchContent`. |
+| `RYO_SDL3_MIXER_TAG` | `release-3.2.4` | SDL3_mixer git tag/revision used by `FetchContent`. |
+
+Dynamic backend linking is currently limited to desktop platforms. Shared
+libraries are not supported on Vita.
 
 ## Supported platforms
 

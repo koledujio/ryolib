@@ -16,51 +16,13 @@ set(CMAKE_CXX_EXTENSIONS ON)
 
 list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 
-# Options
+include(Options)
+include(DynamicLinking)
 
-if(NOT DEFINED RYO_DEBUG)
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug")
-        set(_ryolib_debug_default ON)
-    else()
-        set(_ryolib_debug_default OFF)
-    endif()
-endif()
+_ryolib_validate_options()
 
-option(RYO_DEBUG
-    "Enable ryolib debug assertions (abort on invalid use)"
-    ${_ryolib_debug_default}
-)
-
-option(RYO_SAFETY
-    "Enable ryolib runtime safety checks (report an error and return instead of crashing)"
-    ON
-)
-
-option(RYOLIBC_BUILD_SHARED
-    "Build the C binding as a shared library instead of a static library"
-    OFF
-)
-
-if(RYOLIBC_BUILD_SHARED)
-    if(VITA)
-        message(FATAL_ERROR "[ryolibc] Shared builds are not supported on Vita")
-    endif()
-
+if(RYOLIB_BUILD_SHARED OR (RYOLIB_BUILD_C_BINDING AND RYOLIBC_BUILD_SHARED))
     set(CMAKE_POSITION_INDEPENDENT_CODE ON)
-endif()
-
-set(RYOLIB_OUTPUT_DIR "${CMAKE_BINARY_DIR}/dist" CACHE STRING
-    "Directory for final application outputs (executables, bundles, VPKs)"
-)
-
-get_property(_ryolib_output_dir_type CACHE RYOLIB_OUTPUT_DIR PROPERTY TYPE)
-
-if(_ryolib_output_dir_type STREQUAL "PATH"
-   AND "${RYOLIB_OUTPUT_DIR}" STREQUAL "${CMAKE_BINARY_DIR}")
-    set(RYOLIB_OUTPUT_DIR "${CMAKE_BINARY_DIR}/dist" CACHE STRING
-        "Directory for final application outputs (executables, bundles, VPKs)"
-        FORCE
-    )
 endif()
 
 # Library
@@ -73,24 +35,6 @@ set(RYOLIB_SOURCES
     src/debug/error/error.cpp
 )
 
-add_library(ryolib STATIC ${RYOLIB_SOURCES})
-add_library(ryolib::ryolib ALIAS ryolib)
-
-# PIC is unnecessary for a static library, and the Vita ELF loader cannot
-# handle the R_ARM_BASE_PREL/GOT relocations that -fPIC generates.
-if(NOT VITA)
-    set_target_properties(ryolib PROPERTIES
-        POSITION_INDEPENDENT_CODE ON
-    )
-endif()
-
-if(RYOLIBC_BUILD_SHARED)
-    set_target_properties(ryolib PROPERTIES
-        CXX_VISIBILITY_PRESET hidden
-        VISIBILITY_INLINES_HIDDEN ON
-    )
-endif()
-
 set(RYOLIBC_SOURCES
     src/binding_c/ryo.cpp
     src/binding_c/debug.cpp
@@ -102,43 +46,102 @@ set(RYOLIBC_SOURCES
     src/binding_c/graphics.cpp
 )
 
-if(RYOLIBC_BUILD_SHARED)
-    add_library(ryolibc SHARED ${RYOLIBC_SOURCES})
-    target_compile_definitions(ryolibc PRIVATE RYOLIBC_BUILD)
-    set_target_properties(ryolibc PROPERTIES
+_ryolib_combined_shared_enabled(_ryolib_combined_shared)
+
+if(_ryolib_combined_shared)
+    add_library(ryolib SHARED ${RYOLIB_SOURCES} ${RYOLIBC_SOURCES})
+    target_compile_definitions(ryolib PRIVATE RYOLIB_BUILD RYOLIBC_BUILD)
+
+    if(WIN32)
+        set_target_properties(ryolib PROPERTIES
+            WINDOWS_EXPORT_ALL_SYMBOLS ON
+        )
+
+        if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+            target_link_options(ryolib PRIVATE -Wl,--export-all-symbols)
+        endif()
+    endif()
+
+    add_library(ryolib::ryolib ALIAS ryolib)
+    add_library(ryolibc::ryolibc ALIAS ryolib)
+    _ryolib_register_shared_library(ryolib)
+else()
+    if(RYOLIB_BUILD_SHARED)
+        add_library(ryolib SHARED ${RYOLIB_SOURCES})
+        target_compile_definitions(ryolib PRIVATE RYOLIB_BUILD)
+
+        if(WIN32)
+            set_target_properties(ryolib PROPERTIES
+                WINDOWS_EXPORT_ALL_SYMBOLS ON
+            )
+        endif()
+
+        _ryolib_register_shared_library(ryolib)
+    else()
+        add_library(ryolib STATIC ${RYOLIB_SOURCES})
+    endif()
+
+    add_library(ryolib::ryolib ALIAS ryolib)
+
+    if(RYOLIB_BUILD_C_BINDING)
+        if(RYOLIBC_BUILD_SHARED)
+            add_library(ryolibc SHARED ${RYOLIBC_SOURCES})
+            target_compile_definitions(ryolibc PRIVATE RYOLIBC_BUILD)
+            set_target_properties(ryolibc PROPERTIES
+                CXX_VISIBILITY_PRESET hidden
+                VISIBILITY_INLINES_HIDDEN ON
+            )
+
+            if(APPLE)
+                set_target_properties(ryolibc PROPERTIES
+                    LINK_OPTIONS "-Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/cmake/binding_c/exports_apple.txt"
+                )
+            elseif(WIN32 AND CMAKE_CXX_COMPILER_ID STREQUAL "GNU")
+                target_link_options(ryolibc PRIVATE -Wl,--exclude-all-symbols)
+            endif()
+
+            _ryolib_register_shared_library(ryolibc)
+        else()
+            add_library(ryolibc STATIC ${RYOLIBC_SOURCES})
+            target_compile_definitions(ryolibc PUBLIC RYOLIBC_STATIC)
+        endif()
+
+        add_library(ryolibc::ryolibc ALIAS ryolibc)
+
+        if(VITA)
+            set(RYOLIBC_PIC OFF)
+        else()
+            set(RYOLIBC_PIC ON)
+        endif()
+
+        set_target_properties(ryolibc PROPERTIES
+            LINKER_LANGUAGE CXX
+            POSITION_INDEPENDENT_CODE ${RYOLIBC_PIC}
+        )
+
+        target_include_directories(ryolibc PUBLIC
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+            $<INSTALL_INTERFACE:include>
+        )
+
+        target_link_libraries(ryolibc PRIVATE ryolib)
+    endif()
+endif()
+
+# PIC is unnecessary for a static library, and the Vita ELF loader cannot
+# handle the R_ARM_BASE_PREL/GOT relocations that -fPIC generates.
+if(NOT VITA)
+    set_target_properties(ryolib PROPERTIES
+        POSITION_INDEPENDENT_CODE ON
+    )
+endif()
+
+if(RYOLIB_BUILD_C_BINDING AND RYOLIBC_BUILD_SHARED AND NOT RYOLIB_BUILD_SHARED)
+    set_target_properties(ryolib PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON
     )
-
-    if(APPLE)
-        set_target_properties(ryolibc PROPERTIES
-            LINK_OPTIONS "-Wl,-exported_symbols_list,${CMAKE_CURRENT_SOURCE_DIR}/cmake/binding_c/exports_apple.txt"
-        )
-    endif()
-else()
-    add_library(ryolibc STATIC ${RYOLIBC_SOURCES})
-    target_compile_definitions(ryolibc PUBLIC RYOLIBC_STATIC)
 endif()
-
-add_library(ryolibc::ryolibc ALIAS ryolibc)
-
-if(VITA)
-    set(RYOLIBC_PIC OFF)
-else()
-    set(RYOLIBC_PIC ON)
-endif()
-
-set_target_properties(ryolibc PROPERTIES
-    LINKER_LANGUAGE CXX
-    POSITION_INDEPENDENT_CODE ${RYOLIBC_PIC}
-)
-
-target_include_directories(ryolibc PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-    $<INSTALL_INTERFACE:include>
-)
-
-target_link_libraries(ryolibc PRIVATE ryolib)
 
 # Make sure consumers compile with at least the same C++ standard.
 target_compile_features(ryolib PUBLIC cxx_std_17)

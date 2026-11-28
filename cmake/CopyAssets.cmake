@@ -2,6 +2,8 @@
 
 include_guard(GLOBAL)
 
+include(DynamicLinking)
+
 function(_ryolib_target_is_bundle TARGET_NAME OUT_VAR)
     get_target_property(_bundle ${TARGET_NAME} MACOSX_BUNDLE)
 
@@ -129,6 +131,84 @@ function(_ryolib_stage_runtime_shaders TARGET_NAME)
 
     set_target_properties(${TARGET_NAME} PROPERTIES
         RYOLIB_RUNTIME_SHADERS_STAGED TRUE
+    )
+endfunction()
+
+function(_ryolib_configure_app_rpath TARGET_NAME)
+    if(NOT APPLE OR IOS)
+        return()
+    endif()
+
+    _ryolib_target_is_bundle(${TARGET_NAME} _is_bundle)
+
+    if(_is_bundle)
+        set(_rpath "@executable_path/../Frameworks")
+    else()
+        set(_rpath "@executable_path")
+    endif()
+
+    get_target_property(_build_rpath ${TARGET_NAME} BUILD_RPATH)
+    if(NOT _build_rpath)
+        set(_build_rpath "")
+    endif()
+    list(APPEND _build_rpath "${_rpath}")
+    list(REMOVE_DUPLICATES _build_rpath)
+
+    get_target_property(_install_rpath ${TARGET_NAME} INSTALL_RPATH)
+    if(NOT _install_rpath)
+        set(_install_rpath "")
+    endif()
+    list(APPEND _install_rpath "${_rpath}")
+    list(REMOVE_DUPLICATES _install_rpath)
+
+    set_target_properties(${TARGET_NAME} PROPERTIES
+        MACOSX_RPATH ON
+        BUILD_RPATH "${_build_rpath}"
+        INSTALL_RPATH "${_install_rpath}"
+    )
+endfunction()
+
+function(_ryolib_stage_shared_libraries TARGET_NAME)
+    if(VITA)
+        return()
+    endif()
+
+    _ryolib_shared_libraries(_libraries)
+    if(NOT _libraries)
+        return()
+    endif()
+
+    get_target_property(_already_staged ${TARGET_NAME} RYOLIB_SHARED_LIBRARIES_STAGED)
+    if(_already_staged)
+        return()
+    endif()
+
+    _ryolib_target_is_bundle(${TARGET_NAME} _is_bundle)
+
+    if(_is_bundle)
+        set(_destination "$<TARGET_FILE_DIR:${TARGET_NAME}>/../Frameworks")
+    else()
+        set(_destination "$<TARGET_FILE_DIR:${TARGET_NAME}>")
+    endif()
+
+    foreach(_library IN LISTS _libraries)
+        add_custom_command(
+            TARGET ${TARGET_NAME} POST_BUILD
+            COMMAND ${CMAKE_COMMAND}
+                "-DRYOLIB_SOURCE_PATTERN=$<TARGET_FILE_DIR:${_library}>/$<TARGET_FILE_PREFIX:${_library}>$<TARGET_FILE_BASE_NAME:${_library}>*"
+                "-DRYOLIB_DESTINATION_DIR=${_destination}"
+                -P "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/CopySharedLibrary.cmake"
+            COMMENT "Copying shared libraries for $<TARGET_FILE_NAME:${_library}> to ${_destination}"
+            VERBATIM
+        )
+    endforeach()
+
+    if(WIN32)
+        _ryolib_stage_mingw_runtime(${TARGET_NAME} "${_destination}")
+    endif()
+
+    set_target_properties(${TARGET_NAME} PROPERTIES
+        RYOLIB_SHARED_LIBRARIES_STAGED TRUE
     )
 endfunction()
 
@@ -409,6 +489,8 @@ function(ryolib_package_app TARGET_NAME)
     endif()
 
     _ryolib_stage_runtime_shaders(${TARGET_NAME})
+    _ryolib_configure_app_rpath(${TARGET_NAME})
+    _ryolib_stage_shared_libraries(${TARGET_NAME})
 
     if(VITA)
         _ryolib_package_vita(

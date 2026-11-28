@@ -1,3 +1,5 @@
+include(DynamicLinking)
+
 function(setup_sdl_backend TARGET_NAME)
     file(GLOB_RECURSE SDL_SOURCES CONFIGURE_DEPENDS
         "src/backend/windowing/sdl/*.cpp"
@@ -22,13 +24,19 @@ function(setup_sdl_backend TARGET_NAME)
         set(SDL_TEST  OFF CACHE BOOL "" FORCE)
         set(SDL_EXAMPLES OFF CACHE BOOL "" FORCE)
         set(SDL_INSTALL OFF CACHE BOOL "" FORCE)
-        set(SDL_SHARED OFF CACHE BOOL "" FORCE)
-        set(SDL_STATIC ON CACHE BOOL "" FORCE)
+
+        if(RYO_SDL3_DYNAMIC)
+            set(SDL_SHARED ON CACHE BOOL "" FORCE)
+            set(SDL_STATIC OFF CACHE BOOL "" FORCE)
+        else()
+            set(SDL_SHARED OFF CACHE BOOL "" FORCE)
+            set(SDL_STATIC ON CACHE BOOL "" FORCE)
+        endif()
 
         FetchContent_Declare(
             SDL3
             GIT_REPOSITORY https://github.com/libsdl-org/SDL
-            GIT_TAG release-3.4.14
+            GIT_TAG ${RYO_SDL3_TAG}
         )
 
         FetchContent_MakeAvailable(SDL3)
@@ -42,7 +50,15 @@ function(setup_sdl_backend TARGET_NAME)
         target_include_directories(${TARGET_NAME} BEFORE PUBLIC "${SDL3_SOURCE_DIR}/include")
     endif()
 
-    if(TARGET SDL3::SDL3-static)
+    if(RYO_SDL3_DYNAMIC)
+        if(TARGET SDL3::SDL3-shared)
+            set(RYOLIB_SDL3_TARGET SDL3::SDL3-shared)
+        elseif(TARGET SDL3::SDL3)
+            set(RYOLIB_SDL3_TARGET SDL3::SDL3)
+        else()
+            message(FATAL_ERROR "[ryolib] Dynamic SDL3 requested but no shared SDL3 target exists")
+        endif()
+    elseif(TARGET SDL3::SDL3-static)
         set(RYOLIB_SDL3_TARGET SDL3::SDL3-static)
     elseif(TARGET SDL3::SDL3)
         set(RYOLIB_SDL3_TARGET SDL3::SDL3)
@@ -51,4 +67,8 @@ function(setup_sdl_backend TARGET_NAME)
     endif()
 
     target_link_libraries(${TARGET_NAME} PUBLIC ${RYOLIB_SDL3_TARGET})
+
+    if(RYO_SDL3_DYNAMIC)
+        _ryolib_register_shared_library(${RYOLIB_SDL3_TARGET})
+    endif()
 endfunction()
