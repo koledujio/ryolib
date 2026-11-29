@@ -149,20 +149,32 @@ namespace ryo {
     bool Sound::play() {
         RYO_ENSURE(valid(), false, "Invalid sound");
 
-        if (MIX_TrackPaused(internal->track)) {
-            if (!MIX_ResumeTrack(internal->track)) {
-                error_set("Failed to resume sound: %s", SDL_GetError());
-                return false;
-            }
-        } else {
-            if (MIX_TrackPlaying(internal->track)) {
-                return true;
-            }
+        if (!MIX_StopTrack(internal->track, 0)) {
+            error_set("Failed to stop sound: %s", SDL_GetError());
+            return false;
+        }
 
-            if (!MIX_PlayTrack(internal->track, 0)) {
-                error_set("Failed to play sound: %s", SDL_GetError());
-                return false;
-            }
+        if (!MIX_PlayTrack(internal->track, 0)) {
+            error_set("Failed to play sound: %s", SDL_GetError());
+            return false;
+        }
+
+        return true;
+    }
+
+    bool Sound::resume() {
+        RYO_ENSURE(valid(), false, "Invalid sound");
+
+        if (MIX_TrackPlaying(internal->track))
+            return true;
+
+        bool started = MIX_TrackPaused(internal->track)
+            ? MIX_ResumeTrack(internal->track)
+            : MIX_PlayTrack(internal->track, 0);
+
+        if (!started) {
+            error_set("Failed to resume sound: %s", SDL_GetError());
+            return false;
         }
 
         return true;
@@ -170,6 +182,9 @@ namespace ryo {
 
     bool Sound::pause() {
         RYO_ENSURE(valid(), false, "Invalid sound");
+
+        if (!MIX_TrackPlaying(internal->track))
+            return true;
 
         if (!MIX_PauseTrack(internal->track)) {
             error_set("Failed to pause sound: %s", SDL_GetError());

@@ -13,6 +13,7 @@ namespace ryo {
     bool Sound::valid() const {return true;}
 
     bool Sound::play() {return true;}
+    bool Sound::resume() {return true;}
     bool Sound::pause() {return true;}
     bool Sound::stop() {return true;}
 

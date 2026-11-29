@@ -91,7 +91,7 @@ public:
                     if (m_playing)
                         m_sound->pause();
                     else
-                        m_sound->play();
+                        m_sound->resume();
 
                     m_playing = !m_playing;
                 }
@@ -103,7 +103,7 @@ public:
                     if (m_playing)
                         m_sound->pause();
                     else
-                        m_sound->play();
+                        m_sound->resume();
 
                     m_playing = !m_playing;
                 }

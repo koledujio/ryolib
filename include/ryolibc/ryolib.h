@@ -8,7 +8,7 @@ extern "C" {
 #endif
 
 #define RYOLIBC_ABI_VERSION_MAJOR 0
-#define RYOLIBC_ABI_VERSION_MINOR 2
+#define RYOLIBC_ABI_VERSION_MINOR 3
 
 RYOLIBC_API int ryo_abi_version_get_major(void);
 RYOLIBC_API int ryo_abi_version_get_minor(void);

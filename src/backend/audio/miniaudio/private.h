@@ -14,6 +14,17 @@ namespace ryo {
 
     struct InternalSound {
         ma_sound* sound = nullptr;
+        bool started = false;
+        bool paused = false;
+    };
+
+    struct InternalAudioStream {
+        ma_pcm_rb* ring = nullptr;
+        ma_sound* sound = nullptr;
+        ma_format format = ma_format_s16;
+        ma_uint32 channels = 0;
+        bool started = false;
+        bool paused = false;
     };
 
     ma_uint32 _sound_get_flags(SoundLoadType loadType);

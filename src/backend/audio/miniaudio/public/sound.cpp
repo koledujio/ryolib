@@ -100,22 +100,47 @@ namespace ryo {
     bool Sound::play() {
         RYO_ENSURE(valid(), false, "Invalid sound");
 
-        ma_result seekResult = MA_SUCCESS;
-        if (ma_sound_at_end(internal->sound)) {
-            seekResult = ma_sound_seek_to_pcm_frame(internal->sound, 0);
+        ma_result result = ma_sound_stop(internal->sound);
+        if (result != MA_SUCCESS) {
+            error_set("Failed to stop sound: %s", ma_result_description(result));
+            return false;
         }
 
-        ma_result result = ma_sound_start(internal->sound);
-        if (result != MA_SUCCESS && seekResult != MA_SUCCESS) {
-            error_set("Failed to seek sound to beginning and start sound: %s & %s", ma_result_description(seekResult), ma_result_description(result));
+        result = ma_sound_seek_to_pcm_frame(internal->sound, 0);
+        if (result != MA_SUCCESS) {
+            error_set("Failed to seek sound to beginning: %s", ma_result_description(result));
             return false;
-        } else if (result == MA_SUCCESS && seekResult != MA_SUCCESS) {
-            error_set("Failed to seek sound to beginning: %s", ma_result_description(seekResult));
-            return false;
-        } else if (result != MA_SUCCESS && seekResult == MA_SUCCESS) {
+        }
+
+        result = ma_sound_start(internal->sound);
+        if (result != MA_SUCCESS) {
             error_set("Failed to start sound: %s", ma_result_description(result));
             return false;
         }
+
+        internal->started = true;
+        internal->paused = false;
+
+        return true;
+    }
+
+    bool Sound::resume() {
+        RYO_ENSURE(valid(), false, "Invalid sound");
+
+        if (ma_sound_is_playing(internal->sound))
+            return true;
+
+        if (!internal->paused)
+            return play();
+
+        ma_result result = ma_sound_start(internal->sound);
+        if (result != MA_SUCCESS) {
+            error_set("Failed to resume sound: %s", ma_result_description(result));
+            return false;
+        }
+
+        internal->started = true;
+        internal->paused = false;
 
         return true;
     }
@@ -123,12 +148,16 @@ namespace ryo {
     bool Sound::pause() {
         RYO_ENSURE(valid(), false, "Invalid sound");
 
-        ma_result result = ma_sound_stop(internal->sound);
+        if (!ma_sound_is_playing(internal->sound))
+            return true;
 
+        ma_result result = ma_sound_stop(internal->sound);
         if (result != MA_SUCCESS) {
             error_set("Failed to pause sound: %s", ma_result_description(result));
             return false;
         }
+
+        internal->paused = true;
 
         return true;
     }
@@ -144,9 +173,12 @@ namespace ryo {
 
         result = ma_sound_seek_to_pcm_frame(internal->sound, 0);
         if (result != MA_SUCCESS) {
-            error_set("Failed to seek sound to beginning", ma_result_description(result));
+            error_set("Failed to seek sound to beginning: %s", ma_result_description(result));
             return false;
         }
+
+        internal->started = false;
+        internal->paused = false;
 
         return true;
     }

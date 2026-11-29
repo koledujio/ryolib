@@ -15,6 +15,7 @@
 #include "demos/text/text.h"
 #include "demos/text_fallback_font/text_fallback_font.h"
 #include "demos/sound_effect/sound_effect.h"
+#include "demos/pcm_stream/pcm_stream.h"
 #include "demos/music/music.h"
 #include "demos/render_target/render_target.h"
 #include "demos/depth_test/depth_test.h"
@@ -374,6 +375,7 @@ int main(int argc, char* argv[]) {
     demos.push_back(std::make_unique<TextDemo>());
     demos.push_back(std::make_unique<TextFallbackFontDemo>());
     demos.push_back(std::make_unique<SoundEffectDemo>());
+    demos.push_back(std::make_unique<PcmStreamDemo>());
     demos.push_back(std::make_unique<MusicDemo>());
     demos.push_back(std::make_unique<RenderTargetDemo>());
     demos.push_back(std::make_unique<DepthTestDemo>());
