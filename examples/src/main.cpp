@@ -10,6 +10,7 @@
 #include "demos/draw_image/draw_image.h"
 #include "demos/draw_image_transparency/draw_image_transparency.h"
 #include "demos/draw_texture/draw_texture.h"
+#include "demos/dynamic_texture/dynamic_texture.h"
 #include "demos/draw_mesh/draw_mesh.h"
 #include "demos/text/text.h"
 #include "demos/text_fallback_font/text_fallback_font.h"
@@ -214,7 +215,8 @@ static void menu_init(MenuState& menu, const ryo::Renderer& renderer, const ryo:
 
         void* pixels = nullptr;
         if (font.pixels_render_line(title.c_str(), textColor, item.textWidth, item.textHeight, pixels)) {
-            item.texture = new ryo::Texture(renderer, pixels, item.textWidth, item.textHeight);
+            ryo::TextureDesc desc{static_cast<unsigned int>(item.textWidth), static_cast<unsigned int>(item.textHeight), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, pixels};
+            item.texture = new ryo::Texture(renderer, desc);
             font.pixels_free(pixels);
         }
 
@@ -365,6 +367,7 @@ int main(int argc, char* argv[]) {
     demos.push_back(std::make_unique<DrawImageDemo>());
     demos.push_back(std::make_unique<DrawImageTransparencyDemo>());
     demos.push_back(std::make_unique<DrawTextureDemo>());
+    demos.push_back(std::make_unique<DynamicTextureDemo>());
     demos.push_back(std::make_unique<DrawMeshDemo>());
     demos.push_back(std::make_unique<TextDemo>());
     demos.push_back(std::make_unique<TextFallbackFontDemo>());

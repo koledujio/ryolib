@@ -80,6 +80,11 @@ namespace ryo {
 
     struct InternalTexture {
         id<MTLTexture> texture = nil;
+        InternalRenderer* renderer = nullptr;
+        MTLPixelFormat format = MTLPixelFormatRGBA8Unorm;
+        int width = 0;
+        int height = 0;
+        bool updatable = false;
     };
 
     struct InternalBuffer {

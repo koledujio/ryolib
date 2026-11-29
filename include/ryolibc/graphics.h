@@ -57,6 +57,20 @@ typedef struct RyoCamera {
     float farPlane;
 } RyoCamera;
 
+typedef enum RyoTexturePixelFormat {
+    RYO_TEXTURE_PIXEL_FORMAT_RGBA8_UNORM,
+    RYO_TEXTURE_PIXEL_FORMAT_BGRA8_UNORM
+} RyoTexturePixelFormat;
+
+typedef struct RyoTextureDesc {
+    unsigned int width;
+    unsigned int height;
+    RyoTexturePixelFormat format;
+    const void* initialPixels;
+    unsigned int bytesPerRow;
+    RYBOOL updatable;
+} RyoTextureDesc;
+
 typedef enum RyoSamplerType {
     RYO_SAMPLER_TYPE_NEAREST,
     RYO_SAMPLER_TYPE_LINEAR,
@@ -169,9 +183,11 @@ RYOLIBC_API RYBOOL ryo_renderer_draw_rect_color(const RyoRenderer* renderer, Ryo
 RYOLIBC_API RYBOOL ryo_renderer_draw_rect_texture(const RyoRenderer* renderer, const RyoTexture* texture, RyoSamplerType samplerType, RyoColor color, RyoMatrix4 matrix, const RyoDrawSettings* settings);
 RYOLIBC_API RYBOOL ryo_renderer_draw_mesh_texture(const RyoRenderer* renderer, const RyoBuffer* vertexBuffer, const RyoBuffer* indexBuffer, uint32_t indexCount, const RyoTexture* texture, RyoSamplerType samplerType, RyoColor color, RyoMatrix4 matrix, const RyoDrawSettings* settings);
 
-RYOLIBC_API RyoTexture* ryo_texture_create(const RyoRenderer* renderer, const void* pixels, unsigned int width, unsigned int height);
+RYOLIBC_API RyoTexture* ryo_texture_create(const RyoRenderer* renderer, RyoTextureDesc desc);
 RYOLIBC_API void ryo_texture_destroy(RyoTexture* texture);
 RYOLIBC_API RYBOOL ryo_texture_valid(const RyoTexture* texture);
+RYOLIBC_API RYBOOL ryo_texture_update(RyoTexture* texture, const void* pixels, unsigned int bytesPerRow);
+RYOLIBC_API RYBOOL ryo_texture_update_region(RyoTexture* texture, unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow);
 
 RYOLIBC_API RyoBuffer* ryo_buffer_create(const RyoRenderer* renderer, const void* data, size_t size, RyoBufferType type);
 RYOLIBC_API void ryo_buffer_destroy(RyoBuffer* buffer);

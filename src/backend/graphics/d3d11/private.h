@@ -7,6 +7,7 @@
 #include "ryolib/graphics.h"
 
 #include <chrono>
+#include <cstdint>
 #include <d3d11.h>
 #include <dxgi.h>
 
@@ -65,8 +66,12 @@ namespace ryo {
     struct InternalTexture {
         ID3D11Texture2D* texture = nullptr;
         ID3D11ShaderResourceView* srv = nullptr;
+        InternalRenderer* renderer = nullptr;
+        DXGI_FORMAT format = DXGI_FORMAT_R8G8B8A8_UNORM;
+        uint8_t* shadow = nullptr;
         int width = 0;
         int height = 0;
+        bool updatable = false;
     };
 
     struct InternalBuffer {

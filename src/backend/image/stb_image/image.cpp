@@ -30,7 +30,8 @@ namespace ryo {
             return nullptr; // image load prints error already, it has more data about the error
         }
 
-        Texture* texture = new Texture(renderer, pixels, width, height);
+        TextureDesc desc{static_cast<unsigned int>(width), static_cast<unsigned int>(height), TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, pixels};
+        Texture* texture = new Texture(renderer, desc);
         if (!texture->valid()) {
             delete texture;
             error_set("Failed to create texture from image '%s': %s", path, error_get());

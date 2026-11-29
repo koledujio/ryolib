@@ -104,12 +104,15 @@ namespace ryo {
         const Renderer* renderer = nullptr;
 
         SceGxmTexture texture;
+        SceGxmTextureFormat format = SCE_GXM_TEXTURE_FORMAT_A8B8G8R8;
 
         void* mem = nullptr;
         SceUID memId = -1;
 
         uint32_t width = 0;
         uint32_t height = 0;
+        uint32_t stride = 0;
+        bool updatable = false;
     };
 
     struct InternalBuffer {

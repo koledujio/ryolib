@@ -5,6 +5,18 @@
 
 #include <exception>
 
+#define RYO_C_REQUIRE(condition, result)                                         \
+    if (!(condition)) {                                                           \
+        ryo::error_set("Invalid C bridge argument: %s", #condition);              \
+        return result;                                                            \
+    }
+
+#define RYO_C_REQUIRE_VOID(condition)                                            \
+    if (!(condition)) {                                                           \
+        ryo::error_set("Invalid C bridge argument: %s", #condition);              \
+        return;                                                                   \
+    }
+
 #define RYO_C_TRY try {
 #define RYO_C_CATCH(result)                                                      \
     } catch (const std::exception& e) {                                          \

@@ -26,6 +26,17 @@ namespace {
         return result;
     }
 
+    ryo::TextureDesc to_cpp(RyoTextureDesc desc) {
+        ryo::TextureDesc result{};
+        result.width = desc.width;
+        result.height = desc.height;
+        result.format = static_cast<ryo::TexturePixelFormat>(desc.format);
+        result.initialPixels = desc.initialPixels;
+        result.bytesPerRow = desc.bytesPerRow;
+        result.updatable = desc.updatable != RYFALSE;
+        return result;
+    }
+
     ryo::Camera to_cpp(const RyoCamera& camera) {
         ryo::Camera result{};
         result.position = ryo::Vector3{camera.position.x, camera.position.y, camera.position.z};
@@ -68,8 +79,7 @@ extern "C" {
     }
 
     RyoRenderer* ryo_renderer_create_shared(RyoRendererConfig config, const RyoRenderer* renderer) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
@@ -84,8 +94,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_valid(const RyoRenderer* renderer) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Renderer*>(renderer)->valid() ? RYTRUE : RYFALSE;
@@ -93,8 +102,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_resize(RyoRenderer* renderer, unsigned int width, unsigned int height) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Renderer*>(renderer)->resize(width, height) ? RYTRUE : RYFALSE;
@@ -102,8 +110,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_size_get(const RyoRenderer* renderer, unsigned int* outWidth, unsigned int* outHeight) {
-        if (!renderer || !outWidth || !outHeight)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer && outWidth && outHeight, RYFALSE)
 
         RYO_C_TRY
         unsigned int width = 0;
@@ -118,8 +125,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_content_scale_get(RyoRenderer* renderer, float* outScale) {
-        if (!renderer || !outScale)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer && outScale, RYFALSE)
 
         RYO_C_TRY
         float scale = 0.0f;
@@ -132,8 +138,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_content_scale_set(RyoRenderer* renderer, float scale) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Renderer*>(renderer)->content_scale_set(scale) ? RYTRUE : RYFALSE;
@@ -141,8 +146,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_frame_begin(RyoRenderer* renderer) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         reinterpret_cast<ryo::Renderer*>(renderer)->frame_begin();
@@ -151,8 +155,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_frame_end(RyoRenderer* renderer) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Renderer*>(renderer)->frame_end() ? RYTRUE : RYFALSE;
@@ -160,8 +163,7 @@ extern "C" {
     }
 
     float ryo_renderer_frame_time_get(const RyoRenderer* renderer) {
-        if (!renderer)
-            return 0.0f;
+        RYO_C_REQUIRE(renderer, 0.0f)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Renderer*>(renderer)->frame_time_get();
@@ -169,8 +171,7 @@ extern "C" {
     }
 
     RyoPipeline* ryo_renderer_pipeline_builtin_get(const RyoRenderer* renderer, RyoBuiltinPipeline builtinPipeline) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Pipeline& pipeline = reinterpret_cast<const ryo::Renderer*>(renderer)
@@ -180,8 +181,7 @@ extern "C" {
     }
 
     void ryo_renderer_draw_pass_begin(RyoRenderer* renderer, RyoRenderTarget* renderTarget, const RyoColor* clearColor) {
-        if (!renderer)
-            return;
+        RYO_C_REQUIRE_VOID(renderer)
 
         RYO_C_TRY
         ryo::RenderTarget* cppRenderTarget = reinterpret_cast<ryo::RenderTarget*>(renderTarget);
@@ -197,8 +197,7 @@ extern "C" {
     }
 
     void ryo_renderer_draw_pass_end(RyoRenderer* renderer) {
-        if (!renderer)
-            return;
+        RYO_C_REQUIRE_VOID(renderer)
 
         RYO_C_TRY
         reinterpret_cast<ryo::Renderer*>(renderer)->draw_pass_end();
@@ -206,10 +205,8 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_draw_ex(const RyoRenderer* renderer, const RyoDrawCall* draw) {
-        if (!renderer || !draw || !draw->pipeline || !draw->vertexBuffer || !draw->indexBuffer)
-            return RYFALSE;
-        if (draw->textureCount > 0 && (!draw->textures || !draw->samplerTypes))
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer && draw && draw->pipeline && draw->vertexBuffer && draw->indexBuffer, RYFALSE)
+        RYO_C_REQUIRE(draw->textureCount == 0 || (draw->textures && draw->samplerTypes), RYFALSE)
 
         RYO_C_TRY
         std::vector<const ryo::Texture*> textures;
@@ -247,8 +244,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_draw_rect_color(const RyoRenderer* renderer, RyoColor color, RyoMatrix4 matrix, const RyoDrawSettings* settings) {
-        if (!renderer)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera camera;
@@ -260,8 +256,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_draw_rect_texture(const RyoRenderer* renderer, const RyoTexture* texture, RyoSamplerType samplerType, RyoColor color, RyoMatrix4 matrix, const RyoDrawSettings* settings) {
-        if (!renderer || !texture)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer && texture, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera camera;
@@ -277,8 +272,7 @@ extern "C" {
     }
 
     RYBOOL ryo_renderer_draw_mesh_texture(const RyoRenderer* renderer, const RyoBuffer* vertexBuffer, const RyoBuffer* indexBuffer, uint32_t indexCount, const RyoTexture* texture, RyoSamplerType samplerType, RyoColor color, RyoMatrix4 matrix, const RyoDrawSettings* settings) {
-        if (!renderer || !vertexBuffer || !indexBuffer || !texture)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderer && vertexBuffer && indexBuffer && texture, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera camera;
@@ -296,13 +290,12 @@ extern "C" {
         RYO_C_CATCH(RYFALSE)
     }
 
-    RyoTexture* ryo_texture_create(const RyoRenderer* renderer, const void* pixels, unsigned int width, unsigned int height) {
-        if (!renderer)
-            return nullptr;
+    RyoTexture* ryo_texture_create(const RyoRenderer* renderer, RyoTextureDesc desc) {
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
-        return reinterpret_cast<RyoTexture*>(new ryo::Texture(cppRenderer, pixels, width, height));
+        return reinterpret_cast<RyoTexture*>(new ryo::Texture(cppRenderer, to_cpp(desc)));
         RYO_C_CATCH(nullptr)
     }
 
@@ -313,17 +306,31 @@ extern "C" {
     }
 
     RYBOOL ryo_texture_valid(const RyoTexture* texture) {
-        if (!texture)
-            return RYFALSE;
+        RYO_C_REQUIRE(texture, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Texture*>(texture)->valid() ? RYTRUE : RYFALSE;
         RYO_C_CATCH(RYFALSE)
     }
 
+    RYBOOL ryo_texture_update(RyoTexture* texture, const void* pixels, unsigned int bytesPerRow) {
+        RYO_C_REQUIRE(texture, RYFALSE)
+
+        RYO_C_TRY
+        return reinterpret_cast<ryo::Texture*>(texture)->update(pixels, bytesPerRow) ? RYTRUE : RYFALSE;
+        RYO_C_CATCH(RYFALSE)
+    }
+
+    RYBOOL ryo_texture_update_region(RyoTexture* texture, unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow) {
+        RYO_C_REQUIRE(texture, RYFALSE)
+
+        RYO_C_TRY
+        return reinterpret_cast<ryo::Texture*>(texture)->update_region(x, y, width, height, pixels, bytesPerRow) ? RYTRUE : RYFALSE;
+        RYO_C_CATCH(RYFALSE)
+    }
+
     RyoBuffer* ryo_buffer_create(const RyoRenderer* renderer, const void* data, size_t size, RyoBufferType type) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
@@ -340,8 +347,7 @@ extern "C" {
     }
 
     RYBOOL ryo_buffer_valid(const RyoBuffer* buffer) {
-        if (!buffer)
-            return RYFALSE;
+        RYO_C_REQUIRE(buffer, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Buffer*>(buffer)->valid() ? RYTRUE : RYFALSE;
@@ -349,8 +355,7 @@ extern "C" {
     }
 
     RyoPipeline* ryo_pipeline_create(const RyoRenderer* renderer, RyoPipelineDesc desc) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         ryo::PipelineDesc cppDesc{};
@@ -370,8 +375,7 @@ extern "C" {
     }
 
     RYBOOL ryo_pipeline_valid(const RyoPipeline* pipeline) {
-        if (!pipeline)
-            return RYFALSE;
+        RYO_C_REQUIRE(pipeline, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Pipeline*>(pipeline)->valid() ? RYTRUE : RYFALSE;
@@ -379,8 +383,7 @@ extern "C" {
     }
 
     RyoStencil* ryo_stencil_create(const RyoRenderer* renderer) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
@@ -395,8 +398,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_valid(const RyoStencil* stencil) {
-        if (!stencil)
-            return RYFALSE;
+        RYO_C_REQUIRE(stencil, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Stencil*>(stencil)->valid() ? RYTRUE : RYFALSE;
@@ -404,8 +406,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_clear(RyoStencil* stencil) {
-        if (!stencil)
-            return RYFALSE;
+        RYO_C_REQUIRE(stencil, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Stencil*>(stencil)->clear() ? RYTRUE : RYFALSE;
@@ -413,8 +414,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_empty(const RyoStencil* stencil) {
-        if (!stencil)
-            return RYTRUE;
+        RYO_C_REQUIRE(stencil, RYTRUE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Stencil*>(stencil)->empty() ? RYTRUE : RYFALSE;
@@ -422,8 +422,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_draw_rectangle(RyoStencil* stencil, RyoMatrix4 matrix, const RyoCamera* camera) {
-        if (!stencil)
-            return RYFALSE;
+        RYO_C_REQUIRE(stencil, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera cameraStorage;
@@ -438,8 +437,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_draw_rounded_rectangle(RyoStencil* stencil, RyoMatrix4 matrix, float radius, const RyoCamera* camera) {
-        if (!stencil)
-            return RYFALSE;
+        RYO_C_REQUIRE(stencil, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera cameraStorage;
@@ -454,8 +452,7 @@ extern "C" {
     }
 
     RYBOOL ryo_stencil_draw_oval(RyoStencil* stencil, RyoMatrix4 matrix, const RyoCamera* camera) {
-        if (!stencil)
-            return RYFALSE;
+        RYO_C_REQUIRE(stencil, RYFALSE)
 
         RYO_C_TRY
         ryo::Camera cameraStorage;
@@ -470,8 +467,7 @@ extern "C" {
     }
 
     RyoRenderTarget* ryo_render_target_create(const RyoRenderer* renderer, unsigned int width, unsigned int height) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
@@ -486,8 +482,7 @@ extern "C" {
     }
 
     RYBOOL ryo_render_target_valid(const RyoRenderTarget* renderTarget) {
-        if (!renderTarget)
-            return RYFALSE;
+        RYO_C_REQUIRE(renderTarget, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::RenderTarget*>(renderTarget)->valid() ? RYTRUE : RYFALSE;
@@ -495,8 +490,7 @@ extern "C" {
     }
 
     RyoTexture* ryo_render_target_texture_color_get(const RyoRenderTarget* renderTarget) {
-        if (!renderTarget)
-            return nullptr;
+        RYO_C_REQUIRE(renderTarget, nullptr)
 
         RYO_C_TRY
         const ryo::Texture* texture = reinterpret_cast<const ryo::RenderTarget*>(renderTarget)->texture_color_get();
@@ -505,8 +499,7 @@ extern "C" {
     }
 
     RyoTexture* ryo_render_target_texture_depth_get(const RyoRenderTarget* renderTarget) {
-        if (!renderTarget)
-            return nullptr;
+        RYO_C_REQUIRE(renderTarget, nullptr)
 
         RYO_C_TRY
         const ryo::Texture* texture = reinterpret_cast<const ryo::RenderTarget*>(renderTarget)->texture_depth_get();

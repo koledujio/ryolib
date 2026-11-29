@@ -5,8 +5,7 @@
 
 extern "C" {
     RYBOOL ryo_image_load(const char* path, int* outWidth, int* outHeight, void** outPixels) {
-        if (!outWidth || !outHeight || !outPixels)
-            return RYFALSE;
+        RYO_C_REQUIRE(outWidth && outHeight && outPixels, RYFALSE)
 
         RYO_C_TRY
         int width = 0;
@@ -30,8 +29,7 @@ extern "C" {
     }
 
     RyoTexture* ryo_image_load_texture(RyoRenderer* renderer, const char* path, int* outWidth, int* outHeight) {
-        if (!renderer)
-            return nullptr;
+        RYO_C_REQUIRE(renderer, nullptr)
 
         RYO_C_TRY
         int width = 0;

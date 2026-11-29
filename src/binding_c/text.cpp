@@ -32,8 +32,7 @@ extern "C" {
     }
 
     RYBOOL ryo_font_valid(RyoFont* font) {
-        if (!font)
-            return RYFALSE;
+        RYO_C_REQUIRE(font, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Font*>(font)->valid() ? RYTRUE : RYFALSE;
@@ -41,8 +40,7 @@ extern "C" {
     }
 
     RYBOOL ryo_font_fallback_add(RyoFont* font, RyoFont* fallback) {
-        if (!font || !fallback)
-            return RYFALSE;
+        RYO_C_REQUIRE(font && fallback, RYFALSE)
 
         RYO_C_TRY
         const ryo::Font& cppFallback = *reinterpret_cast<const ryo::Font*>(fallback);
@@ -51,8 +49,7 @@ extern "C" {
     }
 
     void ryo_font_fallback_remove(RyoFont* font, RyoFont* fallback) {
-        if (!font || !fallback)
-            return;
+        RYO_C_REQUIRE_VOID(font && fallback)
 
         RYO_C_TRY
         const ryo::Font& cppFallback = *reinterpret_cast<const ryo::Font*>(fallback);
@@ -61,8 +58,7 @@ extern "C" {
     }
 
     void ryo_font_fallback_clear(RyoFont* font) {
-        if (!font)
-            return;
+        RYO_C_REQUIRE_VOID(font)
 
         RYO_C_TRY
         reinterpret_cast<ryo::Font*>(font)->fallback_clear();
@@ -70,8 +66,7 @@ extern "C" {
     }
 
     RYBOOL ryo_font_pixels_render_line(RyoFont* font, const char* text, RyoColor color, int* outWidth, int* outHeight, void** outPixels) {
-        if (!font || !outWidth || !outHeight || !outPixels)
-            return RYFALSE;
+        RYO_C_REQUIRE(font && outWidth && outHeight && outPixels, RYFALSE)
 
         RYO_C_TRY
         int width = 0;
@@ -90,8 +85,7 @@ extern "C" {
     }
 
     void ryo_font_pixels_free(RyoFont* font, void* pixels) {
-        if (!font)
-            return;
+        RYO_C_REQUIRE_VOID(font)
 
         RYO_C_TRY
         reinterpret_cast<const ryo::Font*>(font)->pixels_free(pixels);

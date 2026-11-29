@@ -93,8 +93,7 @@ extern "C" {
     }
 
     RYBOOL ryo_application_valid(const RyoApplication* application) {
-        if (!application)
-            return RYFALSE;
+        RYO_C_REQUIRE(application, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Application*>(application)->valid() ? RYTRUE : RYFALSE;
@@ -102,8 +101,7 @@ extern "C" {
     }
 
     RYBOOL ryo_application_event_poll(const RyoApplication* application, RyoEvent* outEvent) {
-        if (!application || !outEvent)
-            return RYFALSE;
+        RYO_C_REQUIRE(application && outEvent, RYFALSE)
 
         RYO_C_TRY
         ryo::Event event;
@@ -116,8 +114,7 @@ extern "C" {
     }
 
     RYBOOL ryo_application_capabilities_get(const RyoApplication* application, RyoPlatformCapabilities* outCapabilities) {
-        if (!application || !outCapabilities)
-            return RYFALSE;
+        RYO_C_REQUIRE(application && outCapabilities, RYFALSE)
 
         RYO_C_TRY
         const ryo::Application& cppApplication = *reinterpret_cast<const ryo::Application*>(application);
@@ -137,8 +134,7 @@ extern "C" {
         unsigned int flags,
         unsigned int allowedOrientations
     ) {
-        if (!application)
-            return nullptr;
+        RYO_C_REQUIRE(application, nullptr)
 
         RYO_C_TRY
         const ryo::Application& cppApplication = *reinterpret_cast<const ryo::Application*>(application);
@@ -155,8 +151,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_valid(const RyoWindow* window) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->valid() ? RYTRUE : RYFALSE;
@@ -164,8 +159,7 @@ extern "C" {
     }
 
     RyoWindowID ryo_window_id_get(const RyoWindow* window) {
-        if (!window)
-            return 0;
+        RYO_C_REQUIRE(window, 0)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->id_get();
@@ -173,8 +167,7 @@ extern "C" {
     }
 
     void* ryo_window_nwh_get(const RyoWindow* window) {
-        if (!window)
-            return nullptr;
+        RYO_C_REQUIRE(window, nullptr)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->nwh_get();
@@ -182,8 +175,7 @@ extern "C" {
     }
 
     const char* ryo_window_title_get(const RyoWindow* window) {
-        if (!window)
-            return nullptr;
+        RYO_C_REQUIRE(window, nullptr)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->title_get();
@@ -191,8 +183,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_title_set(RyoWindow* window, const char* title) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->title_set(title) ? RYTRUE : RYFALSE;
@@ -200,8 +191,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_get(const RyoWindow* window, unsigned int* outWidth, unsigned int* outHeight) {
-        if (!window || !outWidth || !outHeight)
-            return RYFALSE;
+        RYO_C_REQUIRE(window && outWidth && outHeight, RYFALSE)
 
         RYO_C_TRY
         unsigned int width = 0;
@@ -216,8 +206,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_set(RyoWindow* window, unsigned int width, unsigned int height) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->size_set(width, height) ? RYTRUE : RYFALSE;
@@ -225,8 +214,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_min_get(const RyoWindow* window, unsigned int* outWidth, unsigned int* outHeight) {
-        if (!window || !outWidth || !outHeight)
-            return RYFALSE;
+        RYO_C_REQUIRE(window && outWidth && outHeight, RYFALSE)
 
         RYO_C_TRY
         unsigned int width = 0;
@@ -241,8 +229,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_min_set(RyoWindow* window, unsigned int width, unsigned int height) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->size_min_set(width, height) ? RYTRUE : RYFALSE;
@@ -250,8 +237,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_max_get(const RyoWindow* window, unsigned int* outWidth, unsigned int* outHeight) {
-        if (!window || !outWidth || !outHeight)
-            return RYFALSE;
+        RYO_C_REQUIRE(window && outWidth && outHeight, RYFALSE)
 
         RYO_C_TRY
         unsigned int width = 0;
@@ -266,8 +252,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_size_max_set(RyoWindow* window, unsigned int width, unsigned int height) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->size_max_set(width, height) ? RYTRUE : RYFALSE;
@@ -275,8 +260,7 @@ extern "C" {
     }
 
     float ryo_window_aspect_ratio_get(const RyoWindow* window) {
-        if (!window)
-            return 0.0f;
+        RYO_C_REQUIRE(window, 0.0f)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->aspect_ratio_get();
@@ -284,8 +268,7 @@ extern "C" {
     }
 
     float ryo_window_hidpi_scale_get(const RyoWindow* window) {
-        if (!window)
-            return 0.0f;
+        RYO_C_REQUIRE(window, 0.0f)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->hidpi_scale_get();
@@ -294,8 +277,7 @@ extern "C" {
 
     RyoSafeAreaInsets ryo_window_safe_area_insets_get(const RyoWindow* window) {
         RyoSafeAreaInsets result{};
-        if (!window)
-            return result;
+        RYO_C_REQUIRE(window, result)
 
         RYO_C_TRY
         ryo::SafeAreaInsets insets = reinterpret_cast<const ryo::Window*>(window)->safe_area_insets_get();
@@ -308,8 +290,7 @@ extern "C" {
     }
 
     unsigned int ryo_window_flags_get(const RyoWindow* window) {
-        if (!window)
-            return RYO_WINDOW_FLAG_NONE;
+        RYO_C_REQUIRE(window, RYO_WINDOW_FLAG_NONE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->flags_get();
@@ -317,8 +298,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_flags_set(RyoWindow* window, unsigned int flags) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->flags_set(flags) ? RYTRUE : RYFALSE;
@@ -326,8 +306,7 @@ extern "C" {
     }
 
     unsigned int ryo_window_orientations_get(const RyoWindow* window) {
-        if (!window)
-            return RYO_ORIENTATION_NONE;
+        RYO_C_REQUIRE(window, RYO_ORIENTATION_NONE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->orientations_get();
@@ -335,8 +314,7 @@ extern "C" {
     }
 
     RYBOOL ryo_window_orientations_set(RyoWindow* window, unsigned int orientations) {
-        if (!window)
-            return RYFALSE;
+        RYO_C_REQUIRE(window, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<ryo::Window*>(window)->orientations_set(orientations) ? RYTRUE : RYFALSE;
@@ -344,8 +322,7 @@ extern "C" {
     }
 
     unsigned int ryo_window_orientation_get(const RyoWindow* window) {
-        if (!window)
-            return RYO_ORIENTATION_NONE;
+        RYO_C_REQUIRE(window, RYO_ORIENTATION_NONE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Window*>(window)->orientation_get();
@@ -353,8 +330,7 @@ extern "C" {
     }
 
     RyoGamepad* ryo_gamepad_create(const RyoApplication* application, int id) {
-        if (!application)
-            return nullptr;
+        RYO_C_REQUIRE(application, nullptr)
 
         RYO_C_TRY
         const ryo::Application& cppApplication = *reinterpret_cast<const ryo::Application*>(application);
@@ -369,8 +345,7 @@ extern "C" {
     }
 
     RYBOOL ryo_gamepad_valid(const RyoGamepad* gamepad) {
-        if (!gamepad)
-            return RYFALSE;
+        RYO_C_REQUIRE(gamepad, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Gamepad*>(gamepad)->valid() ? RYTRUE : RYFALSE;
@@ -378,8 +353,7 @@ extern "C" {
     }
 
     const char* ryo_gamepad_name_get(const RyoGamepad* gamepad) {
-        if (!gamepad)
-            return nullptr;
+        RYO_C_REQUIRE(gamepad, nullptr)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Gamepad*>(gamepad)->name_get();
@@ -387,8 +361,7 @@ extern "C" {
     }
 
     int ryo_gamepad_id_get(const RyoGamepad* gamepad) {
-        if (!gamepad)
-            return -1;
+        RYO_C_REQUIRE(gamepad, -1)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Gamepad*>(gamepad)->id_get();
@@ -396,8 +369,7 @@ extern "C" {
     }
 
     RyoGamepadType ryo_gamepad_type_get(const RyoGamepad* gamepad) {
-        if (!gamepad)
-            return RYO_PAD_TYPE_UNKNOWN;
+        RYO_C_REQUIRE(gamepad, RYO_PAD_TYPE_UNKNOWN)
 
         RYO_C_TRY
         return static_cast<RyoGamepadType>(reinterpret_cast<const ryo::Gamepad*>(gamepad)->type_get());
@@ -405,8 +377,7 @@ extern "C" {
     }
 
     RYBOOL ryo_gamepad_rumble_set(const RyoGamepad* gamepad, uint16_t lowFreq, uint16_t highFreq, uint32_t durationMs) {
-        if (!gamepad)
-            return RYFALSE;
+        RYO_C_REQUIRE(gamepad, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Gamepad*>(gamepad)->rumble_set(lowFreq, highFreq, durationMs) ? RYTRUE : RYFALSE;
@@ -414,8 +385,7 @@ extern "C" {
     }
 
     RYBOOL ryo_gamepad_rumble_set_trigger(const RyoGamepad* gamepad, uint16_t leftTrigger, uint16_t rightTrigger, uint32_t durationMs) {
-        if (!gamepad)
-            return RYFALSE;
+        RYO_C_REQUIRE(gamepad, RYFALSE)
 
         RYO_C_TRY
         return reinterpret_cast<const ryo::Gamepad*>(gamepad)->rumble_set_trigger(leftTrigger, rightTrigger, durationMs) ? RYTRUE : RYFALSE;

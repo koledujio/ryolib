@@ -75,7 +75,8 @@ public:
             return false;
         }
 
-        m_texture = new ryo::Texture(ctx.renderer, pixels, m_width, m_height);
+        ryo::TextureDesc desc{static_cast<unsigned int>(m_width), static_cast<unsigned int>(m_height), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, pixels};
+        m_texture = new ryo::Texture(ctx.renderer, desc);
         m_font->pixels_free(pixels);
         if (m_texture == nullptr || !m_texture->valid()) {
             printf("Failed to create text texture: %s\n", ryo::error_get());

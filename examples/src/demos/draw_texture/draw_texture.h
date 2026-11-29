@@ -36,7 +36,8 @@ public:
         m_width = 2;
         m_height = 2;
 
-        m_texture = new ryo::Texture(ctx.renderer, checkerboardPixels, m_width, m_height);
+        ryo::TextureDesc desc{static_cast<unsigned int>(m_width), static_cast<unsigned int>(m_height), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, checkerboardPixels};
+        m_texture = new ryo::Texture(ctx.renderer, desc);
         if (!m_texture->valid()) {
             printf("Failed to load texture: %s\n", ryo::error_get());
             return false;
