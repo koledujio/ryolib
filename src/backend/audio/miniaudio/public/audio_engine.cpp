@@ -6,7 +6,6 @@ namespace ryo {
         ma_result result = ma_engine_init(NULL, engine);
 
         if (result != MA_SUCCESS) {
-            ma_engine_uninit(engine);
             delete engine;
             error_set("Failed to create miniaudio audio engine: %s", ma_result_description(result));
             return;
@@ -19,7 +18,7 @@ namespace ryo {
     }
 
     AudioEngine::~AudioEngine() {
-        if (internal)
+        if (!internal)
             return;
 
         if (internal->engine) {
