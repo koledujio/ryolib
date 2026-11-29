@@ -18,5 +18,5 @@ cmake -S . -B build-ios -G Xcode \
     -DCMAKE_BUILD_TYPE=Debug
 
 echo "=== iOS Project Generated! ==="
-echo "You can open '$SCRIPT_DIR/build-ios/ryolib.xcodeproj' in Xcode to build, sign, and deploy the TestApp example to your iPhone."
+echo "You can open '$SCRIPT_DIR/build-ios/ryolib_examples.xcodeproj' in Xcode to build, sign, and deploy the RyolibExamplesApp example to your iPhone."
 echo "Apps built in Xcode are written to '$SCRIPT_DIR/build-ios/dist/RyolibExamplesApp.app'."

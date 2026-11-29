@@ -49,6 +49,11 @@ namespace ryo {
         /// If the value is less than 1.0f, it's normalized to 1.0f.
         /// On Playstation Vita, this value is ignored.
         float contentScale = 1.0f;
+
+        /// Whether presentation is synchronized to the display refresh.
+        /// On iOS and Playstation Vita the platform controls presentation, so this
+        /// property is ignored there and the vsync is set to true.
+        bool vsync = true;
     };
 
     /**
@@ -1152,6 +1157,40 @@ namespace ryo {
         bool content_scale_set(float scale);
 
         /**
+         * @brief Checks whether presentation is synchronized to the display refresh.
+         *
+         * @pre The renderer must be valid (@ref valid() == true).
+         *
+         * @param[out] outEnabled Current vsync state.
+         *
+         * @return True on success, false if the renderer is invalid.
+         *
+         * @note On iOS and Playstation Vita this always reports true because the
+         *       platform controls presentation.
+         *
+         * @see valid()
+         * @see vsync_set()
+         */
+        bool vsync_get(bool& outEnabled) const;
+
+        /**
+         * @brief Enables or disables presentation synchronization.
+         *
+         * @param[in] enabled Whether to synchronize presentation to the display refresh.
+         *
+         * @pre The renderer must be valid (@ref valid() == true).
+         *
+         * @return True if the state was applied or was already set, false otherwise.
+         *
+         * @note On iOS and Playstation Vita, disabling vsync is not supported and
+         *       returns false with an error retrievable via @ref error_get().
+         *
+         * @see valid()
+         * @see vsync_get()
+         */
+        bool vsync_set(bool enabled);
+
+        /**
          * @brief Begins a frame.
          *
          * Acquires the window's drawable and starts recording into it, everything drawn
@@ -1187,19 +1226,6 @@ namespace ryo {
          * @see error_get()
          */
         bool frame_end();
-
-        /**
-         * @brief Gets the time between the last two frames.
-         *
-         * @pre The renderer must be valid (@ref valid() == true).
-         *
-         * @return The time in seconds between the last two @ref frame_begin() calls, 0.0f on
-         * failure or when there hasn't been more than one frame yet.
-         *
-         * @see valid()
-         * @see frame_begin()
-         */
-        float frame_time_get() const;
 
         /**
          * @brief Gets a built-in pipeline.

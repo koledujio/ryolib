@@ -9,19 +9,20 @@ function(setup_metal_backend TARGET_NAME)
     find_library(QUARTZ_FRAMEWORK QuartzCore REQUIRED)
     find_library(FOUNDATION_FRAMEWORK Foundation REQUIRED)
     find_library(COREGRAPHICS_FRAMEWORK CoreGraphics REQUIRED)
-    find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
 
     target_link_libraries(${TARGET_NAME} PRIVATE
         ${METAL_FRAMEWORK}
         ${QUARTZ_FRAMEWORK}
         ${FOUNDATION_FRAMEWORK}
         ${COREGRAPHICS_FRAMEWORK}
-        ${COCOA_FRAMEWORK}
     )
 
     if(IOS)
         find_library(UIKIT_FRAMEWORK UIKit REQUIRED)
         target_link_libraries(${TARGET_NAME} PRIVATE ${UIKIT_FRAMEWORK})
+    else()
+        find_library(COCOA_FRAMEWORK Cocoa REQUIRED)
+        target_link_libraries(${TARGET_NAME} PRIVATE ${COCOA_FRAMEWORK})
     endif()
 
     set(METAL_SHADERS

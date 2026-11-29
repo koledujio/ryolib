@@ -270,6 +270,7 @@ function(_ryolib_package_vita TARGET_NAME OUTPUT_NAME APP_NAME TITLEID VERSION)
         COMMAND ${CMAKE_COMMAND} -E make_directory "${_work_dir}"
         COMMAND "${VITA_MKSFOEX}"
             -s "TITLE_ID=${TITLEID}"
+            -s "CONTENT_ID=HB0001-${TITLEID}_00-0000000000000000"
             -s "APP_VER=${VERSION}"
             "${APP_NAME}"
             "${_sfo}"

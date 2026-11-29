@@ -277,6 +277,20 @@ namespace ryo {
         return true;
     }
 
+    bool Renderer::vsync_get(bool& outEnabled) const {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+        outEnabled = internal->vsync;
+        return true;
+    }
+
+    bool Renderer::vsync_set(bool enabled) {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+        internal->vsync = enabled;
+        return true;
+    }
+
     const Pipeline& Renderer::pipeline_builtin_get(BuiltinPipeline builtinPipeline) const {
         static const Pipeline invalidPipeline;
 

@@ -1,21 +1,11 @@
 #include "../../private.h"
 
 #include <psp2/gxm.h>
-#include <psp2/kernel/processmgr.h>
-#include <chrono>
 
 namespace ryo {
     void Renderer::frame_begin() {
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
         RYO_ENSURE_VOID(!internal->inFrame, "Renderer already in a frame");
-
-        SceUInt64 now = sceKernelGetProcessTimeWide();
-        if (internal->lastTime != 0) {
-            internal->deltaTime = static_cast<float>(now - internal->lastTime) / 1000000.0f;
-        } else {
-            internal->deltaTime = 1.0f / 60.0f;
-        }
-        internal->lastTime = now;
 
         _DisplayBuffer& buffer = internal->displayBuffers[internal->backBuffer];
         sceGxmPadHeartbeat(&buffer.surface, buffer.sync);
@@ -41,11 +31,5 @@ namespace ryo {
         internal->inFrame = false;
 
         return true;
-    }
-
-    float Renderer::frame_time_get() const {
-        RYO_ENSURE(valid(), 0.0f, "Invalid renderer");
-
-        return internal->deltaTime;
     }
 }

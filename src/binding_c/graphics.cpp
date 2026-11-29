@@ -23,6 +23,7 @@ namespace {
         result.width = config.width;
         result.height = config.height;
         result.contentScale = config.contentScale;
+        result.vsync = config.vsync != RYFALSE;
         return result;
     }
 
@@ -145,6 +146,27 @@ extern "C" {
         RYO_C_CATCH(RYFALSE)
     }
 
+    RYBOOL ryo_renderer_vsync_get(const RyoRenderer* renderer, RYBOOL* outEnabled) {
+        RYO_C_REQUIRE(renderer && outEnabled, RYFALSE)
+
+        RYO_C_TRY
+        bool enabled = false;
+        if (!reinterpret_cast<const ryo::Renderer*>(renderer)->vsync_get(enabled))
+            return RYFALSE;
+
+        *outEnabled = enabled ? RYTRUE : RYFALSE;
+        return RYTRUE;
+        RYO_C_CATCH(RYFALSE)
+    }
+
+    RYBOOL ryo_renderer_vsync_set(RyoRenderer* renderer, RYBOOL enabled) {
+        RYO_C_REQUIRE(renderer, RYFALSE)
+
+        RYO_C_TRY
+        return reinterpret_cast<ryo::Renderer*>(renderer)->vsync_set(enabled != RYFALSE) ? RYTRUE : RYFALSE;
+        RYO_C_CATCH(RYFALSE)
+    }
+
     RYBOOL ryo_renderer_frame_begin(RyoRenderer* renderer) {
         RYO_C_REQUIRE(renderer, RYFALSE)
 
@@ -160,14 +182,6 @@ extern "C" {
         RYO_C_TRY
         return reinterpret_cast<ryo::Renderer*>(renderer)->frame_end() ? RYTRUE : RYFALSE;
         RYO_C_CATCH(RYFALSE)
-    }
-
-    float ryo_renderer_frame_time_get(const RyoRenderer* renderer) {
-        RYO_C_REQUIRE(renderer, 0.0f)
-
-        RYO_C_TRY
-        return reinterpret_cast<const ryo::Renderer*>(renderer)->frame_time_get();
-        RYO_C_CATCH(0.0f)
     }
 
     RyoPipeline* ryo_renderer_pipeline_builtin_get(const RyoRenderer* renderer, RyoBuiltinPipeline builtinPipeline) {

@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.20)
 
+if(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(CMAKE_TRY_COMPILE_TARGET_TYPE STATIC_LIBRARY)
+endif()
+
 project(ryolib
     VERSION 0.1.0
     DESCRIPTION "Cross-platform graphics, windowing, text, image and audio library"
@@ -32,6 +36,7 @@ set(RYOLIB_SOURCES
     src/math/vector3.cpp
     src/math/vector2.cpp
 
+    src/timing/timer.cpp
     src/debug/error/error.cpp
 )
 
@@ -44,6 +49,7 @@ set(RYOLIBC_SOURCES
     src/binding_c/text.cpp
     src/binding_c/windowing.cpp
     src/binding_c/graphics.cpp
+    src/binding_c/timing.cpp
 )
 
 _ryolib_combined_shared_enabled(_ryolib_combined_shared)

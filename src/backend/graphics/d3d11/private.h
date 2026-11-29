@@ -6,7 +6,6 @@
 
 #include "ryolib/graphics.h"
 
-#include <chrono>
 #include <cstdint>
 #include <d3d11.h>
 #include <dxgi.h>
@@ -46,10 +45,8 @@ namespace ryo {
 
         bool inPass = false;
         bool inFrame = false;
+        bool vsync = true;
         RenderTarget* currentTarget = nullptr;
-
-        float deltaTime = 0.0f;
-        std::chrono::steady_clock::time_point lastTime;
     };
 
     struct InternalRenderTarget {

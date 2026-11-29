@@ -23,6 +23,7 @@
 #include "demos/stencil_oval/stencil_oval.h"
 #include "demos/stencil_render_target/stencil_render_target.h"
 #include "demos/stencil_streched_rounded_rectangle/stencil_streched_rounded_rectangle.h"
+#include "demos/timer_step/timer_step.h"
 
 #include <vector>
 #include <string>
@@ -303,6 +304,7 @@ int main(int argc, char* argv[]) {
     config.width = width;
     config.height = height;
     config.contentScale = window.hidpi_scale_get();
+    config.vsync = true;
 
     ryo::Renderer renderer(config);
     if (!renderer.valid()) {
@@ -380,6 +382,7 @@ int main(int argc, char* argv[]) {
     demos.push_back(std::make_unique<StencilOvalDemo>());
     demos.push_back(std::make_unique<StencilRenderTargetDemo>());
     demos.push_back(std::make_unique<StencilStrechedRoundedRectangleDemo>());
+    demos.push_back(std::make_unique<TimerFixedStepDemo>());
 
     MenuState menuState;
     menuState.contentScale = contentScale;
@@ -409,6 +412,7 @@ int main(int argc, char* argv[]) {
     bool running = true;
     bool quitSupported = app.capabilities_get().quitSupported;
     MenuTouch menuTouch;
+    ryo::Timer frameTimer(60.0);
 
     auto enter_selected_demo = [&]() {
         if (menuState.selectedIndex < demos.size()) {
@@ -594,7 +598,7 @@ int main(int argc, char* argv[]) {
             }
         }
 
-        float dt = renderer.frame_time_get();
+        float dt = frameTimer.tick();
 
         // a single tap is only turned into the enter gesture once no other tap
         // followed it within the cluster time

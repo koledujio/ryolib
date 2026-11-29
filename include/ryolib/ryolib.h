@@ -8,3 +8,4 @@
 #include "text.h"
 #include "windowing.h"
 #include "audio.h"
+#include "timing.h"

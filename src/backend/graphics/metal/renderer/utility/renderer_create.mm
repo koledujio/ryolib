@@ -44,6 +44,9 @@ namespace ryo {
         layer.device = device;
         layer.pixelFormat = MTLPixelFormatBGRA8Unorm;
         layer.framebufferOnly = YES;
+#if !defined(RYO_APPLE_IOS) && !TARGET_OS_IPHONE
+        layer.displaySyncEnabled = config.vsync ? YES : NO;
+#endif
         layer.contentsScale = contentScale;
         layer.drawableSize = CGSizeMake(width, height);
 
@@ -52,6 +55,11 @@ namespace ryo {
         intern->queue = queue;
         intern->metalLayer = layer;
         intern->contentScale = contentScale;
+#if defined(RYO_APPLE_IOS) || TARGET_OS_IPHONE
+        intern->vsync = true;
+#else
+        intern->vsync = config.vsync;
+#endif
 
         renderer.internal = intern;
 

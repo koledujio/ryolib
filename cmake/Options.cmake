@@ -55,6 +55,12 @@ option(RYO_SDL3_MIXER_DYNAMIC
     OFF
 )
 
+if(VITA)
+    # Newer vita-elf-create needs reserved space for SCE metadata. Without this,
+    # linking can fail with "Cannot allocate [...] for SCE data [...] segment overlaps".
+    add_link_options("-Wl,--defsym,__sce_headroom=0x10000")
+endif()
+
 set(RYOLIB_OUTPUT_DIR "${CMAKE_BINARY_DIR}/dist" CACHE STRING
     "Directory for final application outputs (executables, bundles, VPKs)"
 )

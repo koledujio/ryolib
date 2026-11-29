@@ -15,6 +15,7 @@ namespace ryo {
 
         InternalRenderer* intern = new InternalRenderer;
         intern->contentScale = contentScale;
+        intern->vsync = config.vsync;
         intern->width = width;
         intern->height = height;
 

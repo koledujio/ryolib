@@ -23,6 +23,8 @@ typedef struct RyoRendererConfig {
     int width;
     int height;
     float contentScale;
+    /// Set to RYTRUE to synchronize presentation to the display refresh.
+    RYBOOL vsync;
 } RyoRendererConfig;
 
 typedef struct RyoColor {
@@ -172,9 +174,10 @@ RYOLIBC_API RYBOOL ryo_renderer_resize(RyoRenderer* renderer, unsigned int width
 RYOLIBC_API RYBOOL ryo_renderer_size_get(const RyoRenderer* renderer, unsigned int* outWidth, unsigned int* outHeight);
 RYOLIBC_API RYBOOL ryo_renderer_content_scale_get(RyoRenderer* renderer, float* outScale);
 RYOLIBC_API RYBOOL ryo_renderer_content_scale_set(RyoRenderer* renderer, float scale);
+RYOLIBC_API RYBOOL ryo_renderer_vsync_get(const RyoRenderer* renderer, RYBOOL* outEnabled);
+RYOLIBC_API RYBOOL ryo_renderer_vsync_set(RyoRenderer* renderer, RYBOOL enabled);
 RYOLIBC_API RYBOOL ryo_renderer_frame_begin(RyoRenderer* renderer);
 RYOLIBC_API RYBOOL ryo_renderer_frame_end(RyoRenderer* renderer);
-RYOLIBC_API float ryo_renderer_frame_time_get(const RyoRenderer* renderer);
 RYOLIBC_API RyoPipeline* ryo_renderer_pipeline_builtin_get(const RyoRenderer* renderer, RyoBuiltinPipeline builtinPipeline);
 RYOLIBC_API void ryo_renderer_draw_pass_begin(RyoRenderer* renderer, RyoRenderTarget* renderTarget, const RyoColor* clearColor);
 RYOLIBC_API void ryo_renderer_draw_pass_end(RyoRenderer* renderer);

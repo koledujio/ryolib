@@ -153,4 +153,21 @@ namespace ryo {
 
         return true;
     }
+
+    bool Renderer::vsync_get(bool& outEnabled) const {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+        outEnabled = true;
+        return true;
+    }
+
+    bool Renderer::vsync_set(bool enabled) {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+        if (!enabled) {
+            error_set("Vsync cannot be disabled on Playstation Vita");
+            return false;
+        }
+        return true;
+    }
 }

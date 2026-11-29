@@ -71,10 +71,6 @@ namespace ryo {
         bool inFrame = false;
         bool inPass = false;
 
-        // DeltaTime
-        float deltaTime = 0.0f;
-        SceUInt64 lastTime;
-
         RenderTarget* currentTarget = nullptr;
     };
 

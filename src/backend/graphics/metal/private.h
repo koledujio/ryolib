@@ -4,7 +4,6 @@
 
 #include "ryolib/graphics.h"
 
-#include <CoreFoundation/CFDate.h>
 #include <cmath>
 #include <math.h>
 
@@ -66,9 +65,7 @@ namespace ryo {
         bool inPass = false;
 
         bool inFrame = false;
-
-        float deltaTime = 0.0f;
-        CFTimeInterval lastTime = 0.0;
+        bool vsync = true;
     };
 
     struct InternalRenderTarget {

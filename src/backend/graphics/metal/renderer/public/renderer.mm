@@ -158,6 +158,33 @@ namespace ryo {
         return true;
     }
 
+    bool Renderer::vsync_get(bool& outEnabled) const {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+#if defined(RYO_APPLE_IOS) || TARGET_OS_IPHONE
+        outEnabled = true;
+#else
+        outEnabled = internal->vsync;
+#endif
+        return true;
+    }
+
+    bool Renderer::vsync_set(bool enabled) {
+        RYO_ENSURE(valid(), false, "Invalid renderer");
+
+#if defined(RYO_APPLE_IOS) || TARGET_OS_IPHONE
+        if (!enabled) {
+            error_set("Vsync cannot be disabled on iOS");
+            return false;
+        }
+        return true;
+#else
+        internal->vsync = enabled;
+        internal->metalLayer.displaySyncEnabled = enabled ? YES : NO;
+        return true;
+#endif
+    }
+
     const Pipeline& Renderer::pipeline_builtin_get(BuiltinPipeline builtinPipeline) const {
         static const Pipeline invalidPipeline;
 

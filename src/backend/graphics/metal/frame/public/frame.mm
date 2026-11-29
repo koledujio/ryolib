@@ -1,8 +1,5 @@
 #include "../../private.h"
 
-#include <CoreFoundation/CFDate.h>
-#include <QuartzCore/CABase.h>
-
 namespace ryo {
     void Renderer::frame_begin() {
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
@@ -27,12 +24,6 @@ namespace ryo {
             internal->currentDrawable = nil;
         }
 
-        CFTimeInterval now = CACurrentMediaTime();
-        if (internal->lastTime > 0.0) {
-            internal->deltaTime = (float)(now - internal->lastTime);
-        }
-        internal->lastTime = now;
-
         internal->inFrame = true;
     }
 
@@ -56,10 +47,5 @@ namespace ryo {
         internal->inFrame = false;
 
         return true;
-    }
-
-    float Renderer::frame_time_get() const {
-        RYO_ENSURE(valid(), 0.0f, "Invalid renderer");
-        return internal->deltaTime;
     }
 }
