@@ -3,7 +3,6 @@
 #include "../private.h"
 
 #include "ryolib/audio.h"
-#include "ryolib/templates.h"
 
 #include "vendor/miniaudio.h"
 

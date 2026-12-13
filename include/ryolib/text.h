@@ -3,7 +3,6 @@
 #include <cstddef>
 #include <stdint.h>
 
-#include "templates.h"
 #include "graphics.h"
 
 namespace ryo {

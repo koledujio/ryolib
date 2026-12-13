@@ -1,6 +1,6 @@
 #pragma once
 
-#include "templates.h"
+#include <cstdint>
 
 namespace ryo {
     struct InternalAudioEngine;

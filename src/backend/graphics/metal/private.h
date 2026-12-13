@@ -24,8 +24,6 @@
 #endif
 #import <simd/simd.h>
 
-#include "ryolib/templates.h"
-
 namespace ryo {
     struct InternalRenderer {
         id<MTLDevice> device = nil;

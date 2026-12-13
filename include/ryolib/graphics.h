@@ -4,7 +4,6 @@
 #include <stdint.h>
 
 #include "math.h"
-#include "templates.h"
 
 namespace ryo {
     /**

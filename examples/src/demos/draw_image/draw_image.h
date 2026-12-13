@@ -1,7 +1,9 @@
 #pragma once
 
 #include "../../demo.h"
+
 #include <cmath>
+#include <cstdio>
 
 class DrawImageDemo : public Demo {
 public:

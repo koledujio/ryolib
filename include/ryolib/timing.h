@@ -1,5 +1,4 @@
-#ifndef RYOLIB_TIMING_H
-#define RYOLIB_TIMING_H
+#pragma once
 
 namespace ryo {
     /// Default upper limit for one measured frame delta, in seconds.
@@ -89,5 +88,3 @@ namespace ryo {
         bool m_started = false;
     };
 }
-
-#endif // RYOLIB_TIMING_H
