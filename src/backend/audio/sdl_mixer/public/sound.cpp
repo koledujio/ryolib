@@ -1,6 +1,6 @@
 #include "../private.h"
 
-#include "ryolib/audio.h"
+#include "ryolib/audio/audio.h"
 
 #include <SDL3/SDL_error.h>
 
@@ -218,7 +218,7 @@ namespace ryo {
         MIX_SetTrackLoops(internal->track, looping ? -1 : 0);
     }
 
-    uint32_t Sound::duration_miliseconds_get() const {
+    uint32_t Sound::duration_milliseconds_get() const {
         RYO_ENSURE(valid(), 0, "Invalid sound");
 
         return (uint32_t)MIX_AudioFramesToMS(internal->audio->audio, MIX_GetAudioDuration(internal->audio->audio));
@@ -227,10 +227,10 @@ namespace ryo {
     float Sound::duration_seconds_get() const {
         RYO_ENSURE(valid(), 0.0f, "Invalid sound");
 
-        return (float)duration_miliseconds_get() / 1000.0f;
+        return (float)duration_milliseconds_get() / 1000.0f;
     }
 
-    uint32_t Sound::current_miliseconds_get() const {
+    uint32_t Sound::current_milliseconds_get() const {
         RYO_ENSURE(valid(), 0, "Invalid sound");
 
         return (uint32_t)MIX_AudioFramesToMS(internal->audio->audio, MIX_GetTrackPlaybackPosition(internal->track));
@@ -239,6 +239,6 @@ namespace ryo {
     float Sound::current_seconds_get() const {
         RYO_ENSURE(valid(), 0.0f, "Invalid sound");
 
-        return (float)current_miliseconds_get() / 1000.0f;
+        return (float)current_milliseconds_get() / 1000.0f;
     }
 }

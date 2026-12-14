@@ -1,6 +1,6 @@
 #include "../private.h"
 
-#include "ryolib/audio.h"
+#include "ryolib/audio/audio.h"
 
 #include <SDL3/SDL_audio.h>
 #include <SDL3_mixer/SDL_mixer.h>

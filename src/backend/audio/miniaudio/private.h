@@ -2,7 +2,7 @@
 
 #include "../private.h"
 
-#include "ryolib/audio.h"
+#include "ryolib/audio/audio.h"
 
 #include "vendor/miniaudio.h"
 

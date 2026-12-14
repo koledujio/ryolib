@@ -6,5 +6,5 @@
 #include "math/math.h"
 #include "text/text.h"
 #include "windowing/windowing.h"
-#include "audio.h"
+#include "audio/audio.h"
 #include "timing/timing.h"

@@ -196,7 +196,7 @@ namespace ryo {
         ma_sound_set_looping(internal->sound, looping ? MA_TRUE : MA_FALSE);
     }
 
-    uint32_t Sound::duration_miliseconds_get() const {
+    uint32_t Sound::duration_milliseconds_get() const {
         return static_cast<uint32_t>(duration_seconds_get() * 1000.0f);
     }
 
@@ -209,7 +209,7 @@ namespace ryo {
         return length;
     }
 
-    uint32_t Sound::current_miliseconds_get() const {
+    uint32_t Sound::current_milliseconds_get() const {
         return static_cast<uint32_t>(current_seconds_get() * 1000.0f);
     }
 
