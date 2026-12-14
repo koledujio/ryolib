@@ -2,7 +2,7 @@
 
 #include "../private.h"
 
-#include "ryolib/windowing.h"
+#include "ryolib/windowing/windowing.h"
 
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_metal.h>

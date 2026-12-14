@@ -5,6 +5,6 @@
 #include "debug.h"
 #include "math/math.h"
 #include "text/text.h"
-#include "windowing.h"
+#include "windowing/windowing.h"
 #include "audio.h"
 #include "timing.h"
