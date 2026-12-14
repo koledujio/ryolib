@@ -6,6 +6,8 @@ namespace ryo {
 
     /**
      * @brief Monotonic clock with a fixed-step accumulator.
+     * 
+     * TODO: change this to a struct and add C bindings
      *
      * tick() is the library's frame delta source. Call it once per frame, then
      * advance the simulation once for every step returned by steps_take().

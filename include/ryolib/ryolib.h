@@ -7,4 +7,4 @@
 #include "text/text.h"
 #include "windowing/windowing.h"
 #include "audio.h"
-#include "timing.h"
+#include "timing/timing.h"

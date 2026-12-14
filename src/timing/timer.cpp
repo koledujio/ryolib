@@ -1,6 +1,6 @@
 #include "private.h"
 
-#include "ryolib/timing.h"
+#include "ryolib/timing/timer.h"
 
 #include <chrono>
 #include <cmath>
