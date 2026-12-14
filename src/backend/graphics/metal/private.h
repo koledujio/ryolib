@@ -2,7 +2,7 @@
 
 #include "../private.h"
 
-#include "ryolib/graphics.h"
+#include "ryolib/graphics/graphics.h"
 
 #include <cmath>
 #include <math.h>

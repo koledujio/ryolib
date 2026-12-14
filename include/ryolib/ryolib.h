@@ -1,6 +1,6 @@
 #pragma once
 
-#include "graphics.h"
+#include "graphics/graphics.h"
 #include "image/image.h"
 #include "debug/debug.h"
 #include "math/math.h"

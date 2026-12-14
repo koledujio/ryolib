@@ -1,6 +1,6 @@
 #pragma once
 
-#include "../graphics.h"
+#include "../graphics/texture.h"
 
 namespace ryo {
     /**
