@@ -1,7 +1,5 @@
 #include "../private.h"
 
-#include "ryolib/math.h"
-
 namespace ryo {
     Matrix4 _draw_compute_camera_vp(const Camera& camera, float aspect) {
         Matrix4 projection;

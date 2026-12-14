@@ -2,9 +2,7 @@
 
 #include "../private.h"
 
-#include "ryolib/templates.h"
-
-#include "ryolib/graphics.h"
+#include "ryolib/graphics/graphics.h"
 
 #include <cstdint>
 #include <d3d11.h>
