@@ -4,7 +4,7 @@
 #include "image.h"
 #include "debug.h"
 #include "math/math.h"
-#include "text.h"
+#include "text/text.h"
 #include "windowing.h"
 #include "audio.h"
 #include "timing.h"
