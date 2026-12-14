@@ -1,6 +1,6 @@
 #include "../private.h"
 
-#include "ryolib/graphics.h"
+#include "ryolib/graphics/graphics.h"
 
 #include <psp2/gxm.h>
 

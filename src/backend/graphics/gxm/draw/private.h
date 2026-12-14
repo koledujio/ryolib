@@ -1,7 +1,5 @@
 #include "../private.h"
 
-#include "ryolib/math.h"
-
 namespace ryo {
     void _draw_apply_settings(SceGxmContext* context, const DrawSettings* settings);
     void _draw_apply_sampler_settings(SceGxmTexture* texture, SamplerType samplerType);
