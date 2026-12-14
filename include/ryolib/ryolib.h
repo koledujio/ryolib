@@ -1,7 +1,7 @@
 #pragma once
 
 #include "graphics.h"
-#include "image.h"
+#include "image/image.h"
 #include "debug/debug.h"
 #include "math/math.h"
 #include "text/text.h"
