@@ -1,6 +1,6 @@
 #include "private.h"
 
-#include "ryolib/debug.h"
+#include "ryolib/debug/debug.h"
 
 #include <cstdio>
 #include <cstdarg>

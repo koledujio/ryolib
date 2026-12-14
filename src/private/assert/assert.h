@@ -23,7 +23,7 @@
 
 #include <cstdio>
 
-#include "ryolib/debug.h"
+#include "ryolib/debug/debug.h"
 
 #if defined(_MSC_VER)
     #define RYO_DEBUG_BREAK() __debugbreak()

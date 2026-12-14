@@ -4,8 +4,8 @@ namespace ryo {
     /**
      * @brief Sets the global error value.
      *
-     * @param format Formatted C string
-     * @param ... Vargs list for formatted string
+     * @param[in] format Formatted C string
+     * @param[in] ... Vargs list for formatted string
      */
     void error_set(const char* format, ...);
 
