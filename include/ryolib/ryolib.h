@@ -3,7 +3,7 @@
 #include "graphics.h"
 #include "image.h"
 #include "debug.h"
-#include "math.h"
+#include "math/math.h"
 #include "text.h"
 #include "windowing.h"
 #include "audio.h"

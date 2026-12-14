@@ -1,6 +1,6 @@
 #include "private.h"
 
-#include "ryolib/math.h"
+#include "ryolib/math/vector3.h"
 
 #include <cmath>
 

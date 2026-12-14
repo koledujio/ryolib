@@ -3,7 +3,7 @@
 #include <cstddef>
 #include <stdint.h>
 
-#include "math.h"
+#include "math/math.h"
 
 namespace ryo {
     /**

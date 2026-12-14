@@ -1,8 +1,6 @@
 #include "private.h"
 
-#include "ryolib/math.h"
-
-#include <cmath>
+#include "ryolib/math/vector2.h"
 
 namespace ryo {
     Vector2 Vector2::operator+(const Vector2& b) const {
