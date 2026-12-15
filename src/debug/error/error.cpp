@@ -15,7 +15,7 @@ namespace ryo {
     static thread_local char _error_buffer[1024] = {};
 #endif
 
-    void error_set(const char* format, ...) {
+    void errorSet(const char* format, ...) {
         va_list args;
         va_start(args, format);
 
@@ -24,11 +24,11 @@ namespace ryo {
         va_end(args);
     }
 
-    const char* error_get() {
+    const char* errorGet() {
         return _error_buffer;
     }
 
-    void error_clear() {
+    void errorClear() {
         _error_buffer[0] = '\0';
     }
 }

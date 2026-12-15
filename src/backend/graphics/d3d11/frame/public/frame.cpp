@@ -1,28 +1,28 @@
 #include "../../private.h"
 
 namespace ryo {
-    void Renderer::frame_begin() {
-        // optional safety flags like ir.inFrame can be added here
-        // in d3d11, immediate commands execute directly so frame_begin is not needed as much
+    void Renderer::frameBegin() {
+        // optional safety flags like ir.m_inFrame can be added here
+        // in d3d11, immediate commands execute directly so frameBegin is not needed as much
 
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!internal->inFrame, "Renderer is in a frame already");
+        RYO_ENSURE_VOID(!m_internal->inFrame, "Renderer is in a frame already");
 
-        internal->inFrame = true;
+        m_internal->inFrame = true;
     }
 
-    bool Renderer::frame_end() {
+    bool Renderer::frameEnd() {
         RYO_ENSURE(valid(), false, "Invalid renderer");
-        RYO_ENSURE(internal->inFrame, false, "Renderer is not in a frame");
-        RYO_ASSERT(internal->swapChain, false, "Renderer has no swapchain");
+        RYO_ENSURE(m_internal->inFrame, false, "Renderer is not in a frame");
+        RYO_ASSERT(m_internal->swapChain, false, "Renderer has no swapchain");
 
-        HRESULT hr = internal->swapChain->Present(internal->vsync ? 1 : 0, 0);
+        HRESULT hr = m_internal->swapChain->Present(m_internal->vsync ? 1 : 0, 0);
         if (FAILED(hr)) {
-            error_set("Swapchain present failed HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Swapchain present failed HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
-        internal->inFrame = false;
+        m_internal->inFrame = false;
 
         return true;
     }

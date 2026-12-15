@@ -19,39 +19,39 @@ namespace ryo {
 
     bool Window::valid() const {return false;}
 
-    WindowID Window::id_get() const {return 0;}
+    WindowID Window::idGet() const {return 0;}
 
-    void* Window::nwh_get() const {return nullptr;}
+    void* Window::nwhGet() const {return nullptr;}
 
-    const char* Window::title_get() const {return nullptr;}
+    const char* Window::titleGet() const {return nullptr;}
 
-    bool Window::title_set(const char* title) {return false;}
+    bool Window::titleSet(const char* title) {return false;}
 
-    bool Window::size_get(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
+    bool Window::sizeGet(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
 
-    bool Window::size_set(unsigned int width, unsigned int height) {return false;}
+    bool Window::sizeSet(unsigned int width, unsigned int height) {return false;}
 
-    bool Window::size_min_get(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
+    bool Window::sizeMinGet(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
 
-    bool Window::size_min_set(unsigned int width, unsigned int height) {return false;}
+    bool Window::sizeMinSet(unsigned int width, unsigned int height) {return false;}
 
-    bool Window::size_max_get(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
+    bool Window::sizeMaxGet(unsigned int& outWidth, unsigned int& outHeight) const {return false;}
 
-    bool Window::size_max_set(unsigned int width, unsigned int height) {return false;}
+    bool Window::sizeMaxSet(unsigned int width, unsigned int height) {return false;}
 
-    float Window::aspect_ratio_get() const {return 0.0f;}
+    float Window::aspectRatioGet() const {return 0.0f;}
 
-    float Window::hidpi_scale_get() const {return 0.0f;}
+    float Window::hidpiScaleGet() const {return 0.0f;}
 
-    SafeAreaInsets Window::safe_area_insets_get() const {return {};}
+    SafeAreaInsets Window::safeAreaInsetsGet() const {return {};}
 
-    unsigned int Window::flags_get() const {return WINDOW_FLAG_NONE;}
+    unsigned int Window::flagsGet() const {return WINDOW_FLAG_NONE;}
 
-    bool Window::flags_set(unsigned int flags) {return false;}
+    bool Window::flagsSet(unsigned int flags) {return false;}
 
-    unsigned int Window::orientations_get() const {return ORIENTATION_NONE;}
+    unsigned int Window::orientationsGet() const {return ORIENTATION_NONE;}
 
-    bool Window::orientations_set(unsigned int orientations) {return false;}
+    bool Window::orientationsSet(unsigned int orientations) {return false;}
 
-    unsigned int Window::orientation_get() const {return ORIENTATION_NONE;}
+    unsigned int Window::orientationGet() const {return ORIENTATION_NONE;}
 }

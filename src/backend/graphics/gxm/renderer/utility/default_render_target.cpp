@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _create_default_render_target(InternalRenderer* intern) {
+    bool _createDefaultRenderTarget(InternalRenderer* intern) {
         SceGxmRenderTargetParams renderTargetParams = {};
         renderTargetParams.flags = 0;
         renderTargetParams.width = DISPLAY_WIDTH;
@@ -13,7 +13,7 @@ namespace ryo {
 
         int renderTargetCreateResult = sceGxmCreateRenderTarget(&renderTargetParams, &intern->renderTarget);
         if (renderTargetCreateResult < 0) {
-            error_set("Failed to create GXM render target %d", renderTargetCreateResult);
+            errorSet("Failed to create GXM render target %d", renderTargetCreateResult);
             return false;
         }
 

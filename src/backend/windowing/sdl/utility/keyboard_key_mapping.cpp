@@ -2,7 +2,7 @@
 #include "SDL3/SDL_scancode.h"
 
 namespace ryo {
-    KeyCode _keyboard_get_ryo_key(SDL_Scancode scancode) {
+    KeyCode _keyboardGetRyoKey(SDL_Scancode scancode) {
         if (scancode >= SDL_SCANCODE_A && scancode <= SDL_SCANCODE_Z) {
             return static_cast<KeyCode>(KEY_A + (scancode - SDL_SCANCODE_A));
         }

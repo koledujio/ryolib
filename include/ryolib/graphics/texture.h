@@ -60,7 +60,7 @@ namespace ryo {
      * without recreating the graphics resource.
      */
     struct Texture {
-        InternalTexture* internal = nullptr;
+        InternalTexture* m_internal = nullptr;
 
         /**
          * @brief Creates a texture from a description and uploads its initial pixels.
@@ -75,13 +75,13 @@ namespace ryo {
          * @pre No frame has to be in progress on the @p renderer.
          *
          * @note Initial pixel data is uploaded right away and doesn't have to be kept around.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see Renderer
          * @see TextureDesc
          * @see update()
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Texture(const Renderer& renderer, TextureDesc desc);
 
@@ -89,7 +89,7 @@ namespace ryo {
          * @brief Creates a texture that takes over an already existing internal texture.
          *
          * Used internally to expose a render target's textures, refer to
-         * @ref RenderTarget::texture_color_get().
+         * @ref RenderTarget::textureColorGet().
          *
          * @param[in] internal Internal texture to take over.
          *
@@ -109,7 +109,7 @@ namespace ryo {
          *
          * @return True if the texture is initialized, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -127,11 +127,11 @@ namespace ryo {
          *      width in bytes and a multiple of 4 when set explicitly.
          * @pre The texture must not be currently sampled by an active draw pass.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see TextureDesc::updatable
-         * @see update_region()
-         * @see error_get()
+         * @see updateRegion()
+         * @see errorGet()
          */
         bool update(const void* pixels, unsigned int bytesPerRow = 0);
 
@@ -154,11 +154,11 @@ namespace ryo {
          * @pre The region must lie within the texture bounds, and @p pixels must not be null.
          * @pre The texture must not be currently sampled by an active draw pass.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see update()
-         * @see error_get()
+         * @see errorGet()
          */
-        bool update_region(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow = 0);
+        bool updateRegion(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow = 0);
     };
 }

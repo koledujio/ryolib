@@ -1,10 +1,10 @@
 #include "../private.h"
 
 namespace ryo {
-    void _draw_get_target_size(const InternalRenderer& renderer, int& width, int& height) {
+    void _drawGetTargetSize(const InternalRenderer& renderer, int& width, int& height) {
         if (renderer.currentTarget && (*renderer.currentTarget).valid()) {
-            width = (*renderer.currentTarget).internal->width;
-            height = (*renderer.currentTarget).internal->height;
+            width = (*renderer.currentTarget).m_internal->width;
+            height = (*renderer.currentTarget).m_internal->height;
             return;
         }
 

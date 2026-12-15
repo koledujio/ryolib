@@ -29,16 +29,16 @@ namespace ryo {
         /// On Playstation Vita, this value is ignored.
         void* nativeWindowHandle;
 
-        /// Window's width in logical pixels, refer to @ref Window::size_get().
+        /// Window's width in logical pixels, refer to @ref Window::sizeGet().
         /// On Playstation Vita, this value is ignored and hardcoded to be 960 pixels.
         int width;
 
-        /// Window's height in logical pixels, refer to @ref Window::size_get().
+        /// Window's height in logical pixels, refer to @ref Window::sizeGet().
         /// On Playstation Vita, this value is ignored and hardcoded to be 544 pixels.
         int height;
 
         /// Amount of render pixels per every logical pixels.
-        /// Can be retrieved from @ref Window::hidpi_scale_get() if using the ryolib
+        /// Can be retrieved from @ref Window::hidpiScaleGet() if using the ryolib
         /// windowing subsystem.
         /// If the value is less than 1.0f, it's normalized to 1.0f.
         /// On Playstation Vita, this value is ignored.
@@ -51,7 +51,7 @@ namespace ryo {
     };
 
     /**
-     * @brief Draw state and overrides of draw functions other than draw_ex.
+     * @brief Draw state and overrides of draw functions other than drawEx.
      *
      * Passed to the convenience draw functions, which turn it into a @ref DrawCall, which
      * makes it the place for the state that differs between draws. The members that aren't
@@ -60,7 +60,7 @@ namespace ryo {
      * @note The camera, pipeline and stencil are not owned and have to stay alive and valid
      * for as long as they are used to draw with.
      *
-     * @see Renderer::draw_rect_color()
+     * @see Renderer::drawRectColor()
      * @see DrawCall
      */
     struct DrawSettings {
@@ -99,9 +99,9 @@ namespace ryo {
     /**
      * @brief Everything needed to submit geometry to the graphics device.
      *
-     * The low level draw description, refer to @ref Renderer::draw_ex(). The convenience
+     * The low level draw description, refer to @ref Renderer::drawEx(). The convenience
      * draw functions build one of these from simpler arguments, refer to
-     * @ref Renderer::draw_rect_texture() and @ref Renderer::draw_mesh_texture().
+     * @ref Renderer::drawRectTexture() and @ref Renderer::drawMeshTexture().
      *
      * @note Triangles are the only primitive type, the index buffer has to hold 32bit
      * indices and the vertex data has to match the vertex layout of the pipeline.
@@ -156,7 +156,7 @@ namespace ryo {
          * @brief Data bound as the fragment shader's uniform.
          *
          * The built-in shaders expect the tint color here, a @ref Color, refer to
-         * @ref Renderer::draw_rect_texture().
+         * @ref Renderer::drawRectTexture().
          */
         const void* fragmentUniformData = nullptr;
 
@@ -183,9 +183,9 @@ namespace ryo {
      * @brief Owns the graphics device and the window's framebuffer, and everything that has to
      * be submitted as a unit, a frame. Drawing is organized in two nested scopes:
      *
-     * - a frame, @ref frame_begin() to @ref frame_end(), which acquires the window's
+     * - a frame, @ref frameBegin() to @ref frameEnd(), which acquires the window's
      *   drawable and presents it,
-     * - a render pass inside a frame, @ref draw_pass_begin() to @ref draw_pass_end(),
+     * - a render pass inside a frame, @ref drawPassBegin() to @ref drawPassEnd(),
      *   which renders into the window's framebuffer (a null render target) or into a
      *   @ref RenderTarget.
      *
@@ -198,13 +198,13 @@ namespace ryo {
      *
      * @see RendererConfig
      * @see valid()
-     * @see frame_begin()
-     * @see frame_end()
-     * @see draw_pass_begin()
-     * @see draw_pass_end()
+     * @see frameBegin()
+     * @see frameEnd()
+     * @see drawPassBegin()
+     * @see drawPassEnd()
      */
     struct Renderer {
-        InternalRenderer* internal = nullptr;
+        InternalRenderer* m_internal = nullptr;
 
         /**
          * @brief Creates a renderer along with its own graphics device.
@@ -212,11 +212,11 @@ namespace ryo {
          * @param[in] config Configuration of the window's framebuffer and the device.
          *
          * @warning Always verify construction success using @ref valid(). In case of
-         * failure, call @ref error_get() for error diagnostics and discard the object.
+         * failure, call @ref errorGet() for error diagnostics and discard the object.
          *
          * @see RendererConfig
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Renderer(const RendererConfig& config);
 
@@ -233,12 +233,12 @@ namespace ryo {
          * @pre The @p renderer must be valid (@ref Renderer::valid() == true).
          *
          * @warning Always verify construction success using @ref valid(). In case of
-         * failure, call @ref error_get() for error diagnostics and discard the object.
+         * failure, call @ref errorGet() for error diagnostics and discard the object.
          *
          * @see RendererConfig
          * @see Renderer::valid()
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Renderer(const RendererConfig& config, const Renderer& renderer);
         ~Renderer();
@@ -256,7 +256,7 @@ namespace ryo {
          * initialized, false otherwise.
          *
          * @see Renderer()
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -280,11 +280,11 @@ namespace ryo {
          * @note The platform owns the window's size and can resize it at any time, which the
          * framebuffer follows, so this is only needed when the size has to change ahead of
          * the platform doing it.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
-         * @see size_get()
+         * @see errorGet()
+         * @see sizeGet()
          */
         bool resize(unsigned int width, unsigned int height);
 
@@ -301,13 +301,13 @@ namespace ryo {
          * @note This is the render resolution, not the window's logical size, it differs from
          * it by the renderer's content scale, refer to @ref RendererConfig::contentScale.
          * @note If the return value is false, the values weren't changed.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
          * @see resize()
-         * @see error_get()
+         * @see errorGet()
          */
-        bool size_get(unsigned int& outWidth, unsigned int& outHeight) const;
+        bool sizeGet(unsigned int& outWidth, unsigned int& outHeight) const;
 
         /**
          * @brief Gets the renderer's content scale.
@@ -324,14 +324,14 @@ namespace ryo {
          * @return True if the content scale output has been written successfully, false otherwise.
          *
          * @note On Playstation Vita, the scale is always 1.0f.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          * @see Renderer()
          * @see RendererConfig
          */
-        bool content_scale_get(float& outScale);
+        bool contentScaleGet(float& outScale);
 
         /**
          * @brief Sets the renderer's content scale.
@@ -350,14 +350,14 @@ namespace ryo {
          * @note On Playstation Vita, this function call will be ignored and return true, as
          * the system doesn't support content scale.
          * @note If the provided value is less than 1.0f, the value is normalized to 1.0f.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          * @see Renderer()
          * @see RendererConfig
          */
-        bool content_scale_set(float scale);
+        bool contentScaleSet(float scale);
 
         /**
          * @brief Checks whether presentation is synchronized to the display refresh.
@@ -372,9 +372,9 @@ namespace ryo {
          *       platform controls presentation.
          *
          * @see valid()
-         * @see vsync_set()
+         * @see vsyncSet()
          */
-        bool vsync_get(bool& outEnabled) const;
+        bool vsyncGet(bool& outEnabled) const;
 
         /**
          * @brief Enables or disables presentation synchronization.
@@ -386,49 +386,49 @@ namespace ryo {
          * @return True if the state was applied or was already set, false otherwise.
          *
          * @note On iOS and Playstation Vita, disabling vsync is not supported and
-         *       returns false with an error retrievable via @ref error_get().
+         *       returns false with an error retrievable via @ref errorGet().
          *
          * @see valid()
-         * @see vsync_get()
+         * @see vsyncGet()
          */
-        bool vsync_set(bool enabled);
+        bool vsyncSet(bool enabled);
 
         /**
          * @brief Begins a frame.
          *
          * Acquires the window's drawable and starts recording into it, everything drawn
-         * until @ref frame_end() ends up in it. Has to be called once per frame and can't
+         * until @ref frameEnd() ends up in it. Has to be called once per frame and can't
          * be called while a frame is already in progress.
          *
          * @pre The renderer must be valid (@ref valid() == true).
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see frame_end()
-         * @see error_get()
+         * @see frameEnd()
+         * @see errorGet()
          */
-        void frame_begin();
+        void frameBegin();
 
         /**
          * @brief Ends a frame and presents it.
          *
-         * Submits everything recorded since @ref frame_begin() and presents it to the
+         * Submits everything recorded since @ref frameBegin() and presents it to the
          * window. Has to be called once per frame and can't be called while no frame is in
          * progress.
          *
          * @pre The renderer must be valid (@ref valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
          *
          * @return True if the frame was submitted and presented successfully, false on failure.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see frame_begin()
-         * @see error_get()
+         * @see frameBegin()
+         * @see errorGet()
          */
-        bool frame_end();
+        bool frameEnd();
 
         /**
          * @brief Gets a built-in pipeline.
@@ -450,19 +450,19 @@ namespace ryo {
          * (which fails @ref Pipeline::valid()) if the renderer is invalid.
          *
          * @note The returned pipeline is owned by the renderer and must not be destroyed.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see BuiltinPipeline
          * @see Pipeline
-         * @see error_get()
+         * @see errorGet()
          */
-        const Pipeline& pipeline_builtin_get(BuiltinPipeline builtinPipeline) const;
+        const Pipeline& pipelineBuiltinGet(BuiltinPipeline builtinPipeline) const;
 
         /**
          * @brief Begins a render pass.
          *
          * Starts recording into the window's framebuffer, or into the color and depth
-         * textures of a render target, until @ref draw_pass_end() is called. Has to be
+         * textures of a render target, until @ref drawPassEnd() is called. Has to be
          * called inside a frame and can't be called while a render pass is already open.
          *
          * @param[in] renderTarget Render target to render into, or nullptr for the window's
@@ -471,38 +471,38 @@ namespace ryo {
          * before rendering, or nullptr to keep their current contents.
          *
          * @pre The renderer must be valid (@ref valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
          *
          * @note A render pass has to be opened and closed around the draw calls made into
          * the same attachment, several passes into the same render target can be done in
          * one frame.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see draw_pass_end()
+         * @see drawPassEnd()
          * @see RenderTarget
-         * @see error_get()
+         * @see errorGet()
          */
-        void draw_pass_begin(RenderTarget* renderTarget, const Color* clearColor);
+        void drawPassBegin(RenderTarget* renderTarget, const Color* clearColor);
 
         /**
          * @brief Ends the current render pass.
          *
          * Stops recording into the attachments of the render pass opened by
-         * @ref draw_pass_begin(). Has to be called inside a frame and can't be called while
+         * @ref drawPassBegin(). Has to be called inside a frame and can't be called while
          * no render pass is open.
          *
          * @pre The renderer must be valid (@ref valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
-         * @pre A render pass has to be open, @ref draw_pass_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
+         * @pre A render pass has to be open, @ref drawPassBegin() has to be called first.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see draw_pass_begin()
-         * @see error_get()
+         * @see drawPassBegin()
+         * @see errorGet()
          */
-        void draw_pass_end();
+        void drawPassEnd();
 
         /**
          * @brief Submits a draw call.
@@ -513,21 +513,21 @@ namespace ryo {
          * @param[in] draw The draw call to submit.
          *
          * @pre The renderer must be valid (@ref valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
-         * @pre A render pass has to be open, @ref draw_pass_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
+         * @pre A render pass has to be open, @ref drawPassBegin() has to be called first.
          * @pre The draw call's pipeline, vertex buffer and index buffer must be valid, and
          * @ref DrawCall::indexCount has to be greater than 0.
          *
          * @return True if the draw call was submitted successfully, false on failure.
          *
          * @note Triangles are the only primitive type, refer to @ref DrawCall.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see DrawCall
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_ex(const DrawCall& draw) const;
+        bool drawEx(const DrawCall& draw) const;
 
         /**
          * @brief Draws a solid colored rectangle.
@@ -541,21 +541,21 @@ namespace ryo {
          * @param[in] settings Draw state and overrides, or nullptr for the defaults.
          *
          * @pre The renderer must be valid (@ref valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
-         * @pre A render pass has to be open, @ref draw_pass_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
+         * @pre A render pass has to be open, @ref drawPassBegin() has to be called first.
          *
          * @return True if the rectangle was drawn successfully, false on failure.
          *
          * @note When @p settings provides a camera, the matrix is transformed by its view and
          * projection, using the aspect ratio of the current render target.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rect_texture()
+         * @see drawRectTexture()
          * @see DrawSettings
          * @see Camera
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_rect_color(const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
+        bool drawRectColor(const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
 
         /**
          * @brief Draws a texture mapped rectangle.
@@ -574,21 +574,21 @@ namespace ryo {
          *
          * @pre The renderer must be valid (@ref valid() == true).
          * @pre The @p texture must be valid (@ref Texture::valid() == true).
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
-         * @pre A render pass has to be open, @ref draw_pass_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
+         * @pre A render pass has to be open, @ref drawPassBegin() has to be called first.
          *
          * @return True if the rectangle was drawn successfully, false on failure.
          *
          * @note When @p settings provides a camera, the matrix is transformed by its view and
          * projection, using the aspect ratio of the current render target.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rect_color()
+         * @see drawRectColor()
          * @see Texture
          * @see SamplerType
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_rect_texture(const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
+        bool drawRectTexture(const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
 
         /**
          * @brief Draws a texture mapped mesh.
@@ -614,21 +614,21 @@ namespace ryo {
          * (@ref Buffer::valid() == true).
          * @pre The @p texture must be valid (@ref Texture::valid() == true).
          * @pre @p indexCount has to be greater than 0.
-         * @pre A frame has to be in progress, @ref frame_begin() has to be called first.
-         * @pre A render pass has to be open, @ref draw_pass_begin() has to be called first.
+         * @pre A frame has to be in progress, @ref frameBegin() has to be called first.
+         * @pre A render pass has to be open, @ref drawPassBegin() has to be called first.
          *
          * @return True if the mesh was drawn successfully, false on failure.
          *
          * @note The index buffer has to hold 32bit indices.
          * @note When @p settings provides a camera, the matrix is transformed by its view and
          * projection, using the aspect ratio of the current render target.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rect_texture()
+         * @see drawRectTexture()
          * @see Buffer
          * @see BufferType
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_mesh_texture(const Buffer& vertexBuffer, const Buffer& indexBuffer, uint32_t indexCount, const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
+        bool drawMeshTexture(const Buffer& vertexBuffer, const Buffer& indexBuffer, uint32_t indexCount, const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4& matrix, const DrawSettings* settings = nullptr) const;
     };
 }

@@ -7,10 +7,10 @@
 namespace ryo {
     Pipeline::Pipeline(const Renderer& renderer, const PipelineDesc& desc) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
 
-        _ShaderSource vertexShader = _pipeline_get_vertex_shader(desc.shader);
-        _ShaderSource pixelShader = _pipeline_get_pixel_shader(desc.shader);
+        _ShaderSource vertexShader = _pipelineGetVertexShader(desc.m_shader);
+        _ShaderSource pixelShader = _pipelineGetPixelShader(desc.m_shader);
 
         RYO_ASSERT_VOID(vertexShader.data != nullptr, "Vertex shader source is null");
         RYO_ASSERT_VOID(pixelShader.data != nullptr, "Pixel shader source is null");
@@ -19,8 +19,8 @@ namespace ryo {
         ID3DBlob* pixelBlob = nullptr;
 
 #if GFX_HLSL_SOURCE_FALLBACK
-        vertexBlob = _pipeline_compile_shader(vertexShader);
-        pixelBlob = _pipeline_compile_shader(pixelShader);
+        vertexBlob = _pipelineCompileShader(vertexShader);
+        pixelBlob = _pipelineCompileShader(pixelShader);
 
         if (!vertexBlob || !pixelBlob) {
             if (vertexBlob) vertexBlob->Release();
@@ -30,7 +30,7 @@ namespace ryo {
 #else
         HRESULT hr = D3DCreateBlob(vertexShader.size, &vertexBlob);
         if (FAILED(hr)) {
-            error_set("Failed to create vertex blob HRESULT: 0x%08X", (unsigned int)hr);
+            errorSet("Failed to create vertex blob HRESULT: 0x%08X", (unsigned int)hr);
             return;
         }
         memcpy(vertexBlob->GetBufferPointer(), vertexShader.data, vertexShader.size);
@@ -38,7 +38,7 @@ namespace ryo {
         hr = D3DCreateBlob(pixelShader.size, &pixelBlob);
         if (FAILED(hr)) {
             vertexBlob->Release();
-            error_set("Failed to create pixel blob HRESULT: 0x%08X", (unsigned int)hr);
+            errorSet("Failed to create pixel blob HRESULT: 0x%08X", (unsigned int)hr);
             return;
         }
         memcpy(pixelBlob->GetBufferPointer(), pixelShader.data, pixelShader.size);
@@ -46,9 +46,9 @@ namespace ryo {
 
         InternalPipeline* intern = new InternalPipeline;
 
-        intern->vertexLayout = desc.vertexLayout;
+        intern->vertexLayout = desc.m_vertexLayout;
 
-        HRESULT hr = renderer.internal->device->CreateVertexShader(
+        HRESULT hr = renderer.m_internal->device->CreateVertexShader(
             vertexBlob->GetBufferPointer(),
             vertexBlob->GetBufferSize(),
             nullptr,
@@ -56,14 +56,14 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to create vertex shader HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create vertex shader HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             vertexBlob->Release();
             if (pixelBlob) pixelBlob->Release();
             delete intern;
             return;
         }
 
-        hr = renderer.internal->device->CreatePixelShader(
+        hr = renderer.m_internal->device->CreatePixelShader(
             pixelBlob->GetBufferPointer(),
             pixelBlob->GetBufferSize(),
             nullptr,
@@ -71,18 +71,18 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to create pixel shader HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create pixel shader HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             vertexBlob->Release();
             pixelBlob->Release();
-            _pipeline_release(intern);
+            _pipelineRelease(intern);
             return;
         }
 
-        if(!_pipeline_create_input_layout(desc.vertexLayout, *renderer.internal, *intern, vertexBlob, hr)) {
-            error_set("Failed to create input layout");
+        if(!_pipelineCreateInputLayout(desc.m_vertexLayout, *renderer.m_internal, *intern, vertexBlob, hr)) {
+            errorSet("Failed to create input layout");
             vertexBlob->Release();
             pixelBlob->Release();
-            _pipeline_release(intern);
+            _pipelineRelease(intern);
             return;
         }
 
@@ -90,61 +90,61 @@ namespace ryo {
         pixelBlob->Release();
 
         if (FAILED(hr)) {
-            error_set("Failed to create input layout HRESULT: 0x%08X", static_cast<unsigned int>(hr));
-            _pipeline_release(intern);
+            errorSet("Failed to create input layout HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            _pipelineRelease(intern);
             return;
         }
 
-        if (desc.shader == BUILTIN_SHADER_STENCIL) {
+        if (desc.m_shader == BUILTIN_SHADER_STENCIL) {
             D3D11_BLEND_DESC blendDesc = {};
             blendDesc.RenderTarget[0].BlendEnable = FALSE;
             blendDesc.RenderTarget[0].RenderTargetWriteMask = 0;
-            HRESULT blendHr = renderer.internal->device->CreateBlendState(&blendDesc, &intern->blendState);
+            HRESULT blendHr = renderer.m_internal->device->CreateBlendState(&blendDesc, &intern->blendState);
             if (FAILED(blendHr)) {
-                error_set("Failed to create stencil blend state HRESULT: 0x%08X", static_cast<unsigned int>(blendHr));
-                _pipeline_release(intern);
+                errorSet("Failed to create stencil blend state HRESULT: 0x%08X", static_cast<unsigned int>(blendHr));
+                _pipelineRelease(intern);
                 return;
             }
         } else {
-            if (!_pipeline_create_blend_state(renderer.internal->device, desc.blendMode, &intern->blendState)) {
-                _pipeline_release(intern);
+            if (!_pipelineCreateBlendState(renderer.m_internal->device, desc.blendMode, &intern->blendState)) {
+                _pipelineRelease(intern);
                 return;
             }
         }
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Pipeline::~Pipeline() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        _pipeline_release(internal); // checks if exists and releases every thing inside of internal, then deletes internal
+        _pipelineRelease(m_internal); // checks if exists and releases every thing inside of m_internal, then deletes m_internal
     }
 
-    Pipeline::Pipeline(Pipeline&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Pipeline::Pipeline(Pipeline&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Pipeline& Pipeline::operator=(Pipeline&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            _pipeline_release(internal);
+        if (m_internal) {
+            _pipelineRelease(m_internal);
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Pipeline::valid() const {
-        return (internal != nullptr &&
-                internal->vertexShader != nullptr &&
-                internal->pixelShader != nullptr &&
-                internal->inputLayout != nullptr &&
-                internal->blendState != nullptr);
+        return (m_internal != nullptr &&
+                m_internal->vertexShader != nullptr &&
+                m_internal->pixelShader != nullptr &&
+                m_internal->inputLayout != nullptr &&
+                m_internal->blendState != nullptr);
     }
 }

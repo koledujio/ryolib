@@ -5,7 +5,7 @@
 
 class DrawTextureDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Draw Texture";
     }
 
@@ -39,7 +39,7 @@ public:
         ryo::TextureDesc desc{static_cast<unsigned int>(m_width), static_cast<unsigned int>(m_height), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, checkerboardPixels};
         m_texture = new ryo::Texture(ctx.renderer, desc);
         if (!m_texture->valid()) {
-            printf("Failed to load texture: %s\n", ryo::error_get());
+            printf("Failed to load texture: %s\n", ryo::errorGet());
             return false;
         }
 
@@ -59,17 +59,18 @@ public:
         ryo::Color clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
         ryo::Color textureColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_rect_texture(*m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, m_matrix, &m_settings);
+        ctx.renderer.drawRectTexture(*m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, m_matrix, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
     ryo::Camera m_camera;
     ryo::DrawSettings m_settings;
     ryo::Matrix4 m_matrix;
-    int m_width, m_height;
+    int m_width = 0;
+    int m_height = 0;
     ryo::Texture* m_texture;
 };

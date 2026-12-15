@@ -1,14 +1,14 @@
 #include "../private.h"
 
 namespace ryo {
-    id<MTLTexture> _draw_get_color_texture(InternalRenderer& ir, RenderTarget* target) {
+    id<MTLTexture> _drawGetColorTexture(InternalRenderer& ir, RenderTarget* target) {
         // what the fuck happened here
         if (target != nullptr) {
-            if (target->internal != nullptr) {
-                if (target->internal->colorTexture != nullptr) {
-                    if (target->internal->colorTexture->internal != nullptr) {
-                        if (target->internal->colorTexture->internal->texture != nil) {
-                            return target->internal->colorTexture->internal->texture;
+            if (target->m_internal != nullptr) {
+                if (target->m_internal->colorTexture != nullptr) {
+                    if (target->m_internal->colorTexture->m_internal != nullptr) {
+                        if (target->m_internal->colorTexture->m_internal->texture != nil) {
+                            return target->m_internal->colorTexture->m_internal->texture;
                         }
                     }
                 }
@@ -18,13 +18,13 @@ namespace ryo {
         return ir.currentDrawable.texture;
     }
 
-    id<MTLTexture> _draw_get_depth_texture(InternalRenderer& ir, RenderTarget* target) {
+    id<MTLTexture> _drawGetDepthTexture(InternalRenderer& ir, RenderTarget* target) {
         if (target != nullptr) {
-            if (target->internal != nullptr) {
-                if (target->internal->depthTexture != nullptr) {
-                    if (target->internal->depthTexture->internal != nullptr) {
-                        if (target->internal->depthTexture->internal->texture != nil) {
-                            return target->internal->depthTexture->internal->texture;
+            if (target->m_internal != nullptr) {
+                if (target->m_internal->depthTexture != nullptr) {
+                    if (target->m_internal->depthTexture->m_internal != nullptr) {
+                        if (target->m_internal->depthTexture->m_internal->texture != nil) {
+                            return target->m_internal->depthTexture->m_internal->texture;
                         }
                     }
                 }

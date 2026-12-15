@@ -28,7 +28,7 @@ namespace ryo {
      * are used as they are, which means a shape added once masks everything drawn after it.
      */
     struct Stencil {
-        InternalStencil* internal = nullptr;
+        InternalStencil* m_internal = nullptr;
 
         /**
          * @brief Creates an empty stencil.
@@ -37,10 +37,10 @@ namespace ryo {
          *
          * @pre The @p renderer must be valid (@ref Renderer::valid() == true).
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see Renderer
-         * @see error_get()
+         * @see errorGet()
          */
         Stencil(const Renderer& renderer);
         ~Stencil();
@@ -57,7 +57,7 @@ namespace ryo {
          * @return True if the stencil is initialized, false otherwise.
          *
          * @see Stencil()
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -68,11 +68,11 @@ namespace ryo {
          *
          * @return True if the stencil was cleared successfully, false on failure.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
          * @see empty()
-         * @see error_get()
+         * @see errorGet()
          */
         bool clear();
 
@@ -101,14 +101,14 @@ namespace ryo {
          * @return True if the rectangle was added successfully, false on failure.
          *
          * @note The rectangle is a unit quad scaled by the matrix, refer to @ref Matrix4.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rounded_rectangle()
-         * @see draw_oval()
+         * @see drawRoundedRectangle()
+         * @see drawOval()
          * @see Camera
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_rectangle(const Matrix4& matrix, const Camera* camera = nullptr);
+        bool drawRectangle(const Matrix4& matrix, const Camera* camera = nullptr);
 
         /**
          * @brief Adds a rectangle with rounded corners to the stencil.
@@ -123,14 +123,14 @@ namespace ryo {
          * @return True if the rectangle was added successfully, false on failure.
          *
          * @note The rectangle is a unit quad scaled by the matrix, refer to @ref Matrix4.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rectangle()
-         * @see draw_oval()
+         * @see drawRectangle()
+         * @see drawOval()
          * @see Camera
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_rounded_rectangle(const Matrix4& matrix, float radius, const Camera* camera = nullptr);
+        bool drawRoundedRectangle(const Matrix4& matrix, float radius, const Camera* camera = nullptr);
 
         /**
          * @brief Adds an oval to the stencil.
@@ -143,13 +143,13 @@ namespace ryo {
          * @return True if the oval was added successfully, false on failure.
          *
          * @note The oval is a unit quad scaled by the matrix, refer to @ref Matrix4.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @see draw_rectangle()
-         * @see draw_rounded_rectangle()
+         * @see drawRectangle()
+         * @see drawRoundedRectangle()
          * @see Camera
-         * @see error_get()
+         * @see errorGet()
          */
-        bool draw_oval(const Matrix4& matrix, const Camera* camera = nullptr);
+        bool drawOval(const Matrix4& matrix, const Camera* camera = nullptr);
     };
 }

@@ -4,12 +4,12 @@
 #include <SDL3/SDL_error.h>
 
 namespace ryo {
-    unsigned int _num_audio_engines = 0;
+    unsigned int _nuaudio_engines = 0;
 
     AudioEngine::AudioEngine() {
-        if (_num_audio_engines == 0) {
+        if (_nuaudio_engines == 0) {
             if (!MIX_Init()) {
-                error_set("Failed to initialize SDL3_mixer: %s", SDL_GetError());
+                errorSet("Failed to initialize SDL3_mixer: %s", SDL_GetError());
                 return;
             }
         }
@@ -17,9 +17,9 @@ namespace ryo {
         MIX_Mixer* mixer = MIX_CreateMixerDevice(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, nullptr);
 
         if (!mixer) {
-            error_set("Failed to create MIX_Mixer: %s", SDL_GetError());
+            errorSet("Failed to create MIX_Mixer: %s", SDL_GetError());
 
-            if (_num_audio_engines == 0)
+            if (_nuaudio_engines == 0)
                 MIX_Quit();
 
             return;
@@ -28,62 +28,62 @@ namespace ryo {
         InternalAudioEngine* intern = new InternalAudioEngine;
         intern->mixer = mixer;
 
-        internal = intern;
+        m_internal = intern;
 
-        _num_audio_engines++;
+        _nuaudio_engines++;
     }
 
     AudioEngine::~AudioEngine() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->mixer)
-            MIX_DestroyMixer(internal->mixer);
+        if (m_internal->mixer)
+            MIX_DestroyMixer(m_internal->mixer);
 
-        delete internal;
+        delete m_internal;
 
-        if (_num_audio_engines == 1)
+        if (_nuaudio_engines == 1)
             MIX_Quit();
 
-        _num_audio_engines--;
+        _nuaudio_engines--;
     }
 
-    AudioEngine::AudioEngine(AudioEngine&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    AudioEngine::AudioEngine(AudioEngine&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     AudioEngine& AudioEngine::operator=(AudioEngine&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            if (internal->mixer)
-                MIX_DestroyMixer(internal->mixer);
+        if (m_internal) {
+            if (m_internal->mixer)
+                MIX_DestroyMixer(m_internal->mixer);
 
-            delete internal;
+            delete m_internal;
 
-            if (_num_audio_engines == 1)
+            if (_nuaudio_engines == 1)
                 MIX_Quit();
 
-            _num_audio_engines--;
+            _nuaudio_engines--;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool AudioEngine::valid() const {
-        return internal != nullptr && internal->mixer != nullptr;
+        return m_internal != nullptr && m_internal->mixer != nullptr;
     }
 
-    bool AudioEngine::master_volume_set(float volume) {
+    bool AudioEngine::masterVolumeSet(float volume) {
         RYO_ENSURE(valid(), false, "Audio Engine is not valid");
         RYO_ENSURE(volume >= 0.0f, false, "Volume is less than 0.0f");
 
-        if (!MIX_SetMixerGain(internal->mixer, volume)) {
-            error_set("Failed to set audio engine master volume: %s", SDL_GetError());
+        if (!MIX_SetMixerGain(m_internal->mixer, volume)) {
+            errorSet("Failed to set audio engine master volume: %s", SDL_GetError());
             return false;
         }
 

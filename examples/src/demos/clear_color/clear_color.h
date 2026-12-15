@@ -5,7 +5,7 @@
 
 class ClearColorDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Clear Color";
     }
 
@@ -21,8 +21,8 @@ public:
             1.0f
         };
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
+        ctx.renderer.drawPassEnd();
     }
 
 private:

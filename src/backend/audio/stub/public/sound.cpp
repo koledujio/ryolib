@@ -17,11 +17,11 @@ namespace ryo {
     bool Sound::pause() {return true;}
     bool Sound::stop() {return true;}
 
-    void Sound::volume_set(float volume) {}
-    void Sound::looping_set(bool looping) {}
+    void Sound::volumeSet(float volume) {}
+    void Sound::loopingSet(bool looping) {}
 
-    uint32_t Sound::duration_miliseconds_get() const {return 0;}
-    float Sound::duration_seconds_get() const {return 0.0f;}
-    uint32_t Sound::current_miliseconds_get() const {return 0;}
-    float Sound::current_seconds_get() const {return 0.0f;}
+    uint32_t Sound::durationMilisecondsGet() const {return 0;}
+    float Sound::durationSecondsGet() const {return 0.0f;}
+    uint32_t Sound::currentMilisecondsGet() const {return 0;}
+    float Sound::currentSecondsGet() const {return 0.0f;}
 }

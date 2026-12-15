@@ -32,7 +32,7 @@ namespace ryo {
     };
 
     struct Gamepad {
-        InternalGamepad* internal = nullptr;
+        InternalGamepad* m_internal = nullptr;
 
         /**
          * @brief Connects to a gamepad using a gamepad id.
@@ -44,12 +44,12 @@ namespace ryo {
          * @param[in] id  Gamepad id of the requested gamepad.
          *
          * @warning Always verify construction success using @ref valid(). In case of failure,
-         * call @ref error_get() for error diagnostics and discard the object.
+         * call @ref errorGet() for error diagnostics and discard the object.
          *
          * @see Application
          * @see ~Gamepad()
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Gamepad(const Application& app, int id);
 
@@ -89,12 +89,12 @@ namespace ryo {
          * @return Pointer to a UTF8 string (e.g., "DualSense Wireless Controller"),
          * or nullptr if the gamepad is invalid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        const char* name_get() const;
+        const char* nameGet() const;
 
         /**
          * @brief Gets the gamepad id.
@@ -104,12 +104,12 @@ namespace ryo {
          * @return Integer ID matching the @ref Event::data::pad::id used to connect to this gamepad,
          * or -1 on failure or if the gamepad is invalid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        int id_get() const;
+        int idGet() const;
 
         /**
          * @brief Gets the recognized type/model of the gamepad.
@@ -122,7 +122,7 @@ namespace ryo {
          * @see valid()
          * @see GamepadType
          */
-        GamepadType type_get() const;
+        GamepadType typeGet() const;
 
         /**
          * @brief Triggers standard dual-motor haptic rumble vibration.
@@ -135,12 +135,12 @@ namespace ryo {
          *
          * @return True if the rumble effect was sent successfully, false if unsupported or failed.
          *
-         * @note On failure or if the controller lacks rumble motors, an error is set and can be retrieved via @ref error_get().
+         * @note On failure or if the controller lacks rumble motors, an error is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        bool rumble_set(uint16_t lowFreq, uint16_t highFreq, uint32_t durationMs) const;
+        bool rumbleSet(uint16_t lowFreq, uint16_t highFreq, uint32_t durationMs) const;
 
         /**
          * @brief Triggers independent trigger-motor haptic feedback (impulse triggers).
@@ -156,11 +156,11 @@ namespace ryo {
          * @note On gamepad controllers without dedicated trigger motors, the average of @ref leftTrigger and @ref rightTrigger
          * will be sent to the standard dual-motor high and low frequency haptic rumble vibration instead.
          *
-         * @note On failure or if the controller lacks rumble motors, an error is set and can be retrieved via @ref error_get().
+         * @note On failure or if the controller lacks rumble motors, an error is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        bool rumble_set_trigger(uint16_t leftTrigger, uint16_t rightTrigger, uint32_t durationMs) const;
+        bool rumbleSetTrigger(uint16_t leftTrigger, uint16_t rightTrigger, uint32_t durationMs) const;
     };
 }

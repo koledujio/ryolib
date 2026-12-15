@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _draw_create_dynamic_buffer(ID3D11Device* device, const void* data, UINT size, UINT bindFlags, ID3D11Buffer** result) {
+    bool _drawCreateDynamicBuffer(ID3D11Device* device, const void* data, UINT size, UINT bindFlags, ID3D11Buffer** result) {
         D3D11_BUFFER_DESC desc = {};
         desc.ByteWidth = size;
         desc.Usage = D3D11_USAGE_DYNAMIC;
@@ -11,7 +11,7 @@ namespace ryo {
         HRESULT hr = device->CreateBuffer(&desc, nullptr, result);
 
         if (FAILED(hr)) {
-            error_set("Failed to create dynamic buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create dynamic buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -31,7 +31,7 @@ namespace ryo {
         if (FAILED(hr)) {
             (*result)->Release();
             *result = nullptr;
-            error_set("Failed to map dynamic buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to map dynamic buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 

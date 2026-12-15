@@ -3,19 +3,19 @@
 #include <psp2/kernel/sysmem.h>
 
 namespace ryo {
-    void _memory_free(SceUID memId) {
+    void _memoryFree(SceUID memId) {
         if (memId >= 0)
             sceKernelFreeMemBlock(memId);
     }
 
-    void _memory_free_gpu(void* mem, SceUID memId) {
+    void _memoryFreeGpu(void* mem, SceUID memId) {
         if (mem)
             sceGxmUnmapMemory(mem);
 
-        _memory_free(memId);
+        _memoryFree(memId);
     }
 
-    void _memory_free_usse(_USSEMemoryType type, void* mem, SceUID memId) {
+    void _memoryFreeUsse(_USSEMemoryType type, void* mem, SceUID memId) {
         if (mem)
             switch (type) {
                 case _USSE_MEMORY_TYPE_FRAGMENT:
@@ -27,6 +27,6 @@ namespace ryo {
                     break;
             }
         
-        _memory_free(memId);
+        _memoryFree(memId);
     }
 }

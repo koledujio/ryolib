@@ -1,50 +1,50 @@
 #include "../../private.h"
 
 namespace ryo {
-    void Renderer::frame_begin() {
+    void Renderer::frameBegin() {
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!internal->inFrame, "Renderer already in a frame");
+        RYO_ENSURE_VOID(!m_internal->inFrame, "Renderer already in a frame");
 
         // the platform can resize the window at any time so a resize event may come
         // before or after it actually laid the view out, so the drawable is synced
         // with the view's bounds instead of relying on resize() timing
-        _renderer_sync_layer_size(*internal);
+        _rendererSyncLayerSize(*m_internal);
 
-        if (internal->autoreleasePool) {
-            [internal->autoreleasePool drain];
-            internal->autoreleasePool = nil;
+        if (m_internal->autoreleasePool) {
+            [m_internal->autoreleasePool drain];
+            m_internal->autoreleasePool = nil;
         }
 
-        internal->autoreleasePool = [[NSAutoreleasePool alloc] init];
-        internal->currentCommandBuffer = [internal->queue commandBuffer];
-        internal->currentDrawable = [internal->metalLayer nextDrawable];
+        m_internal->autoreleasePool = [[NSAutoreleasePool alloc] init];
+        m_internal->currentCommandBuffer = [m_internal->queue commandBuffer];
+        m_internal->currentDrawable = [m_internal->metalLayer nextDrawable];
 
-        if (!internal->currentCommandBuffer || !internal->currentDrawable) {
-            internal->currentCommandBuffer = nil;
-            internal->currentDrawable = nil;
+        if (!m_internal->currentCommandBuffer || !m_internal->currentDrawable) {
+            m_internal->currentCommandBuffer = nil;
+            m_internal->currentDrawable = nil;
         }
 
-        internal->inFrame = true;
+        m_internal->inFrame = true;
     }
 
-    bool Renderer::frame_end() {
+    bool Renderer::frameEnd() {
         RYO_ENSURE(valid(), false, "Invalid renderer");
-        RYO_ENSURE(internal->inFrame, false, "Renderer is not in a frame");
+        RYO_ENSURE(m_internal->inFrame, false, "Renderer is not in a frame");
 
-        if (internal->currentCommandBuffer && internal->currentDrawable) {
-            [internal->currentCommandBuffer presentDrawable:internal->currentDrawable];
-            [internal->currentCommandBuffer commit];
+        if (m_internal->currentCommandBuffer && m_internal->currentDrawable) {
+            [m_internal->currentCommandBuffer presentDrawable:m_internal->currentDrawable];
+            [m_internal->currentCommandBuffer commit];
         }
         
-        internal->currentCommandBuffer = nil;
-        internal->currentDrawable = nil;
+        m_internal->currentCommandBuffer = nil;
+        m_internal->currentDrawable = nil;
 
-        if (internal->autoreleasePool) {
-            [internal->autoreleasePool drain];
-            internal->autoreleasePool = nil;
+        if (m_internal->autoreleasePool) {
+            [m_internal->autoreleasePool drain];
+            m_internal->autoreleasePool = nil;
         }
 
-        internal->inFrame = false;
+        m_internal->inFrame = false;
 
         return true;
     }

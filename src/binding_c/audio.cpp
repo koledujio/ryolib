@@ -1,10 +1,10 @@
 #include "private.h"
 
-#include <ryolib/audio.h>
+#include <ryolib/audio/audio.h>
 #include <ryolibc/audio.h>
 
 namespace {
-    ryo::SoundDesc to_cpp(RyoSoundDesc desc) {
+    ryo::SoundDesc toCpp(RyoSoundDesc desc) {
         ryo::SoundDesc result{};
         result.path = desc.path;
         result.loadType = static_cast<ryo::SoundLoadType>(desc.loadType);
@@ -13,7 +13,7 @@ namespace {
         return result;
     }
 
-    ryo::AudioStreamDesc to_cpp(RyoAudioStreamDesc desc) {
+    ryo::AudioStreamDesc toCpp(RyoAudioStreamDesc desc) {
         ryo::AudioStreamDesc result{};
         result.sampleRate = desc.sampleRate;
         result.channels = desc.channels;
@@ -49,7 +49,7 @@ extern "C" {
         RYO_C_REQUIRE(engine, RYFALSE)
 
         RYO_C_TRY
-        return reinterpret_cast<ryo::AudioEngine*>(engine)->master_volume_set(volume) ? RYTRUE : RYFALSE;
+        return reinterpret_cast<ryo::AudioEngine*>(engine)->masterVolumeSet(volume) ? RYTRUE : RYFALSE;
         RYO_C_CATCH(RYFALSE)
     }
 
@@ -58,7 +58,7 @@ extern "C" {
 
         RYO_C_TRY
         const ryo::AudioEngine& audioEngine = *reinterpret_cast<const ryo::AudioEngine*>(engine);
-        return reinterpret_cast<RyoAudioStream*>(new ryo::AudioStream(audioEngine, to_cpp(streamDesc)));
+        return reinterpret_cast<RyoAudioStream*>(new ryo::AudioStream(audioEngine, toCpp(streamDesc)));
         RYO_C_CATCH(nullptr)
     }
 
@@ -84,11 +84,11 @@ extern "C" {
         RYO_C_CATCH(0)
     }
 
-    uint32_t ryo_audio_stream_available_get(RyoAudioStream* stream) {
+    uint32_t ryo_audio_streaavailable_get(RyoAudioStream* stream) {
         RYO_C_REQUIRE(stream, 0)
 
         RYO_C_TRY
-        return reinterpret_cast<ryo::AudioStream*>(stream)->available_get();
+        return reinterpret_cast<ryo::AudioStream*>(stream)->availableGet();
         RYO_C_CATCH(0)
     }
 
@@ -100,7 +100,7 @@ extern "C" {
         RYO_C_CATCH(RYFALSE)
     }
 
-    RYBOOL ryo_audio_stream_resume(RyoAudioStream* stream) {
+    RYBOOL ryo_audio_strearesume(RyoAudioStream* stream) {
         RYO_C_REQUIRE(stream, RYFALSE)
 
         RYO_C_TRY
@@ -128,7 +128,7 @@ extern "C" {
         RYO_C_REQUIRE_VOID(stream)
 
         RYO_C_TRY
-        reinterpret_cast<ryo::AudioStream*>(stream)->volume_set(volume);
+        reinterpret_cast<ryo::AudioStream*>(stream)->volumeSet(volume);
         RYO_C_CATCH_VOID
     }
 
@@ -145,7 +145,7 @@ extern "C" {
 
         RYO_C_TRY
         const ryo::AudioEngine& audioEngine = *reinterpret_cast<const ryo::AudioEngine*>(engine);
-        return reinterpret_cast<RyoSound*>(new ryo::Sound(audioEngine, to_cpp(soundDesc)));
+        return reinterpret_cast<RyoSound*>(new ryo::Sound(audioEngine, toCpp(soundDesc)));
         RYO_C_CATCH(nullptr)
     }
 
@@ -209,7 +209,7 @@ extern "C" {
         RYO_C_REQUIRE_VOID(sound)
 
         RYO_C_TRY
-        reinterpret_cast<ryo::Sound*>(sound)->volume_set(volume);
+        reinterpret_cast<ryo::Sound*>(sound)->volumeSet(volume);
         RYO_C_CATCH_VOID
     }
 
@@ -217,7 +217,7 @@ extern "C" {
         RYO_C_REQUIRE_VOID(sound)
 
         RYO_C_TRY
-        reinterpret_cast<ryo::Sound*>(sound)->looping_set(looping != RYFALSE);
+        reinterpret_cast<ryo::Sound*>(sound)->loopingSet(looping != RYFALSE);
         RYO_C_CATCH_VOID
     }
 
@@ -225,7 +225,7 @@ extern "C" {
         RYO_C_REQUIRE(sound, 0)
 
         RYO_C_TRY
-        return reinterpret_cast<const ryo::Sound*>(sound)->duration_miliseconds_get();
+        return reinterpret_cast<const ryo::Sound*>(sound)->durationMillisecondsGet();
         RYO_C_CATCH(0)
     }
 
@@ -233,7 +233,7 @@ extern "C" {
         RYO_C_REQUIRE(sound, 0.0f)
 
         RYO_C_TRY
-        return reinterpret_cast<const ryo::Sound*>(sound)->duration_seconds_get();
+        return reinterpret_cast<const ryo::Sound*>(sound)->durationSecondsGet();
         RYO_C_CATCH(0.0f)
     }
 
@@ -241,7 +241,7 @@ extern "C" {
         RYO_C_REQUIRE(sound, 0)
 
         RYO_C_TRY
-        return reinterpret_cast<const ryo::Sound*>(sound)->current_miliseconds_get();
+        return reinterpret_cast<const ryo::Sound*>(sound)->currentMillisecondsGet();
         RYO_C_CATCH(0)
     }
 
@@ -249,7 +249,7 @@ extern "C" {
         RYO_C_REQUIRE(sound, 0.0f)
 
         RYO_C_TRY
-        return reinterpret_cast<const ryo::Sound*>(sound)->current_seconds_get();
+        return reinterpret_cast<const ryo::Sound*>(sound)->currentSecondsGet();
         RYO_C_CATCH(0.0f)
     }
 }

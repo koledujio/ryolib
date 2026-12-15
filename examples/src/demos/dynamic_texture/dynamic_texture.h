@@ -7,7 +7,7 @@
 
 class DynamicTextureDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Dynamic Texture";
     }
 
@@ -28,7 +28,7 @@ public:
         m_settings.stencil = nullptr;
 
         m_framebuffer.assign(FRAME_WIDTH * FRAME_HEIGHT * 4, 0);
-        render_framebuffer();
+        renderFramebuffer();
 
         ryo::TextureDesc desc{};
         desc.width = FRAME_WIDTH;
@@ -40,19 +40,19 @@ public:
 
         m_texture = new ryo::Texture(ctx.renderer, desc);
         if (!m_texture->valid()) {
-            printf("Failed to create dynamic texture: %s\n", ryo::error_get());
+            printf("Failed to create dynamic texture: %s\n", ryo::errorGet());
             delete m_texture;
             m_texture = nullptr;
             return false;
         }
 
-        layout_update(ctx);
+        layoutUpdate(ctx);
         return true;
     }
 
-    void on_event(DemoContext& ctx, const ryo::Event& event) override {
+    void onEvent(DemoContext& ctx, const ryo::Event& event) override {
         if (event.type == ryo::EVENT_WINDOW_RESIZED)
-            layout_update(ctx);
+            layoutUpdate(ctx);
     }
 
     void quit(DemoContext& ctx) override {
@@ -66,10 +66,10 @@ public:
         (void)ctx;
 
         m_scroll += dt * 90.0f;
-        render_framebuffer();
-        if (!m_updateErrorReported && !m_texture->update(m_framebuffer.data(), 0)) {
-            printf("Dynamic texture update failed: %s\n", ryo::error_get());
-            m_updateErrorReported = true;
+        renderFramebuffer();
+        if (!updateErrorReported && !m_texture->update(m_framebuffer.data(), 0)) {
+            printf("Dynamic texture update failed: %s\n", ryo::errorGet());
+            updateErrorReported = true;
         }
     }
 
@@ -77,9 +77,9 @@ public:
         const ryo::Color clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
         const ryo::Color textureColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
-        ctx.renderer.draw_rect_texture(*m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, m_matrix, &m_settings);
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
+        ctx.renderer.drawRectTexture(*m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, m_matrix, &m_settings);
+        ctx.renderer.drawPassEnd();
     }
 
 private:
@@ -87,24 +87,24 @@ private:
     static constexpr unsigned int FRAME_HEIGHT = 240;
     static constexpr float FRAME_ASPECT = static_cast<float>(FRAME_WIDTH) / FRAME_HEIGHT;
 
-    void layout_update(DemoContext& ctx) {
+    void layoutUpdate(DemoContext& ctx) {
         if (ctx.screenHeight == 0 || ctx.screenWidth == 0)
             return;
 
         m_camera.orthographicSize = static_cast<float>(ctx.screenHeight);
 
-        float width = 720.0f * FRAME_ASPECT;
-        float height = 720.0f;
+        float m_width = 720.0f * FRAME_ASPECT;
+        float m_height = 720.0f;
         const float screenAspect = static_cast<float>(ctx.screenWidth) / ctx.screenHeight;
         if (screenAspect < FRAME_ASPECT) {
-            width = height * screenAspect;
-            height = width / FRAME_ASPECT;
+            m_width = m_height * screenAspect;
+            m_height = m_width / FRAME_ASPECT;
         }
 
-        m_matrix = ryo::Matrix4::scaling(width, height, 1.0f);
+        m_matrix = ryo::Matrix4::scaling(m_width, m_height, 1.0f);
     }
 
-    static void rainbow_color(uint32_t hue, uint8_t rgb[3]) {
+    static void rainbowColor(uint32_t hue, uint8_t rgb[3]) {
         hue &= 0xff;
         const uint32_t region = hue / 43;
         const uint32_t value = (hue % 43) * 255u / 43u;
@@ -118,12 +118,12 @@ private:
         }
     }
 
-    void render_framebuffer() {
+    void renderFramebuffer() {
         const uint32_t scroll = static_cast<uint32_t>(m_scroll) % FRAME_HEIGHT;
         for (unsigned int y = 0; y < FRAME_HEIGHT; ++y) {
             const uint32_t sourceY = (y + FRAME_HEIGHT - scroll) % FRAME_HEIGHT;
             uint8_t rgb[3];
-            rainbow_color(sourceY * 256u / FRAME_HEIGHT, rgb);
+            rainbowColor(sourceY * 256u / FRAME_HEIGHT, rgb);
 
             uint8_t* row = m_framebuffer.data() + y * FRAME_WIDTH * 4;
             for (unsigned int x = 0; x < FRAME_WIDTH; ++x) {
@@ -141,5 +141,5 @@ private:
     ryo::DrawSettings m_settings;
     ryo::Matrix4 m_matrix;
     float m_scroll = 0.0f;
-    bool m_updateErrorReported = false;
+    bool updateErrorReported = false;
 };

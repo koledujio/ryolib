@@ -125,8 +125,8 @@ namespace ryo {
         size_t commandCapacity = 0;
     };
 
-    Matrix4 _compute_camera_vp(const Camera& camera, float aspect);
-    void _draw_get_target_size(const InternalRenderer& renderer, int& width, int& height);
-    void _renderer_set_layer_size(InternalRenderer& intern, int width, int height);
-    void _renderer_sync_layer_size(InternalRenderer& intern);
+    Matrix4 _computeCameraVp(const Camera& camera, float aspect);
+    void _drawGetTargetSize(const InternalRenderer& renderer, int& width, int& height);
+    void _rendererSetLayerSize(InternalRenderer& intern, int width, int height);
+    void _rendererSyncLayerSize(InternalRenderer& intern);
 }

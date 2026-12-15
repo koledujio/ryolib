@@ -28,5 +28,5 @@ namespace ryo {
         uint32_t bufferFrames = 0;
     };
 
-    extern unsigned int _num_audio_engines;
+    extern unsigned int _nuaudio_engines;
 }

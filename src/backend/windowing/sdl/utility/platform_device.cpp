@@ -2,7 +2,7 @@
 
 namespace ryo {
 #if !defined(RYO_APPLE_IOS)
-    float _platform_get_content_scale(SDL_Window* sdlWindow) {
+    float _platformGetContentScale(SDL_Window* sdlWindow) {
         int windowWidth = 0;
         int windowHeight = 0;
         int pixelWidth = 0;
@@ -17,7 +17,7 @@ namespace ryo {
         return 1.0f;
     }
 
-    bool _platform_is_tablet() {
+    bool _platformIsTablet() {
         return false;
     }
 #endif

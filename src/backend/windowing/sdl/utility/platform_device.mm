@@ -5,7 +5,7 @@
 #import <UIKit/UIKit.h>
 
 namespace ryo {
-    float _platform_get_content_scale(SDL_Window* sdlWindow) {
+    float _platformGetContentScale(SDL_Window* sdlWindow) {
         SDL_PropertiesID props = SDL_GetWindowProperties(sdlWindow);
         if (props == 0) {
             return 1.0f;
@@ -16,7 +16,7 @@ namespace ryo {
             return 1.0f;
         }
 
-        CGFloat scale = window.screen ? window.screen.nativeScale : [UIScreen mainScreen].scale;
+        CGFloat scale = window.screen ? window.screen.nativeScale : [UIScreen mainScreen].m_scale;
         if (scale <= 0.0) {
             return 1.0f;
         }
@@ -24,7 +24,7 @@ namespace ryo {
         return static_cast<float>(scale);
     }
 
-    bool _platform_is_tablet() {
+    bool _platformIsTablet() {
         UIUserInterfaceIdiom idiom = [UIDevice currentDevice].userInterfaceIdiom;
 
         return idiom == UIUserInterfaceIdiomPad;

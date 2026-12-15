@@ -7,17 +7,17 @@ namespace ryo {
      * @param[in] format Formatted C string
      * @param[in] ... Vargs list for formatted string
      */
-    void error_set(const char* format, ...);
+    void errorSet(const char* format, ...);
 
     /**
      * @brief Gets the global error value.
      *
      * @return Global error C string, nullptr if cleared.
      */
-    const char* error_get();
+    const char* errorGet();
 
     /**
      * @brief Clears the global error value.
      */
-    void error_clear();
+    void errorClear();
 }

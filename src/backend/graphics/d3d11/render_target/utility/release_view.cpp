@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _render_target_release_views(InternalRenderTarget& renderTarget) {
+    void _renderTargetReleaseViews(InternalRenderTarget& renderTarget) {
         if (renderTarget.colorView) {
             renderTarget.colorView->Release();
             renderTarget.colorView = nullptr;

@@ -2,7 +2,7 @@
 #include "SDL3/SDL_gamepad.h"
 
 namespace ryo {
-    GamepadAxis _gamepad_get_ryo_axis(uint8_t axis) {
+    GamepadAxis _gamepadGetRyoAxis(uint8_t axis) {
         switch (axis) {
             case SDL_GAMEPAD_AXIS_LEFTX:
                 return PAD_AXIS_LEFT_X;

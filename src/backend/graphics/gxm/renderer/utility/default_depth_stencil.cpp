@@ -3,9 +3,9 @@
 #include <psp2/kernel/sysmem.h>
 
 namespace ryo {
-    bool _create_default_depth_stencil(InternalRenderer* intern) {
+    bool _createDefaultDepthStencil(InternalRenderer* intern) {
         void* depthBuffer = nullptr;
-        const uint32_t depthSize = _memory_align_cdram(intern->stride * intern->height * 4); // D24S8 = 32 bits
+        const uint32_t depthSize = _memoryAlignCdram(intern->stride * intern->height * 4); // D24S8 = 32 bits
 
         SceUID depthMemId = sceKernelAllocMemBlock(
             "depth_stencil",
@@ -15,7 +15,7 @@ namespace ryo {
         );
 
         if (depthMemId < 0) {
-            error_set("Failed to allocate depth stencil memory %d", depthMemId);
+            errorSet("Failed to allocate depth stencil memory %d", depthMemId);
             return false;
         }
 
@@ -24,7 +24,7 @@ namespace ryo {
         int result = sceKernelGetMemBlockBase(depthMemId, &depthBuffer);
 
         if (result < 0) {
-            error_set("Failed to allocate depth stencil memory (sceKernelGetMemBlockBase) %d", result);
+            errorSet("Failed to allocate depth stencil memory (sceKernelGetMemBlockBase) %d", result);
             return false;
         }
 
@@ -37,7 +37,7 @@ namespace ryo {
         );
 
         if (result < 0) {
-            error_set("Failed to map depth stencil memory %d", result);
+            errorSet("Failed to map depth stencil memory %d", result);
             return false;
         }
 
@@ -53,7 +53,7 @@ namespace ryo {
         );
 
         if (result < 0) {
-            error_set("Failed to initialize depth stencil %d", result);
+            errorSet("Failed to initialize depth stencil %d", result);
             return false;
         }
 

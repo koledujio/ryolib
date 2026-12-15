@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _renderer_create(Renderer& renderer, const RendererConfig& config, id<MTLDevice> device) {
+    bool _rendererCreate(Renderer& renderer, const RendererConfig& config, id<MTLDevice> device) {
         id<MTLCommandQueue> queue = [device newCommandQueue];
 
         float contentScale = config.contentScale;
@@ -16,7 +16,7 @@ namespace ryo {
 #if defined(RYO_APPLE_IOS) || TARGET_OS_IPHONE
         if (config.nativeWindowHandle) {
             UIView* view = (__bridge UIView*)config.nativeWindowHandle;
-            CAMetalLayer* sdlLayer = (CAMetalLayer*)view.layer;
+            CAMetalLayer* sdlLayer = (CAMetalLayer*)view.m_layer;
             if (view && sdlLayer) {
                 CGFloat scale = sdlLayer.contentsScale;
                 if (scale <= 0.0)
@@ -61,12 +61,12 @@ namespace ryo {
         intern->vsync = config.vsync;
 #endif
 
-        renderer.internal = intern;
+        renderer.m_internal = intern;
 
-        _renderer_sampler_init(*intern);
+        _rendererSamplerInit(*intern);
 
         // drawable and depth texture at the render resolution
-        _renderer_set_layer_size(*intern, width, height);
+        _rendererSetLayerSize(*intern, width, height);
 
         // DISABLED, READ, READ_WRITE
         MTLCompareFunction depthFuncs[3] = { MTLCompareFunctionAlways, MTLCompareFunctionLessEqual, MTLCompareFunctionLessEqual };
@@ -108,7 +108,7 @@ namespace ryo {
             [desc release];
         }
 
-        if (!_renderer_pipeline_init(renderer, *intern) || !_renderer_buffers_init(renderer, *intern)) {
+        if (!_rendererPipelineInit(renderer, *intern) || !_rendererBuffersInit(renderer, *intern)) {
             [intern->metalLayer release];
             for (int i = 0; i < 3; i++) {
                 if (intern->depthStates[i]) [intern->depthStates[i] release];

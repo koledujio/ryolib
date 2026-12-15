@@ -3,7 +3,7 @@
 #include <cstdlib>
 
 namespace ryo {
-    static bool _stencil_command_add(InternalStencil* stencil, StencilCommand command) {
+    static bool _stencilCommandAdd(InternalStencil* stencil, StencilCommand command) {
         if (stencil->commandCount >= stencil->commandCapacity) {
             const size_t newCapacity = stencil->commandCapacity == 0 ? 8 : stencil->commandCapacity + 8;
 
@@ -21,7 +21,7 @@ namespace ryo {
         return true;
     }
 
-    static void _stencil_destroy(InternalStencil* stencil) {
+    static void _stencilDestroy(InternalStencil* stencil) {
         if (!stencil)
             return;
 
@@ -35,42 +35,42 @@ namespace ryo {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
 
         InternalStencil* intern = new InternalStencil;
-        intern->renderer = renderer.internal;
+        intern->renderer = renderer.m_internal;
         intern->commands = nullptr;
         intern->commandCount = 0;
         intern->commandCapacity = 0;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Stencil::~Stencil() {
-        _stencil_destroy(internal);
+        _stencilDestroy(m_internal);
     }
 
-    Stencil::Stencil(Stencil&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Stencil::Stencil(Stencil&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Stencil& Stencil::operator=(Stencil&& other) {
         if (&other == this)
             return *this;
 
-        _stencil_destroy(internal);
+        _stencilDestroy(m_internal);
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Stencil::valid() const {
-        return (internal != nullptr);
+        return (m_internal != nullptr);
     }
 
     bool Stencil::clear() {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
-        internal->commandCount = 0;
+        m_internal->commandCount = 0;
 
         return true;
     }
@@ -78,10 +78,10 @@ namespace ryo {
     bool Stencil::empty() const {
         RYO_ENSURE(valid(), true, "Invalid stencil");
 
-        return internal->commandCount == 0;
+        return m_internal->commandCount == 0;
     }
     
-    bool Stencil::draw_rectangle(const Matrix4& matrix, const Camera* camera) {
+    bool Stencil::drawRectangle(const Matrix4& matrix, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -93,10 +93,10 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_add(internal, cmd);
+        return _stencilCommandAdd(m_internal, cmd);
     }
 
-    bool Stencil::draw_rounded_rectangle(const Matrix4& matrix, float radius, const Camera* camera) {
+    bool Stencil::drawRoundedRectangle(const Matrix4& matrix, float radius, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -108,10 +108,10 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_add(internal, cmd);
+        return _stencilCommandAdd(m_internal, cmd);
     }
 
-    bool Stencil::draw_oval(const Matrix4& matrix, const Camera* camera) {
+    bool Stencil::drawOval(const Matrix4& matrix, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -123,6 +123,6 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_add(internal, cmd);
+        return _stencilCommandAdd(m_internal, cmd);
     }
 }

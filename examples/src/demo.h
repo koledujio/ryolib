@@ -18,9 +18,9 @@ class Demo {
 public:
     virtual ~Demo() = default;
 
-    virtual const char* title_get() const = 0;
+    virtual const char* titleGet() const = 0;
     virtual bool init(DemoContext& ctx) { return true; }
-    virtual void on_event(DemoContext& ctx, const ryo::Event& event) {}
+    virtual void onEvent(DemoContext& ctx, const ryo::Event& event) {}
     virtual void update(DemoContext& ctx, float dt) {}
     virtual void render(DemoContext& ctx) = 0;
     virtual void quit(DemoContext& ctx) {}

@@ -1,12 +1,12 @@
 #include "../private.h"
 
 namespace ryo {
-    void _blend_info_gxm_get(BlendMode mode, SceGxmBlendInfo& outInfo);
+    void _blendInfoGxmGet(BlendMode mode, SceGxmBlendInfo& outInfo);
 
-    const char* _get_vertex_shader_filename(BuiltinShader shader);
-    const char* _get_fragment_shader_filename(BuiltinShader shader);
+    const char* _getVertexShaderFilename(BuiltinShader shader);
+    const char* _getFragmentShaderFilename(BuiltinShader shader);
 
-    bool _get_vertex_layout_resource_indexes(
+    bool _getVertexLayoutResourceIndexes(
         const SceGxmProgram* vertexProgramData,
         const SceGxmProgram* fragmentProgramData,
         VertexLayoutType layout,
@@ -17,7 +17,7 @@ namespace ryo {
         const SceGxmProgramParameter**& fragmentParameters,
         uint8_t& fragmentParameterCount
     );
-    bool _get_vertex_layout_attributes(
+    bool _getVertexLayoutAttributes(
         VertexLayoutType layout,
         uint32_t* registers,
         uint32_t registerCount, 
@@ -26,7 +26,7 @@ namespace ryo {
         uint32_t& attributeCount
     );
 
-    void* _load_binary_file(const char* path, size_t& size);
+    void* _loadBinaryFile(const char* path, size_t& size);
 
-    void _destroy_pipeline(InternalPipeline* intern);
+    void _destroyPipeline(InternalPipeline* intern);
 }

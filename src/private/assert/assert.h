@@ -95,7 +95,7 @@
 #define RYO_ENSURE_VOID(expr, msg) \
     do { \
         if (!(expr)) { \
-            error_set(msg); \
+            errorSet(msg); \
             return; \
         } \
     } while (0)
@@ -103,7 +103,7 @@
 #define RYO_ENSURE(expr, ret, msg) \
     do { \
         if (!(expr)) { \
-            error_set(msg); \
+            errorSet(msg); \
             return ret; \
         } \
     } while (0)

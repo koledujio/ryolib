@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _get_vertex_layout_resource_indexes(
+    bool _getVertexLayoutResourceIndexes(
         const SceGxmProgram* vertexProgramData,
         const SceGxmProgram* fragmentProgramData,
         VertexLayoutType layout,
@@ -85,7 +85,7 @@ namespace ryo {
         }
     }
 
-    bool _get_vertex_layout_attributes(
+    bool _getVertexLayoutAttributes(
         VertexLayoutType layout,
         uint32_t* registers,
         uint32_t registerCount, 

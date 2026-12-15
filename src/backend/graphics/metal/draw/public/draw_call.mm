@@ -1,10 +1,10 @@
 #include "../private.h"
 
 namespace ryo {
-    bool Renderer::draw_ex(const DrawCall& draw) const {
+    bool Renderer::drawEx(const DrawCall& draw) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
-        RYO_ENSURE(internal->inFrame, false, "Renderer not in a frame");
-        RYO_ENSURE(internal->inPass, false, "Renderer not in a draw pass");
+        RYO_ENSURE(m_internal->inFrame, false, "Renderer not in a frame");
+        RYO_ENSURE(m_internal->inPass, false, "Renderer not in a draw pass");
         RYO_ENSURE(draw.pipeline.valid(), false, "Invalid pipeline");
         RYO_ENSURE(draw.vertexBuffer.valid(), false, "Invalid vertex buffer");
         RYO_ENSURE(draw.indexBuffer.valid(), false, "Invalid index buffer");
@@ -43,28 +43,28 @@ namespace ryo {
             useStencil = !draw.stencil->empty();
         }
 
-        id<MTLRenderCommandEncoder> encoder = internal->currentEncoder;
+        id<MTLRenderCommandEncoder> encoder = m_internal->currentEncoder;
 
         int depthIndex = static_cast<int>(draw.depthMode);
         if (depthIndex < 0 || depthIndex > 2)
             depthIndex = static_cast<int>(DEPTH_MODE_READ_WRITE);
 
         if (useStencil) {
-            [encoder setDepthStencilState:internal->stencilWriteState];
+            [encoder setDepthStencilState:m_internal->stencilWriteState];
             [encoder setStencilReferenceValue:1];
-            [encoder setRenderPipelineState:internal->stencilPipeline->internal->pso];
-            [encoder setVertexBuffer:internal->quadVertexBuffer->internal->buffer offset:0 atIndex:0];
+            [encoder setRenderPipelineState:m_internal->stencilPipeline->m_internal->pso];
+            [encoder setVertexBuffer:m_internal->quadVertexBuffer->m_internal->buffer offset:0 atIndex:0];
 
             int width = 0, height = 0;
-            _draw_get_target_size(*internal, width, height);
+            _drawGetTargetSize(*m_internal, width, height);
             float aspect = (height > 0) ? ((float)width / (float)height) : 1.0f;
 
-            for (size_t i = 0; i < draw.stencil->internal->commandCount; i++) {
-                const StencilCommand& command = draw.stencil->internal->commands[i];
+            for (size_t i = 0; i < draw.stencil->m_internal->commandCount; i++) {
+                const StencilCommand& command = draw.stencil->m_internal->commands[i];
 
                 Matrix4 mvp = command.matrix;
                 if (command.hasCamera) {
-                    mvp = _compute_camera_vp(command.camera, aspect) * command.matrix;
+                    mvp = _computeCameraVp(command.camera, aspect) * command.matrix;
                 }
 
                 StencilVertexUniforms vertexUniforms;
@@ -86,14 +86,14 @@ namespace ryo {
                 [encoder drawIndexedPrimitives:MTLPrimitiveTypeTriangle
                          indexCount:6
                          indexType:MTLIndexTypeUInt32
-                         indexBuffer:internal->quadIndexBuffer->internal->buffer
+                         indexBuffer:m_internal->quadIndexBuffer->m_internal->buffer
                          indexBufferOffset:0];
             }
 
-            [encoder setDepthStencilState:internal->stencilTestStates[depthIndex]];
+            [encoder setDepthStencilState:m_internal->stencilTestStates[depthIndex]];
             [encoder setStencilReferenceValue:1];
         } else {
-            [encoder setDepthStencilState:internal->depthStates[depthIndex]];
+            [encoder setDepthStencilState:m_internal->depthStates[depthIndex]];
         }
 
         MTLCullMode mtlCull = (draw.cullMode == CULL_MODE_NONE) ? MTLCullModeNone :
@@ -106,10 +106,10 @@ namespace ryo {
         MTLTriangleFillMode mtlFill = (draw.fillMode == FILL_MODE_WIREFRAME) ? MTLTriangleFillModeLines : MTLTriangleFillModeFill;
         [encoder setTriangleFillMode:mtlFill];
 
-        id<MTLRenderPipelineState> pipelineState = draw.pipeline.internal->pso;
+        id<MTLRenderPipelineState> pipelineState = draw.pipeline.m_internal->pso;
         [encoder setRenderPipelineState:pipelineState];
 
-        id<MTLBuffer> vertexBuffer = draw.vertexBuffer.internal->buffer;
+        id<MTLBuffer> vertexBuffer = draw.vertexBuffer.m_internal->buffer;
         [encoder setVertexBuffer:vertexBuffer offset:0 atIndex:0];
 
         if (useVertexUniform)
@@ -120,12 +120,12 @@ namespace ryo {
 
         if (useTextures) {
             for (int i = 0; i < draw.textureCount; i++) {
-                [encoder setFragmentTexture:draw.textures[i]->internal->texture atIndex:i];
-                [encoder setFragmentSamplerState:_sampler_get_from_type(*internal, draw.samplerTypes[i]) atIndex:i];
+                [encoder setFragmentTexture:draw.textures[i]->m_internal->texture atIndex:i];
+                [encoder setFragmentSamplerState:_samplerGetFromType(*m_internal, draw.samplerTypes[i]) atIndex:i];
             }
         }
 
-        id<MTLBuffer> indexBuffer = draw.indexBuffer.internal->buffer;
+        id<MTLBuffer> indexBuffer = draw.indexBuffer.m_internal->buffer;
         [encoder
             drawIndexedPrimitives:MTLPrimitiveTypeTriangle
             indexCount:draw.indexCount

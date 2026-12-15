@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _renderer_buffers_init(Renderer& renderer, InternalRenderer& internalRenderer) {
+    bool _rendererBuffersInit(Renderer& renderer, InternalRenderer& internalRenderer) {
         InternalRenderer* intern = &internalRenderer;
         bool fail = false;
 
@@ -23,7 +23,7 @@ namespace ryo {
             delete intern->quadVertexBuffer;
             intern->quadVertexBuffer = nullptr;
 
-            error_set("Failed to create vertex quad buffer %s", error_get());
+            errorSet("Failed to create vertex quad buffer %s", errorGet());
             fail = true;
         }
 
@@ -33,7 +33,7 @@ namespace ryo {
             delete intern->quadIndexBuffer ;
             intern->quadIndexBuffer = nullptr;
 
-            error_set("Failed to create index quad buffer %s", error_get());
+            errorSet("Failed to create index quad buffer %s", errorGet());
             fail = true;
         }
 
@@ -55,7 +55,7 @@ namespace ryo {
             delete intern->quadVertexBufferUV;
             intern->quadVertexBufferUV = nullptr;
 
-            error_set("Failed to create uv vertex quad buffer %s", error_get());
+            errorSet("Failed to create uv vertex quad buffer %s", errorGet());
             fail = true;
         }
 
@@ -65,7 +65,7 @@ namespace ryo {
             delete intern->quadIndexBufferUV;
             intern->quadIndexBufferUV = nullptr;
 
-            error_set("Failed to create uv index quad buffer %s", error_get());
+            errorSet("Failed to create uv index quad buffer %s", errorGet());
             fail = true;
         }
 

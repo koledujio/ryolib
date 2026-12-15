@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    MouseButton _mouse_get_ryo_button(unsigned char button) {
+    MouseButton _mouseGetRyoButton(unsigned char button) {
         switch (button) {
             case 1: return MOUSE_BUTTON_LEFT;
             case 2: return MOUSE_BUTTON_MIDDLE;

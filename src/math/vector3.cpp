@@ -61,10 +61,10 @@ namespace ryo {
     }
 
     float Vector3::length() const {
-        return std::sqrt(length_squared());
+        return std::sqrt(lengthSquared());
     }
 
-    float Vector3::length_squared() const {
+    float Vector3::lengthSquared() const {
         return dot(*this);
     }
 }

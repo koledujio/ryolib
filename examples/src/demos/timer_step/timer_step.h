@@ -4,9 +4,9 @@
 
 class TimerFixedStepDemo : public Demo {
 public:
-    TimerFixedStepDemo() : m_timer_60(60.0), m_timer_10(10.0) {}
+    TimerFixedStepDemo() : m_timer60(60.0), m_timer10(10.0) {}
 
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Timer Custom Step Rates";
     }
 
@@ -27,8 +27,8 @@ public:
         m_settings.pipelineOverride = nullptr;
         m_settings.stencil = nullptr;
 
-        if (!label_create(ctx, "Top: 60 steps/s", m_topLabel) ||
-            !label_create(ctx, "Bottom: 10 steps/s", m_bottomLabel)) {
+        if (!labelCreate(ctx, "Top: 60 steps/s", m_topLabel) ||
+            !labelCreate(ctx, "Bottom: 10 steps/s", bottomLabel)) {
             quit(ctx);
             return false;
         }
@@ -43,9 +43,9 @@ public:
             delete m_topLabel.texture;
             m_topLabel.texture = nullptr;
         }
-        if (m_bottomLabel.texture) {
-            delete m_bottomLabel.texture;
-            m_bottomLabel.texture = nullptr;
+        if (bottomLabel.texture) {
+            delete bottomLabel.texture;
+            bottomLabel.texture = nullptr;
         }
     }
 
@@ -53,18 +53,18 @@ public:
         (void)ctx;
         (void)dt;
 
-        m_timer_60.tick();
-        m_timer_10.tick();
+        m_timer60.tick();
+        m_timer10.tick();
 
-        const float step_60 = static_cast<float>(1.0 / m_timer_60.step_rate_get());
-        const float step_10 = static_cast<float>(1.0 / m_timer_10.step_rate_get());
+        const float step_60 = static_cast<float>(1.0 / m_timer60.stepRateGet());
+        const float step_10 = static_cast<float>(1.0 / m_timer10.stepRateGet());
         const float limit = static_cast<float>(ctx.screenWidth) * 0.5f - 100.0f;
 
-        const unsigned int steps_60 = m_timer_60.steps_take();
+        const unsigned int steps_60 = m_timer60.stepsTake();
         move(m_topX, m_topVelocity, step_60 * steps_60, limit);
 
-        const unsigned int steps_10 = m_timer_10.steps_take();
-        move(m_bottomX, m_bottomVelocity, step_10 * steps_10, limit);
+        const unsigned int steps_10 = m_timer10.stepsTake();
+        move(bottomX, bottomVelocity, step_10 * steps_10, limit);
     }
 
     void render(DemoContext& ctx) override {
@@ -80,61 +80,61 @@ public:
         const float bottomY = -screenHeight * 0.18f;
 
         float contentScale = 1.0f;
-        ctx.renderer.content_scale_get(contentScale);
+        ctx.renderer.contentScaleGet(contentScale);
         const float textScale = contentScale > 0.0f ? 1.0f / contentScale : 1.0f;
 
         ryo::DrawSettings textSettings = ctx.baseDrawSettings;
         textSettings.pipelineOverride = &ctx.textPipeline;
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        draw_square(ctx, topColor, m_topX, topY, squareSize);
-        draw_square(ctx, bottomColor, m_bottomX, bottomY, squareSize);
+        drawSquare(ctx, topColor, m_topX, topY, squareSize);
+        drawSquare(ctx, bottomColor, bottomX, bottomY, squareSize);
 
-        draw_label(ctx, textSettings, white, m_topLabel, topY + squareSize, textScale);
-        draw_label(ctx, textSettings, white, m_bottomLabel, bottomY + squareSize, textScale);
+        drawLabel(ctx, textSettings, white, m_topLabel, topY + squareSize, textScale);
+        drawLabel(ctx, textSettings, white, bottomLabel, bottomY + squareSize, textScale);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
     struct Label {
         ryo::Texture* texture = nullptr;
-        int width = 0;
-        int height = 0;
+        int m_width = 0;
+        int m_height = 0;
     };
 
-    bool label_create(DemoContext& ctx, const char* text, Label& label) {
+    bool labelCreate(DemoContext& ctx, const char* text, Label& label) {
         void* pixels = nullptr;
-        if (!ctx.font.pixels_render_line(text, ryo::Color{1.0f, 1.0f, 1.0f, 1.0f}, label.width, label.height, pixels)) {
-            printf("Failed to render fixed step label: %s\n", ryo::error_get());
+        if (!ctx.font.pixelsRenderLine(text, ryo::Color{1.0f, 1.0f, 1.0f, 1.0f}, label.m_width, label.m_height, pixels)) {
+            printf("Failed to render fixed step label: %s\n", ryo::errorGet());
             return false;
         }
 
         ryo::TextureDesc desc{
-            static_cast<unsigned int>(label.width),
-            static_cast<unsigned int>(label.height),
+            static_cast<unsigned int>(label.m_width),
+            static_cast<unsigned int>(label.m_height),
             ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM,
             pixels
         };
         label.texture = new ryo::Texture(ctx.renderer, desc);
-        ctx.font.pixels_free(pixels);
+        ctx.font.pixelsFree(pixels);
 
         if (!label.texture->valid()) {
-            printf("Failed to create fixed step label texture: %s\n", ryo::error_get());
+            printf("Failed to create fixed step label texture: %s\n", ryo::errorGet());
             return false;
         }
         return true;
     }
 
-    void draw_square(DemoContext& ctx, const ryo::Color& color, float x, float y, float size) {
+    void drawSquare(DemoContext& ctx, const ryo::Color& color, float x, float y, float size) {
         const ryo::Matrix4 matrix =
             ryo::Matrix4::translation(x, y, 0.0f) *
             ryo::Matrix4::scaling(size, size, 1.0f);
-        ctx.renderer.draw_rect_color(color, matrix, &m_settings);
+        ctx.renderer.drawRectColor(color, matrix, &m_settings);
     }
 
-    void draw_label(
+    void drawLabel(
         DemoContext& ctx,
         const ryo::DrawSettings& settings,
         const ryo::Color& color,
@@ -145,14 +145,14 @@ private:
         if (!label.texture)
             return;
 
-        const float width = static_cast<float>(label.width) * textScale;
-        const float height = static_cast<float>(label.height) * textScale;
-        const float x = -static_cast<float>(ctx.screenWidth) * 0.5f + 80.0f + width * 0.5f;
+        const float m_width = static_cast<float>(label.m_width) * textScale;
+        const float m_height = static_cast<float>(label.m_height) * textScale;
+        const float x = -static_cast<float>(ctx.screenWidth) * 0.5f + 80.0f + m_width * 0.5f;
 
         const ryo::Matrix4 matrix =
             ryo::Matrix4::translation(x, y, 0.0f) *
-            ryo::Matrix4::scaling(width, height, 1.0f);
-        ctx.renderer.draw_rect_texture(*label.texture, ryo::SAMPLER_TYPE_LINEAR, color, matrix, &settings);
+            ryo::Matrix4::scaling(m_width, m_height, 1.0f);
+        ctx.renderer.drawRectTexture(*label.texture, ryo::SAMPLER_TYPE_LINEAR, color, matrix, &settings);
     }
 
     static void move(float& x, float& velocity, float amount, float limit) {
@@ -166,15 +166,15 @@ private:
         }
     }
 
-    ryo::Timer m_timer_60;
-    ryo::Timer m_timer_10;
+    ryo::Timer m_timer60;
+    ryo::Timer m_timer10;
     ryo::Camera m_camera;
     ryo::DrawSettings m_settings;
     Label m_topLabel;
-    Label m_bottomLabel;
+    Label bottomLabel;
     float m_topX = 0.0f;
-    float m_bottomX = 0.0f;
+    float bottomX = 0.0f;
     float m_topVelocity = 260.0f;
-    float m_bottomVelocity = 260.0f;
+    float bottomVelocity = 260.0f;
     unsigned int m_stepParity = 0;
 };

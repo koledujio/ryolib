@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    NSString* _pipeline_get_shader_name(BuiltinShader shader) {
+    NSString* _pipelineGetShaderName(BuiltinShader shader) {
         switch (shader) {
             case BUILTIN_SHADER_COLOR:
                 return @"color";

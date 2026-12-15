@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _renderer_sampler_init(InternalRenderer& internalRenderer) {
+    void _rendererSamplerInit(InternalRenderer& internalRenderer) {
         MTLSamplerDescriptor* nearestSamplerDesc = [[MTLSamplerDescriptor alloc] init];
         nearestSamplerDesc.minFilter = MTLSamplerMinMagFilterNearest;
         nearestSamplerDesc.magFilter = MTLSamplerMinMagFilterNearest;

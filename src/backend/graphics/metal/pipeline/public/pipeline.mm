@@ -3,14 +3,14 @@
 namespace ryo {
     Pipeline::Pipeline(const Renderer& renderer, const PipelineDesc& desc) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
 
-        id<MTLDevice> device = renderer.internal->device;
+        id<MTLDevice> device = renderer.m_internal->device;
 
-        id<MTLLibrary> library = renderer.internal->shaderLibrary;
+        id<MTLLibrary> library = renderer.m_internal->shaderLibrary;
         RYO_ASSERT_VOID(library != nullptr, "No shaderLibrary in renderer");
 
-        NSString* nameStr = _pipeline_get_shader_name(desc.shader);
+        NSString* nameStr = _pipelineGetShaderName(desc.m_shader);
         NSString* vertFunNameSuffix = @"_vertex_main";
         NSString* vertFunName = [NSString stringWithFormat:@"%@%@", nameStr, vertFunNameSuffix];
         NSString* fragFunNameSuffix = @"_fragment_main";
@@ -20,19 +20,19 @@ namespace ryo {
         id<MTLFunction> frag = [library newFunctionWithName:fragFunName];
 
         if (!vert && !frag) {
-            error_set("Failed to find metal shader functions(vertex, fragment): %s, %s", vertFunName.UTF8String, fragFunName.UTF8String);
+            errorSet("Failed to find metal shader functions(vertex, fragment): %s, %s", vertFunName.UTF8String, fragFunName.UTF8String);
             return;
         } else if (!vert) {
-            error_set("Failed to find metal shader vertex function: %s", vertFunName.UTF8String);
+            errorSet("Failed to find metal shader vertex function: %s", vertFunName.UTF8String);
             [frag release];
             return;
         } else if (!frag) {
-            error_set("Failed to find metal shader fragment function: %s", fragFunName.UTF8String);
+            errorSet("Failed to find metal shader fragment function: %s", fragFunName.UTF8String);
             [vert release];
             return;
         }
 
-        MTLVertexDescriptor* vertexDesc = _pipeline_get_vertex_descriptor(desc.vertexLayout);
+        MTLVertexDescriptor* vertexDesc = _pipelineGetVertexDescriptor(desc.m_vertexLayout);
 
         MTLRenderPipelineDescriptor* pipelineDesc = [[MTLRenderPipelineDescriptor alloc] init];
         pipelineDesc.vertexFunction = vert;
@@ -42,17 +42,17 @@ namespace ryo {
         pipelineDesc.depthAttachmentPixelFormat = MTLPixelFormatDepth32Float_Stencil8;
         pipelineDesc.stencilAttachmentPixelFormat = MTLPixelFormatDepth32Float_Stencil8;
 
-        if (desc.shader == BUILTIN_SHADER_STENCIL) {
+        if (desc.m_shader == BUILTIN_SHADER_STENCIL) {
             pipelineDesc.colorAttachments[0].writeMask = MTLColorWriteMaskNone;
         } else {
-            _pipeline_set_blend_mode(pipelineDesc, desc.blendMode);
+            _pipelineSetBlendMode(pipelineDesc, desc.blendMode);
         }
 
         NSError* error = nil;
         id<MTLRenderPipelineState> pso = [device newRenderPipelineStateWithDescriptor:pipelineDesc error:&error];
 
         if (error) {
-            error_set("Failed to create pipeline: %s", error.localizedDescription.UTF8String);
+            errorSet("Failed to create pipeline: %s", error.localizedDescription.UTF8String);
             [vert release];
             [frag release];
             [pipelineDesc release];
@@ -66,41 +66,41 @@ namespace ryo {
         InternalPipeline* intern = new InternalPipeline;
         intern->pso = pso;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Pipeline::~Pipeline() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->pso)
-            [internal->pso release];
+        if (m_internal->pso)
+            [m_internal->pso release];
         
-        delete internal;
+        delete m_internal;
     }
 
-    Pipeline::Pipeline(Pipeline&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Pipeline::Pipeline(Pipeline&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Pipeline& Pipeline::operator=(Pipeline&& other) {
         if (this == &other)
             return *this;
         
-        if (internal) {
-            if (internal->pso)
-                [internal->pso release];
+        if (m_internal) {
+            if (m_internal->pso)
+                [m_internal->pso release];
             
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Pipeline::valid() const {
-        return internal != nullptr && internal->pso != nil;
+        return m_internal != nullptr && m_internal->pso != nil;
     }
 }

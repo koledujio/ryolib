@@ -14,6 +14,6 @@ namespace ryo {
         Vector3 cross(const Vector3& b) const;
         float dot(const Vector3& b) const;
         float length() const;
-        float length_squared() const;
+        float lengthSquared() const;
     };
 }

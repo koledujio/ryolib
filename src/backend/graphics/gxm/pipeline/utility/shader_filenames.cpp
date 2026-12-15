@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    const char* _get_vertex_shader_filename(BuiltinShader shader) {
+    const char* _getVertexShaderFilename(BuiltinShader shader) {
         switch (shader) {
             case BUILTIN_SHADER_COLOR:
                 return "color_v.gxp";
@@ -17,7 +17,7 @@ namespace ryo {
         }
     }
 
-    const char* _get_fragment_shader_filename(BuiltinShader shader) {
+    const char* _getFragmentShaderFilename(BuiltinShader shader) {
         switch (shader) {
             case BUILTIN_SHADER_COLOR:
                 return "color_f.gxp";

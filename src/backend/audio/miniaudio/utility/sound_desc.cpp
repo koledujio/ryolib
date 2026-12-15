@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    ma_uint32 _sound_get_flags(SoundLoadType loadType) {
+    ma_uint32 _soundGetFlags(SoundLoadType loadType) {
         ma_uint32 flags = 0;
 
         switch (loadType) {
@@ -16,7 +16,7 @@ namespace ryo {
         return flags;
     }
 
-    void _configure_sound(ma_sound* sound, SoundConfig config) {
+    void _configureSound(ma_sound* sound, SoundConfig config) {
         ma_sound_set_volume(sound, config.volume);
         ma_sound_set_looping(sound, config.looping ? MA_TRUE : MA_FALSE);
     }

@@ -28,72 +28,72 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to create D3D11 Device HRESULT: 0x%08X", (unsigned int)hr);
+            errorSet("Failed to create D3D11 Device HRESULT: 0x%08X", (unsigned int)hr);
             return;
         }
 
-        InternalRenderer* intern = _renderer_create(config, device, context);
+        InternalRenderer* intern = _rendererCreate(config, device, context);
         
         device->Release();
         context->Release();
 
-        internal = intern;
-        if (!internal)
+        m_internal = intern;
+        if (!m_internal)
             return;
 
-        _renderer_init_pipelines(*this, *internal);
+        _rendererInitPipelines(*this, *m_internal);
 
-        _create_default_buffers(*this);
+        _createDefaultBuffers(*this);
     }
 
     Renderer::Renderer(const RendererConfig& config, const Renderer& renderer) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid base renderer");
 
-        InternalRenderer* intern = _renderer_create(config, renderer.internal->device, renderer.internal->context);
+        InternalRenderer* intern = _rendererCreate(config, renderer.m_internal->device, renderer.m_internal->context);
 
-        internal = intern;
-        if (!internal)
+        m_internal = intern;
+        if (!m_internal)
             return;
 
-        _renderer_init_pipelines(*this, *internal);
+        _rendererInitPipelines(*this, *m_internal);
 
-        _create_default_buffers(*this);
+        _createDefaultBuffers(*this);
     }
 
     Renderer::~Renderer() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->quadVertexBuffer) delete internal->quadVertexBuffer;
-        if (internal->quadIndexBuffer) delete internal->quadIndexBuffer;
-        if (internal->quadUVVertexBuffer) delete internal->quadUVVertexBuffer;
-        if (internal->quadUVIndexBuffer) delete internal->quadUVIndexBuffer;
+        if (m_internal->quadVertexBuffer) delete m_internal->quadVertexBuffer;
+        if (m_internal->quadIndexBuffer) delete m_internal->quadIndexBuffer;
+        if (m_internal->quadUVVertexBuffer) delete m_internal->quadUVVertexBuffer;
+        if (m_internal->quadUVIndexBuffer) delete m_internal->quadUVIndexBuffer;
 
-        if (internal->defaultColorPipeline) delete internal->defaultColorPipeline;
-        if (internal->defaultTexturePipeline) delete internal->defaultTexturePipeline;
-        if (internal->stencilPipeline) delete internal->stencilPipeline;
+        if (m_internal->defaultColorPipeline) delete m_internal->defaultColorPipeline;
+        if (m_internal->defaultTexturePipeline) delete m_internal->defaultTexturePipeline;
+        if (m_internal->stencilPipeline) delete m_internal->stencilPipeline;
 
-        if (internal->vertexCB) internal->vertexCB->Release();
-        if (internal->pixelCB) internal->pixelCB->Release();
+        if (m_internal->vertexCB) m_internal->vertexCB->Release();
+        if (m_internal->pixelCB) m_internal->pixelCB->Release();
 
-        if (internal->colorView) internal->colorView->Release();
-        if (internal->depthTexture) internal->depthTexture->Release();
+        if (m_internal->colorView) m_internal->colorView->Release();
+        if (m_internal->depthTexture) m_internal->depthTexture->Release();
 
-        if (internal->stencilWriteState) internal->stencilWriteState->Release();
+        if (m_internal->stencilWriteState) m_internal->stencilWriteState->Release();
         for (int i = 0; i < 6; i++) {
             if (i < 3) {
-                if (internal->depthStates[i])
-                    internal->depthStates[i]->Release();
+                if (m_internal->depthStates[i])
+                    m_internal->depthStates[i]->Release();
             } else {
-                if (internal->stencilTestStates[i - 3])
-                    internal->stencilTestStates[i - 3]->Release();
+                if (m_internal->stencilTestStates[i - 3])
+                    m_internal->stencilTestStates[i - 3]->Release();
             }
         }
 
         constexpr unsigned int samplerTypeCount = 4;
         for (int i = 0; i < samplerTypeCount; i++) {
-            if (internal->samplers[i])
-                internal->samplers[i]->Release();
+            if (m_internal->samplers[i])
+                m_internal->samplers[i]->Release();
         }
 
         constexpr unsigned int cullingModeCount = 3;
@@ -102,58 +102,58 @@ namespace ryo {
         for (int c = 0; c < cullingModeCount; c++) {
             for (int f = 0; f < fillModeCount; f++) {
                 for (int w = 0; w < windingOrderCount; w++) {
-                    if (internal->rasterizers[c][f][w])
-                        internal->rasterizers[c][f][w]->Release();
+                    if (m_internal->rasterizers[c][f][w])
+                        m_internal->rasterizers[c][f][w]->Release();
                 }
             }
         }
 
-        if (internal->swapChain) internal->swapChain->Release();
-        if (internal->context) internal->context->Release();
-        if (internal->device) internal->device->Release();
+        if (m_internal->swapChain) m_internal->swapChain->Release();
+        if (m_internal->context) m_internal->context->Release();
+        if (m_internal->device) m_internal->device->Release();
 
-        delete internal;
+        delete m_internal;
     }
 
-    Renderer::Renderer(Renderer&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Renderer::Renderer(Renderer&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Renderer& Renderer::operator=(Renderer&& other) {
         if (this == &other)
             return *this;
         
-        if (internal) {
-            if (internal->quadVertexBuffer) delete internal->quadVertexBuffer;
-            if (internal->quadIndexBuffer) delete internal->quadIndexBuffer;
-            if (internal->quadUVVertexBuffer) delete internal->quadUVVertexBuffer;
-            if (internal->quadUVIndexBuffer) delete internal->quadUVIndexBuffer;
+        if (m_internal) {
+            if (m_internal->quadVertexBuffer) delete m_internal->quadVertexBuffer;
+            if (m_internal->quadIndexBuffer) delete m_internal->quadIndexBuffer;
+            if (m_internal->quadUVVertexBuffer) delete m_internal->quadUVVertexBuffer;
+            if (m_internal->quadUVIndexBuffer) delete m_internal->quadUVIndexBuffer;
 
-            if (internal->defaultColorPipeline) delete internal->defaultColorPipeline;
-            if (internal->defaultTexturePipeline) delete internal->defaultTexturePipeline;
-            if (internal->stencilPipeline) delete internal->stencilPipeline;
+            if (m_internal->defaultColorPipeline) delete m_internal->defaultColorPipeline;
+            if (m_internal->defaultTexturePipeline) delete m_internal->defaultTexturePipeline;
+            if (m_internal->stencilPipeline) delete m_internal->stencilPipeline;
 
-            if (internal->vertexCB) internal->vertexCB->Release();
-            if (internal->pixelCB) internal->pixelCB->Release();
+            if (m_internal->vertexCB) m_internal->vertexCB->Release();
+            if (m_internal->pixelCB) m_internal->pixelCB->Release();
 
-            if (internal->colorView) internal->colorView->Release();
-            if (internal->depthTexture) internal->depthTexture->Release();
+            if (m_internal->colorView) m_internal->colorView->Release();
+            if (m_internal->depthTexture) m_internal->depthTexture->Release();
 
-            if (internal->stencilWriteState) internal->stencilWriteState->Release();
+            if (m_internal->stencilWriteState) m_internal->stencilWriteState->Release();
             for (int i = 0; i < 6; i++) {
                 if (i < 3) {
-                    if (internal->depthStates[i])
-                        internal->depthStates[i]->Release();
+                    if (m_internal->depthStates[i])
+                        m_internal->depthStates[i]->Release();
                 } else {
-                    if (internal->stencilTestStates[i - 3])
-                        internal->stencilTestStates[i - 3]->Release();
+                    if (m_internal->stencilTestStates[i - 3])
+                        m_internal->stencilTestStates[i - 3]->Release();
                 }
             }
 
             constexpr unsigned int samplerTypeCount = 4;
             for (int i = 0; i < samplerTypeCount; i++) {
-                if (internal->samplers[i])
-                    internal->samplers[i]->Release();
+                if (m_internal->samplers[i])
+                    m_internal->samplers[i]->Release();
             }
 
             constexpr unsigned int cullingModeCount = 3;
@@ -162,44 +162,44 @@ namespace ryo {
             for (int c = 0; c < cullingModeCount; c++) {
                 for (int f = 0; f < fillModeCount; f++) {
                     for (int w = 0; w < windingOrderCount; w++) {
-                        if (internal->rasterizers[c][f][w])
-                            internal->rasterizers[c][f][w]->Release();
+                        if (m_internal->rasterizers[c][f][w])
+                            m_internal->rasterizers[c][f][w]->Release();
                     }
                 }
             }
 
-            if (internal->swapChain) internal->swapChain->Release();
-            if (internal->context) internal->context->Release();
-            if (internal->device) internal->device->Release();
+            if (m_internal->swapChain) m_internal->swapChain->Release();
+            if (m_internal->context) m_internal->context->Release();
+            if (m_internal->device) m_internal->device->Release();
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Renderer::valid() const {
-        return (internal != nullptr &&
-                internal->device != nullptr &&
-                internal->context != nullptr &&
-                internal->swapChain != nullptr &&
-                internal->colorView != nullptr &&
-                internal->depthTexture != nullptr &&
-                internal->depthView != nullptr &&
-                internal->depthStates[0] != nullptr &&
-                internal->depthStates[1] != nullptr &&
-                internal->depthStates[2] != nullptr &&
-                internal->stencilTestStates[0] != nullptr &&
-                internal->stencilTestStates[1] != nullptr &&
-                internal->stencilTestStates[2] != nullptr &&
-                internal->stencilWriteState != nullptr &&
-                internal->width > 0 &&
-                internal->height > 0 &&
-                internal->vertexCB != nullptr &&
-                internal->pixelCB != nullptr
+        return (m_internal != nullptr &&
+                m_internal->device != nullptr &&
+                m_internal->context != nullptr &&
+                m_internal->swapChain != nullptr &&
+                m_internal->colorView != nullptr &&
+                m_internal->depthTexture != nullptr &&
+                m_internal->depthView != nullptr &&
+                m_internal->depthStates[0] != nullptr &&
+                m_internal->depthStates[1] != nullptr &&
+                m_internal->depthStates[2] != nullptr &&
+                m_internal->stencilTestStates[0] != nullptr &&
+                m_internal->stencilTestStates[1] != nullptr &&
+                m_internal->stencilTestStates[2] != nullptr &&
+                m_internal->stencilWriteState != nullptr &&
+                m_internal->width > 0 &&
+                m_internal->height > 0 &&
+                m_internal->vertexCB != nullptr &&
+                m_internal->pixelCB != nullptr
                 );
     }
 
@@ -207,20 +207,20 @@ namespace ryo {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         // width and height are logical, the framebuffer is rendered at the content scale
-        unsigned int pixelWidth = static_cast<unsigned int>(static_cast<float>(width) * internal->contentScale);
-        unsigned int pixelHeight = static_cast<unsigned int>(static_cast<float>(height) * internal->contentScale);
+        unsigned int pixelWidth = static_cast<unsigned int>(static_cast<float>(width) * m_internal->contentScale);
+        unsigned int pixelHeight = static_cast<unsigned int>(static_cast<float>(height) * m_internal->contentScale);
 
-        if (pixelWidth == static_cast<unsigned int>(internal->width) &&
-            pixelHeight == static_cast<unsigned int>(internal->height)) {
-            error_set("Cannot resize renderer, new size and current size are the same");
+        if (pixelWidth == static_cast<unsigned int>(m_internal->width) &&
+            pixelHeight == static_cast<unsigned int>(m_internal->height)) {
+            errorSet("Cannot resize renderer, new size and current size are the same");
             return false;
         }
 
         // ResizeBuffers requires every view of the old back buffer to be released first.
-        internal->context->OMSetRenderTargets(0, nullptr, nullptr);
-        _renderer_release_window_targets(*internal);
+        m_internal->context->OMSetRenderTargets(0, nullptr, nullptr);
+        _rendererReleaseWindowTargets(*m_internal);
 
-        HRESULT hr = internal->swapChain->ResizeBuffers(
+        HRESULT hr = m_internal->swapChain->ResizeBuffers(
             0,
             pixelWidth,
             pixelHeight,
@@ -229,85 +229,85 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to resize swap chain HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to resize swap chain HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
-        if (!_renderer_create_window_targets(*internal, pixelWidth, pixelHeight)) {
-            error_set("Failed to recreate swap-chain render targets after resize");
+        if (!_rendererCreateWindowTargets(*m_internal, pixelWidth, pixelHeight)) {
+            errorSet("Failed to recreate swap-chain render targets after resize");
             return false;
         }
 
-        internal->width = pixelWidth;
-        internal->height = pixelHeight;
+        m_internal->width = pixelWidth;
+        m_internal->height = pixelHeight;
 
         return true;
     }
 
-    bool Renderer::size_get(unsigned int& outWidth, unsigned int& outHeight) const {
+    bool Renderer::sizeGet(unsigned int& outWidth, unsigned int& outHeight) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        outWidth = static_cast<unsigned int>(internal->width);
-        outHeight = static_cast<unsigned int>(internal->height);
+        outWidth = static_cast<unsigned int>(m_internal->width);
+        outHeight = static_cast<unsigned int>(m_internal->height);
 
         return true;
     }
 
-    bool Renderer::content_scale_get(float& outScale) {
+    bool Renderer::contentScaleGet(float& outScale) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        outScale = internal->contentScale;
+        outScale = m_internal->contentScale;
 
         return true;
     }
 
-    bool Renderer::content_scale_set(float scale) {
+    bool Renderer::contentScaleSet(float scale) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        if (scale == internal->contentScale)
+        if (scale == m_internal->contentScale)
             return true;
 
-        float old = internal->contentScale;
-        internal->contentScale = scale < 1.0f ? 1.0f : scale;
-        if (!resize(static_cast<unsigned int>(internal->width), static_cast<unsigned int>(internal->height))) {
-            internal->contentScale = old;
+        float old = m_internal->contentScale;
+        m_internal->contentScale = scale < 1.0f ? 1.0f : scale;
+        if (!resize(static_cast<unsigned int>(m_internal->width), static_cast<unsigned int>(m_internal->height))) {
+            m_internal->contentScale = old;
             return false;
         }
 
         return true;
     }
 
-    bool Renderer::vsync_get(bool& outEnabled) const {
+    bool Renderer::vsyncGet(bool& outEnabled) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        outEnabled = internal->vsync;
+        outEnabled = m_internal->vsync;
         return true;
     }
 
-    bool Renderer::vsync_set(bool enabled) {
+    bool Renderer::vsyncSet(bool enabled) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        internal->vsync = enabled;
+        m_internal->vsync = enabled;
         return true;
     }
 
-    const Pipeline& Renderer::pipeline_builtin_get(BuiltinPipeline builtinPipeline) const {
+    const Pipeline& Renderer::pipelineBuiltinGet(BuiltinPipeline builtinPipeline) const {
         static const Pipeline invalidPipeline;
 
         RYO_ENSURE(valid(), invalidPipeline, "Invalid renderer");
 
         switch (builtinPipeline) {
             case BUILTIN_PIPELINE_COLOR:
-                return *internal->defaultColorPipeline;
+                return *m_internal->defaultColorPipeline;
 
             case BUILTIN_PIPELINE_TEXTURE:
-                return *internal->defaultTexturePipeline;
+                return *m_internal->defaultTexturePipeline;
 
             case BUILTIN_PIPELINE_STENCIL:
-                return *internal->stencilPipeline;
+                return *m_internal->stencilPipeline;
         }
 
-        error_set("Invalid built-in pipeline type: %u", static_cast<unsigned int>(builtinPipeline));
+        errorSet("Invalid built-in pipeline type: %u", static_cast<unsigned int>(builtinPipeline));
         RYO_ASSERT_NORETURN(false, "Invalid built-in pipeline type");
 
         return invalidPipeline;

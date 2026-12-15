@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _pipeline_set_blend_mode(MTLRenderPipelineDescriptor* pipelineDesc, BlendMode blendMode) {
+    void _pipelineSetBlendMode(MTLRenderPipelineDescriptor* pipelineDesc, BlendMode blendMode) {
         switch (blendMode) {
             case BLEND_MODE_ALPHA: {
                 pipelineDesc.colorAttachments[0].blendingEnabled = YES;

@@ -3,7 +3,7 @@
 namespace ryo {
     Texture::Texture(const Renderer& renderer, TextureDesc desc) {}
 
-    Texture::Texture(InternalTexture* internal) {}
+    Texture::Texture(InternalTexture* m_internal) {}
 
     Texture::~Texture() {}
 
@@ -15,5 +15,5 @@ namespace ryo {
 
     bool Texture::update(const void* pixels, unsigned int bytesPerRow) {return true;}
 
-    bool Texture::update_region(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow) {return true;}
+    bool Texture::updateRegion(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow) {return true;}
 }

@@ -17,8 +17,8 @@ namespace ryo {
      * @ref WindowFlags::WINDOW_FLAG_STRICT_ORIENTATIONS flag is set.
      *
      * @see Window()
-     * @see Window::orientations_get()
-     * @see Window::orientations_set()
+     * @see Window::orientationsGet()
+     * @see Window::orientationsSet()
      * @see Event
      */
     enum DisplayOrientations : unsigned int {
@@ -40,7 +40,7 @@ namespace ryo {
      * TODO: add an event when this changes
      *
      * @see Window
-     * @see Window::safe_area_insets_get()
+     * @see Window::safeAreaInsetsGet()
      */
     struct SafeAreaInsets {
         float top = 0.0f;
@@ -168,7 +168,7 @@ namespace ryo {
      *
      * @see Event
      * @see Window
-     * @see Window::event_poll()
+     * @see Window::eventPoll()
      */
     enum EventType {
         /**
@@ -211,7 +211,7 @@ namespace ryo {
          *
          * Triggered when the window's content scale has changed, which is the number of
          * physical pixels the window covers per logical pixel. Refer to
-         * @ref Window::hidpi_scale_get() to retrieve the new value.
+         * @ref Window::hidpiScaleGet() to retrieve the new value.
          * Populates the window id in @ref Event::windowId.
          *
          * @note The content scale depends on the display the window is on, so this can be
@@ -225,7 +225,7 @@ namespace ryo {
          * regenerated after this event to stay at the new density.
          *
          * @see Window
-         * @see Window::hidpi_scale_get()
+         * @see Window::hidpiScaleGet()
          * @see EventType::EVENT_WINDOW_RESIZED
          */
         EVENT_WINDOW_HIDPI_SCALE_CHANGED,
@@ -236,7 +236,7 @@ namespace ryo {
          * Triggered when the window's safe area insets have changed, which is the area of
          * the window that isn't covered by the display's cutouts and system UI (a notch,
          * rounded corners, a home indicator, ...). Refer to
-         * @ref Window::safe_area_insets_get() to retrieve the new insets.
+         * @ref Window::safeAreaInsetsGet() to retrieve the new insets.
          * Populates the window id in @ref Event::windowId.
          *
          * @note The insets are in logical pixels and rotated to match the current display
@@ -250,7 +250,7 @@ namespace ryo {
          * area insets, every field is 0.0f there.
          *
          * @see Window
-         * @see Window::safe_area_insets_get()
+         * @see Window::safeAreaInsetsGet()
          * @see SafeAreaInsets
          * @see EventType::EVENT_WINDOW_RESIZED
          */
@@ -526,7 +526,7 @@ namespace ryo {
      * @brief Window event.
      *
      * @see Window
-     * @see Window::event_poll()
+     * @see Window::eventPoll()
      * @see EventType
      * @see Gamepad
      * @see GamepadButton

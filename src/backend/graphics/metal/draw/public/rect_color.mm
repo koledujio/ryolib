@@ -1,27 +1,27 @@
 #include "../private.h"
 
 namespace ryo {
-    bool Renderer::draw_rect_color(const Color &color, const Matrix4 &matrix, const DrawSettings* settings) const {
+    bool Renderer::drawRectColor(const Color &color, const Matrix4 &matrix, const DrawSettings* settings) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         Matrix4 mvp = matrix;
         if (settings && settings->camera) {
             int width, height;
-            _draw_get_target_size(*internal, width, height);
-            mvp = _compute_camera_vp(*settings->camera, (float)width / (float)height) * matrix;
+            _drawGetTargetSize(*m_internal, width, height);
+            mvp = _computeCameraVp(*settings->camera, (float)width / (float)height) * matrix;
         }
 
         simd_float4 col = {color.r, color.g, color.b, color.a};
 
         const Pipeline& pipeline = settings && settings->pipelineOverride
             ? *settings->pipelineOverride
-            : *internal->defaultColorPipeline;
+            : *m_internal->defaultColorPipeline;
         
         DrawCall call{
             pipeline,
-            *internal->quadVertexBuffer,
+            *m_internal->quadVertexBuffer,
             sizeof(PositionVertex),
-            *internal->quadIndexBuffer,
+            *m_internal->quadIndexBuffer,
             6,
             nullptr,
             nullptr,
@@ -37,6 +37,6 @@ namespace ryo {
             settings ? settings->stencil : nullptr
         };
 
-        return draw_ex(call);
+        return drawEx(call);
     }
 }

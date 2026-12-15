@@ -1,6 +1,6 @@
 #include "private.h"
 
-#include <ryolib/image.h>
+#include <ryolib/image/image.h>
 #include <ryolibc/image.h>
 
 extern "C" {
@@ -12,7 +12,7 @@ extern "C" {
         int height = 0;
         void* pixels = nullptr;
 
-        if (!ryo::image_load(path, width, height, pixels))
+        if (!ryo::imageLoad(path, width, height, pixels))
             return RYFALSE;
 
         *outWidth = width;
@@ -24,7 +24,7 @@ extern "C" {
 
     void ryo_image_free_pixels(void* pixels) {
         RYO_C_TRY
-        ryo::image_free_pixels(pixels);
+        ryo::imageFreePixels(pixels);
         RYO_C_CATCH_VOID
     }
 
@@ -35,7 +35,7 @@ extern "C" {
         int width = 0;
         int height = 0;
         const ryo::Renderer& cppRenderer = *reinterpret_cast<const ryo::Renderer*>(renderer);
-        ryo::Texture* texture = ryo::image_load_texture(cppRenderer, path, width, height);
+        ryo::Texture* texture = ryo::imageLoadTexture(cppRenderer, path, width, height);
 
         if (outWidth)
             *outWidth = width;

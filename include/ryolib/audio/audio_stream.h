@@ -24,8 +24,8 @@ namespace ryo {
      */
     struct AudioStreamDesc {
         uint32_t sampleRate = 48000;           ///< The audio's sample rate
-        uint16_t channels = 2;                 ///< Number of audio channels.
-        AudioFormat format = AUDIO_FORMAT_S16; ///< Audio format
+        uint16_t channels = 2;                 ///< Number of audio m_channels.
+        AudioFormat format = AUDIO_FORMAT_S16; ///< Audio m_format
         uint32_t bufferFrames = 4096;          ///< Number of buffer frames
 
         /**
@@ -45,7 +45,7 @@ namespace ryo {
      * @see Sound
      */
     struct AudioStream {
-        InternalAudioStream* internal = nullptr;
+        InternalAudioStream* m_internal = nullptr;
 
         /**
          * @brief Creates a new audio stream.
@@ -55,7 +55,7 @@ namespace ryo {
          *
          * @note Use @ref valid() to check if the audio engine has been created and initialized
          * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param[in] engine     Audio engine to use for audio output.
          * @param[in] streamDesc Audio stream configuration options.
@@ -74,7 +74,7 @@ namespace ryo {
          *
          * @return True if the audio stream is valid, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -91,7 +91,7 @@ namespace ryo {
          * @return Number of frames queued.
          *
          * @see valid()
-         * @see available_get()
+         * @see availableGet()
          */
         uint32_t write(const void* frames, uint32_t frameCount);
 
@@ -103,9 +103,9 @@ namespace ryo {
          * @return Number of frames available to play, or 0 if the audio stream is invalid.
          *
          * @see valid()
-         * @see available_get()
+         * @see availableGet()
          */
-        uint32_t available_get() const;
+        uint32_t availableGet() const;
 
         /**
          * @brief Begins playback of the audio stream.
@@ -116,7 +116,7 @@ namespace ryo {
          *
          * @pre The audio stream must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the audio stream has begun to play, false on failure.
          *
@@ -135,7 +135,7 @@ namespace ryo {
          *
          * @pre The audio stream must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the audio stream has been resumed, false on failure.
          *
@@ -153,7 +153,7 @@ namespace ryo {
          *
          * @pre The audio stream must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the audio stream has been paused, false on failure.
          *
@@ -174,7 +174,7 @@ namespace ryo {
          *
          * @pre The audio stream must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the audio stream has been stopped and the pcm frames have been cleared, false on failure.
          *
@@ -194,7 +194,7 @@ namespace ryo {
          *
          * @param[in] volume Target volume.
          */
-        void volume_set(float volume);
+        void volumeSet(float volume);
 
         /**
          * @brief Clears queued pcm frames.

@@ -14,14 +14,14 @@ namespace ryo {
      * @brief Offscreen render target.
      *
      * A color texture with a depth and stencil texture attached to it, which can be rendered
-     * into with @ref Renderer::draw_pass_begin() and sampled from afterwards. Useful for
+     * into with @ref Renderer::drawPassBegin() and sampled from afterwards. Useful for
      * rendering into a texture instead of the window, refer to @ref Texture.
      *
      * @see Renderer
-     * @see Renderer::draw_pass_begin()
+     * @see Renderer::drawPassBegin()
      */
     struct RenderTarget {
-        InternalRenderTarget* internal = nullptr;
+        InternalRenderTarget* m_internal = nullptr;
 
         /**
          * @brief Creates a render target with the given dimensions.
@@ -35,11 +35,11 @@ namespace ryo {
          *
          * @note The dimensions are in pixels, a render target is not affected by the
          * renderer's content scale, refer to @ref RendererConfig::contentScale.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see Renderer
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         RenderTarget(const Renderer& renderer, unsigned int width, unsigned int height);
         ~RenderTarget();
@@ -56,7 +56,7 @@ namespace ryo {
          * @return True if the render target and its textures are initialized, false otherwise.
          *
          * @see RenderTarget()
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -71,13 +71,13 @@ namespace ryo {
          *
          * @note The texture is owned by the render target and must not be destroyed, it is
          * invalid after the render target is destroyed.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see Texture
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        const Texture* texture_color_get() const;
+        const Texture* textureColorGet() const;
 
         /**
          * @brief Gets the render target's depth texture.
@@ -91,12 +91,12 @@ namespace ryo {
          * @note The texture is owned by the render target and must not be destroyed, it is
          * invalid after the render target is destroyed.
          * @note Its format depends on the platform, refer to @ref Texture.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see Texture
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        const Texture* texture_depth_get() const;
+        const Texture* textureDepthGet() const;
     };
 }

@@ -40,7 +40,7 @@ namespace ryo {
         return m;
     }
 
-    Matrix4 Matrix4::look_at(const Vector3& eye, const Vector3& target, const Vector3& up) {
+    Matrix4 Matrix4::lookAt(const Vector3& eye, const Vector3& target, const Vector3& up) {
         Vector3 f = eye - target;
         f = f.normalized();
 

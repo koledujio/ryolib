@@ -40,7 +40,7 @@ namespace ryo {
      * @brief Text font.
      */
     struct Font {
-        InternalFont* internal = nullptr;
+        InternalFont* m_internal = nullptr;
 
         /**
          * @brief Loads a new text font.
@@ -49,13 +49,13 @@ namespace ryo {
          * must be valid for the constructor to not fail. You can check if the creation failed by checking if
          * @ref valid() is equal true.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param config Configuration options for the new font.
          *
          * @see FontConfig
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Font(const FontConfig& config);
         ~Font();
@@ -71,7 +71,7 @@ namespace ryo {
          *
          * @return True if the font is valid and loaded, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -84,17 +84,17 @@ namespace ryo {
          * @pre The font must be valid.
          * @pre The fallback font must be @ref valid(), otherwise this function will always fail.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param fallback Reference to the fallback font to add.
          *
          * @return True if adding the fallback font succeeded, false otherwise.
          *
          * @see valid()
-         * @see fallback_remove()
-         * @see fallback_clear()
+         * @see fallbackRemove()
+         * @see fallbackClear()
          */
-        bool fallback_add(const Font& fallback);
+        bool fallbackAdd(const Font& fallback);
 
         /**
          * @brief Removes a fallback font.
@@ -106,10 +106,10 @@ namespace ryo {
          * @param fallback Reference to the fallback font to remove.
          *
          * @see valid()
-         * @see fallback_add()
-         * @see fallback_clear()
+         * @see fallbackAdd()
+         * @see fallbackClear()
          */
-        void fallback_remove(const Font& fallback);
+        void fallbackRemove(const Font& fallback);
 
         /**
          * @brief Removes all fallback fonts.
@@ -119,10 +119,10 @@ namespace ryo {
          * @note If there are no fallback fonts, this function does nothing.
          *
          * @see valid()
-         * @see fallback_add()
-         * @see fallback_remove()
+         * @see fallbackAdd()
+         * @see fallbackRemove()
          */
-        void fallback_clear();
+        void fallbackClear();
 
         /**
          * @brief Draws a line of text into a pixel buffer using the font.
@@ -130,8 +130,8 @@ namespace ryo {
          * @pre The font must be valid.
          * @pre The text must not be nullptr.
          *
-         * @note The pixel buffer must be freed using @ref pixels_free().
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note The pixel buffer must be freed using @ref pixelsFree().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param[in]  text      C string of the text to be drawn.
          * @param[in]  color     Color the text should be drawn using.
@@ -142,21 +142,21 @@ namespace ryo {
          * @return True if the pixels were drawn, false otherwise.
          *
          * @see valid()
-         * @see error_get()
-         * @see pixels_free()
+         * @see errorGet()
+         * @see pixelsFree()
          */
-        bool pixels_render_line(const char* text, const Color& color, int& outWidth, int& outHeight, void*& outPixels) const;
+        bool pixelsRenderLine(const char* text, const Color& color, int& outWidth, int& outHeight, void*& outPixels) const;
 
         /**
          * @brief Frees an earlier allocated pixel buffer of text.
          *
          * @pre The pixel buffer pointer must not be nullptr and must have been earlier allocated
-         * by @ref pixels_render_line().
+         * by @ref pixelsRenderLine().
          *
          * @param[in] pixels Pointer to the pixel buffer to be freed.
          *
-         * @see pixels_render_line()
+         * @see pixelsRenderLine()
          */
-        void pixels_free(void* pixels) const;
+        void pixelsFree(void* pixels) const;
     };
 }

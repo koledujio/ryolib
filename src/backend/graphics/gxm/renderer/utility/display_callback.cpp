@@ -3,7 +3,7 @@
 #include <psp2/display.h>
 
 namespace ryo {
-    void _display_callback(const void* callback_data) {
+    void _displayCallback(const void* callback_data) {
         SceDisplayFrameBuf framebuf {};
         framebuf.size = sizeof(SceDisplayFrameBuf);
         framebuf.base = *((void **)callback_data);

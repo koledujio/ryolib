@@ -1,10 +1,10 @@
 #include "../private.h"
 
 namespace ryo {
-    void _draw_apply_settings(SceGxmContext* context, const DrawSettings* settings) {
+    void _drawApplySettings(SceGxmContext* context, const DrawSettings* settings) {
         if (!settings) {
             DrawSettings defaults = {};
-            _draw_apply_settings(context, &defaults);
+            _drawApplySettings(context, &defaults);
             return;
         }
 

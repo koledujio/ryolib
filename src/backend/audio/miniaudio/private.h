@@ -26,6 +26,6 @@ namespace ryo {
         bool paused = false;
     };
 
-    ma_uint32 _sound_get_flags(SoundLoadType loadType);
-    void _configure_sound(ma_sound* sound, SoundConfig config);
+    ma_uint32 _soundGetFlags(SoundLoadType loadType);
+    void _configureSound(ma_sound* sound, SoundConfig config);
 }

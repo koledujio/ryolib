@@ -4,65 +4,65 @@ namespace ryo {
     RenderTarget::RenderTarget(const Renderer& renderer, unsigned int width, unsigned int height) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
         RYO_ENSURE_VOID(width > 0 && height > 0, "Invalid render target dimensions");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
 
         InternalRenderTarget* intern = new InternalRenderTarget;
-        if (!_render_target_create_textures(renderer.internal->device, width, height, *intern)) { // error logs are in this function
+        if (!_renderTargetCreateTextures(renderer.m_internal->device, width, height, *intern)) { // error logs are in this function
             delete intern;
             return;
         }
 
-        internal = intern;
+        m_internal = intern;
     }
 
     RenderTarget::~RenderTarget() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        _render_target_release(*internal);
+        _renderTargetRelease(*m_internal);
 
-        delete internal;
+        delete m_internal;
     }
 
-    RenderTarget::RenderTarget(RenderTarget&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    RenderTarget::RenderTarget(RenderTarget&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     RenderTarget& RenderTarget::operator=(RenderTarget&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            _render_target_release(*internal);
+        if (m_internal) {
+            _renderTargetRelease(*m_internal);
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool RenderTarget::valid() const {
-        return (internal != nullptr &&
-                internal->colorView != nullptr &&
-                internal->depthView != nullptr &&
-                internal->colorTexture != nullptr &&
-                internal->depthTexture != nullptr &&
-                internal->width > 0 &&
-                internal->height > 0);
+        return (m_internal != nullptr &&
+                m_internal->colorView != nullptr &&
+                m_internal->depthView != nullptr &&
+                m_internal->colorTexture != nullptr &&
+                m_internal->depthTexture != nullptr &&
+                m_internal->width > 0 &&
+                m_internal->height > 0);
     }
 
-    const Texture* RenderTarget::texture_color_get() const {
+    const Texture* RenderTarget::textureColorGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid render target");
 
-        return internal->colorTexture;
+        return m_internal->colorTexture;
     }
 
-    const Texture* RenderTarget::texture_depth_get() const {
+    const Texture* RenderTarget::textureDepthGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid render target");
 
-        return internal->depthTexture;
+        return m_internal->depthTexture;
     }
 } 

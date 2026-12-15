@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    GamepadButton _gamepad_get_ryo_button(unsigned char event) {
+    GamepadButton _gamepadGetRyoButton(unsigned char event) {
         switch (event) {
             case SDL_GAMEPAD_BUTTON_DPAD_UP:
                 return PAD_BUTTON_DPAD_UP;

@@ -20,7 +20,7 @@ namespace ryo {
      * @ref DrawCall, refer to @ref BufferType and @ref VertexLayoutType.
      */
     struct Buffer {
-        InternalBuffer* internal = nullptr;
+        InternalBuffer* m_internal = nullptr;
 
         /**
          * @brief Creates a buffer and uploads the data to the graphics device.
@@ -38,12 +38,12 @@ namespace ryo {
          * @note The data is uploaded right away and doesn't have to be kept around.
          * @note The layout of the data is determined by the vertex layout of the pipeline
          * the buffer is drawn with, refer to @ref DrawCall.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see BufferType
          * @see DrawCall
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Buffer(const Renderer& renderer, const void* data, size_t size, BufferType type);
         ~Buffer();
@@ -59,7 +59,7 @@ namespace ryo {
          *
          * @return True if the buffer is initialized, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
     };

@@ -4,10 +4,10 @@ namespace ryo {
     RenderTarget::RenderTarget(const Renderer& renderer, unsigned int width, unsigned int height) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
 
-        id<MTLDevice> device = renderer.internal->device;
+        id<MTLDevice> device = renderer.m_internal->device;
 
-        id<MTLTexture> colorTexture = _render_target_create_color_texture(device, width, height);
-        id<MTLTexture> depthTexture = _render_target_create_depth_texture(device, width, height);
+        id<MTLTexture> colorTexture = _renderTargetCreateColorTexture(device, width, height);
+        id<MTLTexture> depthTexture = _renderTargetCreateDepthTexture(device, width, height);
 
         InternalTexture* colorTextureIntern = new InternalTexture;
         colorTextureIntern->texture = colorTexture;
@@ -23,59 +23,59 @@ namespace ryo {
         intern->width = width;
         intern->height = height;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     RenderTarget::~RenderTarget() {
-        if (!internal)
+        if (!m_internal)
             return;
         
-        if (internal->colorTexture)
-            delete internal->colorTexture;
+        if (m_internal->colorTexture)
+            delete m_internal->colorTexture;
         
-        if (internal->depthTexture)
-            delete internal->depthTexture;
+        if (m_internal->depthTexture)
+            delete m_internal->depthTexture;
         
-        delete internal;
+        delete m_internal;
     }
 
-    RenderTarget::RenderTarget(RenderTarget&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    RenderTarget::RenderTarget(RenderTarget&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     RenderTarget& RenderTarget::operator=(RenderTarget&& other) {
         if (this == &other)
             return *this;
         
-        if (internal) {
-            if (internal->colorTexture)
-                delete internal->colorTexture;
+        if (m_internal) {
+            if (m_internal->colorTexture)
+                delete m_internal->colorTexture;
             
-            if (internal->depthTexture)
-                delete internal->depthTexture;
+            if (m_internal->depthTexture)
+                delete m_internal->depthTexture;
             
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool RenderTarget::valid() const {
-        return internal != nullptr && internal->colorTexture != nullptr && internal->colorTexture->valid() && internal->depthTexture != nullptr && internal->depthTexture->valid();
+        return m_internal != nullptr && m_internal->colorTexture != nullptr && m_internal->colorTexture->valid() && m_internal->depthTexture != nullptr && m_internal->depthTexture->valid();
     }
 
-    const Texture* RenderTarget::texture_color_get() const {
+    const Texture* RenderTarget::textureColorGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid render target");
 
-        return internal->colorTexture;
+        return m_internal->colorTexture;
     }
 
-    const Texture* RenderTarget::texture_depth_get() const {
+    const Texture* RenderTarget::textureDepthGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid render target");
 
-        return internal->depthTexture;
+        return m_internal->depthTexture;
     }
 }

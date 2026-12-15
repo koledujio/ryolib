@@ -12,13 +12,13 @@ namespace ryo {
     bool AudioStream::valid() const {return true;}
 
     uint32_t AudioStream::write(const void* frames, uint32_t frameCount) {return frameCount;}
-    uint32_t AudioStream::available_get() const {return 0;}
+    uint32_t AudioStream::availableGet() const {return 0;}
 
     bool AudioStream::play() {return true;}
     bool AudioStream::resume() {return true;}
     bool AudioStream::pause() {return true;}
     bool AudioStream::stop() {return true;}
 
-    void AudioStream::volume_set(float volume) {}
+    void AudioStream::volumeSet(float volume) {}
     void AudioStream::clear() {}
 }

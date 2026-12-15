@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    Matrix4 _compute_camera_vp(const Camera& camera, float aspect) {
+    Matrix4 _computeCameraVp(const Camera& camera, float aspect) {
         Matrix4 proj;
         switch (camera.projectionType) {
             case CAMERA_PROJECTION_TYPE_ORTHOGRAPHIC: {
@@ -15,7 +15,7 @@ namespace ryo {
                 break;
             }
         }
-        Matrix4 view = Matrix4::look_at(camera.position, camera.target, camera.up);
+        Matrix4 view = Matrix4::lookAt(camera.position, camera.target, camera.up);
         return proj * view;
     }
 }

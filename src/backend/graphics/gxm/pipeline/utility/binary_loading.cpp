@@ -3,7 +3,7 @@
 #include <cstdlib>
 
 namespace ryo {
-    void* _load_binary_file(const char* path, size_t& size) {
+    void* _loadBinaryFile(const char* path, size_t& size) {
         FILE* file = fopen(path, "rb");
         if (file == nullptr)
             return nullptr;

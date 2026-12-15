@@ -3,7 +3,7 @@
 const uint32_t MAX_BUFFER_FRAMES = 1024u * 1024u;
 const uint32_t MAX_SAMPLE_RATE = 384000u;
 
-bool _to_miniaudio(ryo::AudioFormat format, ma_format& result) {
+bool _toMiniaudio(ryo::AudioFormat format, ma_format& result) {
     if (format == ryo::AUDIO_FORMAT_S16) {
         result = ma_format_s16;
         return true;
@@ -17,69 +17,69 @@ bool _to_miniaudio(ryo::AudioFormat format, ma_format& result) {
     return false;
 }
 
-bool _valid_desc(const ryo::AudioEngine& engine, const ryo::AudioStreamDesc& desc, ma_format& format) {
+bool _validDesc(const ryo::AudioEngine& engine, const ryo::AudioStreamDesc& desc, ma_format& format) {
     if (!engine.valid()) {
-        ryo::error_set("Invalid audio engine");
+        ryo::errorSet("Invalid audio engine");
         return false;
     }
 
     if (desc.sampleRate == 0 || desc.sampleRate > MAX_SAMPLE_RATE) {
-        ryo::error_set("AudioStreamDesc.sampleRate is out of range");
+        ryo::errorSet("AudioStreamDesc.sampleRate is out of range");
         return false;
     }
 
     if (desc.channels == 0 || desc.channels > 8) {
-        ryo::error_set("AudioStreamDesc.channels must be between 1 and 8");
+        ryo::errorSet("AudioStreamDesc.channels must be between 1 and 8");
         return false;
     }
 
-    if (!_to_miniaudio(desc.format, format)) {
-        ryo::error_set("Unsupported audio stream format");
+    if (!_toMiniaudio(desc.format, format)) {
+        ryo::errorSet("Unsupported audio stream format");
         return false;
     }
 
     if (desc.bufferFrames == 0 || desc.bufferFrames > MAX_BUFFER_FRAMES) {
-        ryo::error_set("AudioStreamDesc.bufferFrames is out of range");
+        ryo::errorSet("AudioStreamDesc.bufferFrames is out of range");
         return false;
     }
 
     if (desc.volume < 0.0f) {
-        ryo::error_set("AudioStreamDesc.volume is less than 0.0f");
+        ryo::errorSet("AudioStreamDesc.volume is less than 0.0f");
         return false;
     }
 
     return true;
 }
 
-void _destroy(ryo::InternalAudioStream* internal) {
-    if (!internal)
+void _destroy(ryo::InternalAudioStream* m_internal) {
+    if (!m_internal)
         return;
 
-    if (internal->sound) {
-        ma_sound_stop(internal->sound);
-        ma_sound_uninit(internal->sound);
-        delete internal->sound;
+    if (m_internal->sound) {
+        ma_sound_stop(m_internal->sound);
+        ma_sound_uninit(m_internal->sound);
+        delete m_internal->sound;
     }
 
-    if (internal->ring) {
-        ma_pcm_rb_uninit(internal->ring);
-        delete internal->ring;
+    if (m_internal->ring) {
+        ma_pcm_rb_uninit(m_internal->ring);
+        delete m_internal->ring;
     }
 
-    delete internal;
+    delete m_internal;
 }
 
 namespace ryo {
     AudioStream::AudioStream(const AudioEngine& engine, AudioStreamDesc streamDesc) {
         ma_format format;
-        if (!_valid_desc(engine, streamDesc, format))
+        if (!_validDesc(engine, streamDesc, format))
             return;
 
         ma_pcm_rb* ring = new ma_pcm_rb;
         ma_result result = ma_pcm_rb_init(format, streamDesc.channels, streamDesc.bufferFrames, NULL, NULL, ring);
 
         if (result != MA_SUCCESS) {
-            error_set("Failed to create audio stream buffer: %s", ma_result_description(result));
+            errorSet("Failed to create audio stream buffer: %s", ma_result_description(result));
             delete ring;
             return;
         }
@@ -88,7 +88,7 @@ namespace ryo {
 
         ma_sound* sound = new ma_sound;
         result = ma_sound_init_from_data_source(
-            engine.internal->engine,
+            engine.m_internal->engine,
             &ring->ds,
             MA_SOUND_FLAG_NO_PITCH | MA_SOUND_FLAG_NO_SPATIALIZATION,
             NULL,
@@ -96,7 +96,7 @@ namespace ryo {
         );
 
         if (result != MA_SUCCESS) {
-            error_set("Failed to create audio stream: %s", ma_result_description(result));
+            errorSet("Failed to create audio stream: %s", ma_result_description(result));
             ma_pcm_rb_uninit(ring);
             delete ring;
             delete sound;
@@ -111,40 +111,40 @@ namespace ryo {
         intern->format = format;
         intern->channels = streamDesc.channels;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     AudioStream::~AudioStream() {
-        _destroy(internal);
+        _destroy(m_internal);
     }
 
-    AudioStream::AudioStream(AudioStream&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    AudioStream::AudioStream(AudioStream&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     AudioStream& AudioStream::operator=(AudioStream&& other) {
         if (this == &other)
             return *this;
 
-        _destroy(internal);
-        internal = other.internal;
-        other.internal = nullptr;
+        _destroy(m_internal);
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool AudioStream::valid() const {
-        return internal != nullptr && internal->ring != nullptr && internal->sound != nullptr;
+        return m_internal != nullptr && m_internal->ring != nullptr && m_internal->sound != nullptr;
     }
 
     uint32_t AudioStream::write(const void* frames, uint32_t frameCount) {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return 0;
         }
 
         if (!frames) {
-            error_set("AudioStream.write frames is nullptr");
+            errorSet("AudioStream.write frames is nullptr");
             return 0;
         }
 
@@ -152,11 +152,11 @@ namespace ryo {
             return 0;
 
         const uint8_t* source = static_cast<const uint8_t*>(frames);
-        const uint32_t bytesPerFrame = ma_get_bytes_per_frame(internal->format, internal->channels);
+        const uint32_t bytesPerFrame = ma_get_bytes_per_frame(m_internal->format, m_internal->channels);
         uint32_t totalFrames = 0;
 
         while (totalFrames < frameCount) {
-            uint32_t writable = ma_pcm_rb_available_write(internal->ring);
+            uint32_t writable = ma_pcm_rb_available_write(m_internal->ring);
             if (writable == 0)
                 break;
 
@@ -165,10 +165,10 @@ namespace ryo {
                 framesToWrite = frameCount - totalFrames;
 
             void* destination = nullptr;
-            ma_result result = ma_pcm_rb_acquire_write(internal->ring, &framesToWrite, &destination);
+            ma_result result = ma_pcm_rb_acquire_write(m_internal->ring, &framesToWrite, &destination);
 
             if (result != MA_SUCCESS) {
-                error_set("Failed to lock audio stream buffer: %s", ma_result_description(result));
+                errorSet("Failed to lock audio stream buffer: %s", ma_result_description(result));
                 break;
             }
 
@@ -176,13 +176,13 @@ namespace ryo {
                 destination,
                 source + totalFrames * bytesPerFrame,
                 framesToWrite,
-                internal->format,
-                internal->channels
+                m_internal->format,
+                m_internal->channels
             );
 
-            result = ma_pcm_rb_commit_write(internal->ring, framesToWrite);
+            result = ma_pcm_rb_commit_write(m_internal->ring, framesToWrite);
             if (result != MA_SUCCESS) {
-                error_set("Failed to queue audio stream frames: %s", ma_result_description(result));
+                errorSet("Failed to queue audio stream frames: %s", ma_result_description(result));
                 break;
             }
 
@@ -192,141 +192,141 @@ namespace ryo {
         return totalFrames;
     }
 
-    uint32_t AudioStream::available_get() const {
+    uint32_t AudioStream::availableGet() const {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return 0;
         }
 
-        return ma_pcm_rb_available_read(internal->ring);
+        return ma_pcm_rb_available_read(m_internal->ring);
     }
 
     bool AudioStream::play() {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return false;
         }
 
-        ma_result result = ma_sound_stop(internal->sound);
+        ma_result result = ma_sound_stop(m_internal->sound);
         if (result != MA_SUCCESS) {
-            error_set("Failed to stop audio stream: %s", ma_result_description(result));
+            errorSet("Failed to stop audio stream: %s", ma_result_description(result));
             return false;
         }
 
         clear();
 
-        result = ma_sound_start(internal->sound);
+        result = ma_sound_start(m_internal->sound);
         if (result != MA_SUCCESS) {
-            error_set("Failed to play audio stream: %s", ma_result_description(result));
+            errorSet("Failed to play audio stream: %s", ma_result_description(result));
             return false;
         }
 
-        internal->started = true;
-        internal->paused = false;
+        m_internal->started = true;
+        m_internal->paused = false;
 
         return true;
     }
 
     bool AudioStream::resume() {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return false;
         }
 
-        if (ma_sound_is_playing(internal->sound))
+        if (ma_sound_is_playing(m_internal->sound))
             return true;
 
-        if (!internal->paused)
+        if (!m_internal->paused)
             return play();
 
-        ma_result result = ma_sound_start(internal->sound);
+        ma_result result = ma_sound_start(m_internal->sound);
         if (result != MA_SUCCESS) {
-            error_set("Failed to resume audio stream: %s", ma_result_description(result));
+            errorSet("Failed to resume audio stream: %s", ma_result_description(result));
             return false;
         }
 
-        internal->started = true;
-        internal->paused = false;
+        m_internal->started = true;
+        m_internal->paused = false;
 
         return true;
     }
 
     bool AudioStream::pause() {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return false;
         }
 
-        if (!ma_sound_is_playing(internal->sound))
+        if (!ma_sound_is_playing(m_internal->sound))
             return true;
 
-        ma_result result = ma_sound_stop(internal->sound);
+        ma_result result = ma_sound_stop(m_internal->sound);
         if (result != MA_SUCCESS) {
-            error_set("Failed to pause audio stream: %s", ma_result_description(result));
+            errorSet("Failed to pause audio stream: %s", ma_result_description(result));
             return false;
         }
 
-        internal->paused = true;
+        m_internal->paused = true;
 
         return true;
     }
 
     bool AudioStream::stop() {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return false;
         }
 
-        ma_result result = ma_sound_stop(internal->sound);
+        ma_result result = ma_sound_stop(m_internal->sound);
         if (result != MA_SUCCESS) {
-            error_set("Failed to stop audio stream: %s", ma_result_description(result));
+            errorSet("Failed to stop audio stream: %s", ma_result_description(result));
             return false;
         }
 
         clear();
 
-        internal->started = false;
-        internal->paused = false;
+        m_internal->started = false;
+        m_internal->paused = false;
 
         return true;
     }
 
-    void AudioStream::volume_set(float volume) {
+    void AudioStream::volumeSet(float volume) {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return;
         }
 
         if (volume < 0.0f) {
-            error_set("Volume value is less than 0.0f");
+            errorSet("Volume value is less than 0.0f");
             return;
         }
 
-        ma_sound_set_volume(internal->sound, volume);
+        ma_sound_set_volume(m_internal->sound, volume);
     }
 
     void AudioStream::clear() {
         if (!valid()) {
-            error_set("Invalid audio stream");
+            errorSet("Invalid audio stream");
             return;
         }
 
         for (;;) {
-            uint32_t readable = ma_pcm_rb_available_read(internal->ring);
+            uint32_t readable = ma_pcm_rb_available_read(m_internal->ring);
             if (readable == 0)
                 break;
 
             void* discard = nullptr;
-            ma_result result = ma_pcm_rb_acquire_read(internal->ring, &readable, &discard);
+            ma_result result = ma_pcm_rb_acquire_read(m_internal->ring, &readable, &discard);
 
             if (result != MA_SUCCESS) {
-                error_set("Failed to lock audio stream buffer: %s", ma_result_description(result));
+                errorSet("Failed to lock audio stream buffer: %s", ma_result_description(result));
                 return;
             }
 
-            result = ma_pcm_rb_commit_read(internal->ring, readable);
+            result = ma_pcm_rb_commit_read(m_internal->ring, readable);
             if (result != MA_SUCCESS) {
-                error_set("Failed to clear audio stream frames: %s", ma_result_description(result));
+                errorSet("Failed to clear audio stream frames: %s", ma_result_description(result));
                 return;
             }
         }

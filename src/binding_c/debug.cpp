@@ -15,17 +15,17 @@ extern "C" {
         va_end(args);
 
         RYO_C_TRY
-        ryo::error_set("%s", message);
+        ryo::errorSet("%s", message);
         RYO_C_CATCH_VOID
     }
 
     const char* ryo_error_get(void) {
-        return ryo::error_get();
+        return ryo::errorGet();
     }
 
     void ryo_error_clear(void) {
         RYO_C_TRY
-        ryo::error_clear();
+        ryo::errorClear();
         RYO_C_CATCH_VOID
     }
 }

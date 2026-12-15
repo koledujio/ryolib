@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _draw_apply_settings(id<MTLRenderCommandEncoder> encoder, const DrawSettings* settings) {
+    void _drawApplySettings(id<MTLRenderCommandEncoder> encoder, const DrawSettings* settings) {
         DrawSettings defaultSettings{};
 
         CullMode cull = settings ? settings->cullMode : defaultSettings.cullMode;
@@ -29,7 +29,7 @@ namespace ryo {
         [encoder setTriangleFillMode:mtlFill];
     }
 
-    id<MTLRenderPipelineState> _draw_get_pso(const DrawSettings* settings, const Pipeline* defaultPipeline) {
+    id<MTLRenderPipelineState> _drawGetPso(const DrawSettings* settings, const Pipeline* defaultPipeline) {
         const Pipeline* pipeline = nullptr;
 
         if (settings != nullptr && settings->pipelineOverride != nullptr) {
@@ -41,6 +41,6 @@ namespace ryo {
         if (pipeline == nullptr) return nil;
         if (!pipeline->valid()) return nil;
 
-        return pipeline->internal->pso;
+        return pipeline->m_internal->pso;
     }
 }

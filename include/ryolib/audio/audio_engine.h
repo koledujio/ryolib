@@ -13,7 +13,7 @@ namespace ryo {
      * @see Sound
      */
     struct AudioEngine {
-        InternalAudioEngine* internal = nullptr;
+        InternalAudioEngine* m_internal = nullptr;
 
         /**
          * @brief Creates a new audio device.
@@ -22,10 +22,10 @@ namespace ryo {
          *
          * @note Use @ref valid() to check if the audio engine has been created and initialized
          * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         AudioEngine();
         ~AudioEngine();
@@ -41,7 +41,7 @@ namespace ryo {
          *
          * @return True if the audio engine is valid, initialized and ready to be used, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -52,12 +52,12 @@ namespace ryo {
          * @pre The target volume cannot be less than 0.0f.
          *
          * @note If the target volume is more than 1.0f, gain is increased.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param[in] volume Target volume.
          *
          * @return True if the volume has been changed successfully, false otherwise.
          */
-        bool master_volume_set(float volume);
+        bool masterVolumeSet(float volume);
     };
 }

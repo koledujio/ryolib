@@ -1,7 +1,7 @@
 #include "../../private.h"
 
 namespace ryo {
-    void _renderer_set_layer_size(InternalRenderer& intern, int width, int height) {
+    void _rendererSetLayerSize(InternalRenderer& intern, int width, int height) {
         intern.metalLayer.drawableSize = CGSizeMake(width, height);
 
         if (intern.mainWindowDepthTexture) {
@@ -18,7 +18,7 @@ namespace ryo {
         intern.height = height;
     }
 
-    void _renderer_sync_layer_size(InternalRenderer& intern) {
+    void _rendererSyncLayerSize(InternalRenderer& intern) {
         CAMetalLayer* layer = intern.metalLayer;
 
 #if defined(RYO_APPLE_IOS) || TARGET_OS_IPHONE
@@ -45,6 +45,6 @@ namespace ryo {
         if (width == intern.width && height == intern.height)
             return;
 
-        _renderer_set_layer_size(intern, width, height);
+        _rendererSetLayerSize(intern, width, height);
     }
 }

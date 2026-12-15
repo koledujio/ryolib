@@ -5,56 +5,56 @@ namespace ryo {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
 
         InternalRenderTarget* intern = new InternalRenderTarget;
-        if (!_render_target_create(renderer, width, height, intern)) {
-            _render_target_destroy(intern);
+        if (!_renderTargetCreate(renderer, width, height, intern)) {
+            _renderTargetDestroy(intern);
             delete intern;
             return;
         }
 
-        internal = intern;
+        m_internal = intern;
     }
 
     RenderTarget::~RenderTarget() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        _render_target_destroy(internal);
+        _renderTargetDestroy(m_internal);
 
-        delete internal;
+        delete m_internal;
     }
 
-    RenderTarget::RenderTarget(RenderTarget&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    RenderTarget::RenderTarget(RenderTarget&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     RenderTarget& RenderTarget::operator=(RenderTarget&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            _render_target_destroy(internal);
-            delete internal;
+        if (m_internal) {
+            _renderTargetDestroy(m_internal);
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool RenderTarget::valid() const {
-        return (internal != nullptr &&
-                internal->renderTarget != nullptr &&
-                internal->colorTexture != nullptr &&
-                internal->colorTexture->valid());
+        return (m_internal != nullptr &&
+                m_internal->renderTarget != nullptr &&
+                m_internal->colorTexture != nullptr &&
+                m_internal->colorTexture->valid());
     }
 
-    const Texture* RenderTarget::texture_color_get() const {
+    const Texture* RenderTarget::textureColorGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid render target");
-        return internal->colorTexture;
+        return m_internal->colorTexture;
     }
 
-    const Texture* RenderTarget::texture_depth_get() const {
+    const Texture* RenderTarget::textureDepthGet() const {
         return nullptr; // to be removed on all platforms i think
     } 
 }

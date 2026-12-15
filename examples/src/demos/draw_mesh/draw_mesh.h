@@ -5,7 +5,7 @@
 
 class DrawMeshDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Draw Mesh";
     }
 
@@ -39,7 +39,7 @@ public:
         ryo::TextureDesc desc{static_cast<unsigned int>(m_width), static_cast<unsigned int>(m_height), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, checkerboardPixels};
         m_texture = new ryo::Texture(ctx.renderer, desc);
         if (!m_texture->valid()) {
-            printf("Failed to load texture: %s\n", ryo::error_get());
+            printf("Failed to load texture: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -69,14 +69,14 @@ public:
 
         m_vertexBuffer = new ryo::Buffer(ctx.renderer, cubeVertices, sizeof(ryo::PositionUVVertex) * 8, ryo::BUFFER_TYPE_VERTEX);
         if (m_vertexBuffer == nullptr || !m_vertexBuffer->valid()) {
-            printf("Failed to create vertex buffer: %s\n", ryo::error_get());
+            printf("Failed to create vertex buffer: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
 
         m_indexBuffer = new ryo::Buffer(ctx.renderer, cubeIndices, sizeof(uint32_t) * 36, ryo::BUFFER_TYPE_INDEX);
         if (m_indexBuffer == nullptr || !m_indexBuffer->valid()) {
-            printf("Failed to create index buffer: %s\n", ryo::error_get());
+            printf("Failed to create index buffer: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -111,11 +111,11 @@ public:
 
         ryo::Matrix4 model = ryo::Matrix4::rotation(m_time, m_time * 0.7f, 0.0f);
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_mesh_texture(*m_vertexBuffer, *m_indexBuffer, 36, *m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, model, &m_settings);
+        ctx.renderer.drawMeshTexture(*m_vertexBuffer, *m_indexBuffer, 36, *m_texture, ryo::SAMPLER_TYPE_NEAREST, textureColor, model, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
@@ -123,7 +123,8 @@ private:
     ryo::Camera m_camera;
     ryo::DrawSettings m_settings;
     ryo::Matrix4 m_matrix;
-    int m_width, m_height;
+    int m_width = 0;
+    int m_height = 0;
     ryo::Texture* m_texture;
     ryo::Buffer* m_vertexBuffer;
     ryo::Buffer* m_indexBuffer;

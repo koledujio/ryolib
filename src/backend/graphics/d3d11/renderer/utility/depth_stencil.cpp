@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _renderer_create_depth_stencil_state(InternalRenderer& ir) {
+    bool _rendererCreateDepthStencilState(InternalRenderer& ir) {
         /*
          * Depth Stencil States
          * 0: Disabled
@@ -27,7 +27,7 @@ namespace ryo {
         dsDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
         hr = ir.device->CreateDepthStencilState(&dsDesc, &ir.depthStates[0]);
         if (FAILED(hr)) {
-            error_set("Failed to create disabled depth stencil state 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create disabled depth stencil state 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -37,7 +37,7 @@ namespace ryo {
         dsDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
         hr = ir.device->CreateDepthStencilState(&dsDesc, &ir.depthStates[1]);
         if (FAILED(hr)) {
-            error_set("Failed to create read-only depth stencil state 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create read-only depth stencil state 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -47,7 +47,7 @@ namespace ryo {
         dsDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
         hr = ir.device->CreateDepthStencilState(&dsDesc, &ir.depthStates[2]);
         if (FAILED(hr)) {
-            error_set("Failed to create read-write depth stencil state 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create read-write depth stencil state 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -63,7 +63,7 @@ namespace ryo {
         writeDesc.BackFace = writeDesc.FrontFace;
         hr = ir.device->CreateDepthStencilState(&writeDesc, &ir.stencilWriteState);
         if (FAILED(hr)) {
-            error_set("Failed to create stencil write stencil state 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create stencil write stencil state 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -110,7 +110,7 @@ namespace ryo {
                         break;
                 }
 
-                error_set("Failed to create stencil test %s depth stencil state 0x%08X", stencilType, static_cast<unsigned int>(hr));
+                errorSet("Failed to create stencil test %s depth stencil state 0x%08X", stencilType, static_cast<unsigned int>(hr));
                 return false;
             }
         }

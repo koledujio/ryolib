@@ -3,7 +3,7 @@
 #include "ryolib/image.h"
 
 namespace ryo {
-    bool image_load(const char* path, int& outWidth, int& outHeight, void*& outPixels) {
+    bool imageLoad(const char* path, int& outWidth, int& outHeight, void*& outPixels) {
         RYO_ENSURE(path, false, "Null path pointer provided");
 
         constexpr int width = 4;
@@ -41,17 +41,17 @@ namespace ryo {
         return true;
     }
 
-    void image_free_pixels(void* pixels) {
+    void imageFreePixels(void* pixels) {
         RYO_ENSURE_VOID(pixels, "Null pixels pointer provided");
 
         delete[] static_cast<unsigned char*>(pixels);
     }
 
-    Texture* image_load_texture(const Renderer& renderer, const char* path, int& outWidth, int& outHeight) {
+    Texture* imageLoadTexture(const Renderer& renderer, const char* path, int& outWidth, int& outHeight) {
         int width, height;
         void* pixels;
 
-        if (!image_load(path, width, height, pixels)) {
+        if (!imageLoad(path, width, height, pixels)) {
             return nullptr;
         }
 
@@ -59,7 +59,7 @@ namespace ryo {
         Texture* texture = new Texture(renderer, desc);
         if (!texture->valid()) {
             delete texture;
-            error_set("Failed to create texture from image '%s': %s", path, error_get());
+            errorSet("Failed to create texture from image '%s': %s", path, errorGet());
             delete[] static_cast<unsigned char*>(pixels);
             return nullptr;
         }

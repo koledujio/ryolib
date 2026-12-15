@@ -1,10 +1,10 @@
 #include "private.h"
 
-#include <ryolib/text.h>
+#include <ryolib/text/text.h>
 #include <ryolibc/text.h>
 
 namespace {
-    ryo::FontConfig to_cpp(RyoFontConfig config) {
+    ryo::FontConfig toCpp(RyoFontConfig config) {
         ryo::FontConfig result{};
         result.path = config.path;
         result.memory = config.memory;
@@ -13,7 +13,7 @@ namespace {
         return result;
     }
 
-    ryo::Color to_cpp(RyoColor color) {
+    ryo::Color toCpp(RyoColor color) {
         return ryo::Color{color.r, color.g, color.b, color.a};
     }
 }
@@ -21,7 +21,7 @@ namespace {
 extern "C" {
     RyoFont* ryo_font_create(RyoFontConfig config) {
         RYO_C_TRY
-        return reinterpret_cast<RyoFont*>(new ryo::Font(to_cpp(config)));
+        return reinterpret_cast<RyoFont*>(new ryo::Font(toCpp(config)));
         RYO_C_CATCH(nullptr)
     }
 
@@ -44,7 +44,7 @@ extern "C" {
 
         RYO_C_TRY
         const ryo::Font& cppFallback = *reinterpret_cast<const ryo::Font*>(fallback);
-        return reinterpret_cast<ryo::Font*>(font)->fallback_add(cppFallback) ? RYTRUE : RYFALSE;
+        return reinterpret_cast<ryo::Font*>(font)->fallbackAdd(cppFallback) ? RYTRUE : RYFALSE;
         RYO_C_CATCH(RYFALSE)
     }
 
@@ -53,7 +53,7 @@ extern "C" {
 
         RYO_C_TRY
         const ryo::Font& cppFallback = *reinterpret_cast<const ryo::Font*>(fallback);
-        reinterpret_cast<ryo::Font*>(font)->fallback_remove(cppFallback);
+        reinterpret_cast<ryo::Font*>(font)->fallbackRemove(cppFallback);
         RYO_C_CATCH_VOID
     }
 
@@ -61,7 +61,7 @@ extern "C" {
         RYO_C_REQUIRE_VOID(font)
 
         RYO_C_TRY
-        reinterpret_cast<ryo::Font*>(font)->fallback_clear();
+        reinterpret_cast<ryo::Font*>(font)->fallbackClear();
         RYO_C_CATCH_VOID
     }
 
@@ -74,7 +74,7 @@ extern "C" {
         void* pixels = nullptr;
         const ryo::Font& cppFont = *reinterpret_cast<const ryo::Font*>(font);
 
-        if (!cppFont.pixels_render_line(text, to_cpp(color), width, height, pixels))
+        if (!cppFont.pixelsRenderLine(text, toCpp(color), width, height, pixels))
             return RYFALSE;
 
         *outWidth = width;
@@ -88,7 +88,7 @@ extern "C" {
         RYO_C_REQUIRE_VOID(font)
 
         RYO_C_TRY
-        reinterpret_cast<const ryo::Font*>(font)->pixels_free(pixels);
+        reinterpret_cast<const ryo::Font*>(font)->pixelsFree(pixels);
         RYO_C_CATCH_VOID
     }
 }

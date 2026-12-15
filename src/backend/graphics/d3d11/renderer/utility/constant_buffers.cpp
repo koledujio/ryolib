@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _renderer_create_constant_buffers(InternalRenderer& ir) {
+    bool _rendererCreateConstantBuffers(InternalRenderer& ir) {
         D3D11_BUFFER_DESC cbDesc = {};
         cbDesc.Usage = D3D11_USAGE_DYNAMIC;
         cbDesc.BindFlags = D3D11_BIND_CONSTANT_BUFFER;
@@ -10,13 +10,13 @@ namespace ryo {
 
         HRESULT hr = ir.device->CreateBuffer(&cbDesc, nullptr, &ir.vertexCB);
         if (FAILED(hr)) {
-            error_set("Failed to create vertex constant buffer 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create vertex constant buffer 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
         hr = ir.device->CreateBuffer(&cbDesc, nullptr, &ir.pixelCB);
         if (FAILED(hr)) {
-            error_set("Failed to create pixel constant buffer 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create pixel constant buffer 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 

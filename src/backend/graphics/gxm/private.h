@@ -167,8 +167,8 @@ namespace ryo {
         size_t commandCapacity = 0;
     };
 
-    Matrix4 _draw_compute_camera_vp(const Camera& camera, float aspect);
-    void _draw_get_target_size(const InternalRenderer& renderer, int& width, int& height);
+    Matrix4 _drawComputeCameraVp(const Camera& camera, float aspect);
+    void _drawGetTargetSize(const InternalRenderer& renderer, int& width, int& height);
 
     enum _MemoryType {
         _MEMORY_TYPE_MAIN,
@@ -191,7 +191,7 @@ namespace ryo {
      * 
      * @return The input size, aligned up to 4 KiB
      */
-    size_t _memory_align_main(size_t size);
+    size_t _memoryAlignMain(size_t size);
 
     /** 
      * @brief Aligns up a given size to 256 KiB (0x40000)
@@ -203,7 +203,7 @@ namespace ryo {
      *  
      * @return The input size, aligned up to 256 KiB
      */
-    size_t _memory_align_cdram(size_t size);
+    size_t _memoryAlignCdram(size_t size);
 
     /**
      * @brief Allocates a kernel memory block of a specified size and type
@@ -226,17 +226,17 @@ namespace ryo {
      *
      * @warning Passing an unaligned size to this function might result in a system crash.
      */
-    bool _memory_alloc(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
+    bool _memoryAlloc(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
 
     /**
      * @brief Allocates a kernel memory block and maps it as read and write
      * 
-     * This function calls _memory_alloc to allocate a memory block,
+     * This function calls _memoryAlloc to allocate a memory block,
      * then it maps the memory for use with the GPU for reading and writing.
      * Size is automatically aligned based on memory type as specified below:
      * 
-     * - MAIN and UNCACHED -> Aligned using _memory_align_main
-     * - CDRAM             -> Aligned using _memory_align_cdram
+     * - MAIN and UNCACHED -> Aligned using _memoryAlignMain
+     * - CDRAM             -> Aligned using _memoryAlignCdram
      * 
      * @param[in] name   Name label
      * @param[in] size   Raw unaligned size
@@ -247,17 +247,17 @@ namespace ryo {
      * @return True on success, false on fail. The memId value will be modified
      *         despite failing, the mem value might also be modified despite failing.
      */
-    bool _memory_alloc_gpu_rw(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
+    bool _memoryAllocGpuRw(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
 
     /**
      * @brief Allocates a kernel memory block and maps it as read-only
      * 
-     * This function calls _memory_alloc to allocate a memory block,
+     * This function calls _memoryAlloc to allocate a memory block,
      * then it maps the memory for use with the GPU for reading.
      * Size is automatically aligned based on memory type as specified below:
      * 
-     * - MAIN and UNCACHED -> Aligned using _memory_align_main
-     * - CDRAM             -> Aligned using _memory_align_cdram
+     * - MAIN and UNCACHED -> Aligned using _memoryAlignMain
+     * - CDRAM             -> Aligned using _memoryAlignCdram
      * 
      * @param[in] name   Name label
      * @param[in] size   Raw unaligned size
@@ -268,12 +268,12 @@ namespace ryo {
      * @return True on success, false on fail. The memId value will be modified
      *         despite failing, the mem value might also be modified despite failing.
      */
-    bool _memory_alloc_gpu_r(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
+    bool _memoryAllocGpuR(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId);
 
     /**
      * @brief Allocates a kernel USSE memory block and maps it
      * 
-     * This function calls _memory_alloc to allocate a memory block,
+     * This function calls _memoryAlloc to allocate a memory block,
      * then it maps the memory for use as the USSE fragment or vertex memory.
      * Size is automatically aligned in this function.
      * 
@@ -286,7 +286,7 @@ namespace ryo {
      * 
      * @return True on success, false on fail
      */
-    bool _memory_alloc_usse(const char* name, size_t size, _USSEMemoryType type, void*& mem, SceUID& memId, unsigned int& offset);
+    bool _memoryAllocUsse(const char* name, size_t size, _USSEMemoryType type, void*& mem, SceUID& memId, unsigned int& offset);
 
     /**
      * @brief Frees a specified memory block
@@ -296,7 +296,7 @@ namespace ryo {
      * 
      * @param[in] memId Id of the memory block
      */
-    void _memory_free(SceUID memId);
+    void _memoryFree(SceUID memId);
 
     /**
      * @brief Unmaps gpu memory and frees a specified memory block
@@ -309,7 +309,7 @@ namespace ryo {
      * @param[in] mem   Pointer to the memory
      * @param[in] memId Id of the memory block
      */
-    void _memory_free_gpu(void* mem, SceUID memId);
+    void _memoryFreeGpu(void* mem, SceUID memId);
 
     /**
      * @brief Unmaps USSE memory and frees a specified memory block
@@ -323,19 +323,19 @@ namespace ryo {
      * @param[in] mem   Pointer to the memory
      * @param[in] memId Id of the memory block
      */
-    void _memory_free_usse(_USSEMemoryType type, void* mem, SceUID memId);
+    void _memoryFreeUsse(_USSEMemoryType type, void* mem, SceUID memId);
 
     // Implementations for SceGxmShaderPatcherParams callbacks, used in Renderer.cpp
 
-    void* _memory_patcher_alloc(void* userdata, SceSize size);
-    void _memory_patcher_free(void* userdata, void* mem);
+    void* _memoryPatcherAlloc(void* userdata, SceSize size);
+    void _memoryPatcherFree(void* userdata, void* mem);
 
-    void* _memory_patcher_buffer_alloc(void* userdata, SceSize size);
-    void _memory_patcher_buffer_free(void* userdata, void* mem);
+    void* _memoryPatcherBufferAlloc(void* userdata, SceSize size);
+    void _memoryPatcherBufferFree(void* userdata, void* mem);
 
-    void* _memory_patcher_vertex_usse_alloc(void* userdata, SceSize size, unsigned int* usseOffset);
-    void _memory_patcher_vertex_usse_free(void* userdata, void* mem);
+    void* _memoryPatcherVertexUsseAlloc(void* userdata, SceSize size, unsigned int* usseOffset);
+    void _memoryPatcherVertexUsseFree(void* userdata, void* mem);
 
-    void* _memory_patcher_fragment_usse_alloc(void* userdata, SceSize size, unsigned int* usseOffset);
-    void _memory_patcher_fragment_usse_free(void* userdata, void* mem);
+    void* _memoryPatcherFragmentUsseAlloc(void* userdata, SceSize size, unsigned int* usseOffset);
+    void _memoryPatcherFragmentUsseFree(void* userdata, void* mem);
 }

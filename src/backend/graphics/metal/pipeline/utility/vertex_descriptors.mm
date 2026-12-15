@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    MTLVertexDescriptor* _pipeline_get_vertex_descriptor(VertexLayoutType layout) {
+    MTLVertexDescriptor* _pipelineGetVertexDescriptor(VertexLayoutType layout) {
         switch (layout) {
             case VERTEX_LAYOUT_POSITION: {
                 MTLVertexDescriptor* desc = [MTLVertexDescriptor vertexDescriptor];

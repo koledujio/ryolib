@@ -9,6 +9,6 @@ namespace ryo {
 
     bool RenderTarget::valid() const {return true;}
 
-    const Texture* RenderTarget::texture_color_get() const {return nullptr;}
-    const Texture* RenderTarget::texture_depth_get() const {return nullptr;} 
+    const Texture* RenderTarget::textureColorGet() const {return nullptr;}
+    const Texture* RenderTarget::textureDepthGet() const {return nullptr;} 
 }

@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    Matrix4 _draw_compute_camera_vp(const Camera& camera, float aspect) {
+    Matrix4 _drawComputeCameraVp(const Camera& camera, float aspect) {
         Matrix4 projection;
         if (camera.projectionType == CAMERA_PROJECTION_TYPE_ORTHOGRAPHIC) {
             float halfHeight = camera.orthographicSize * 0.5f;
@@ -11,17 +11,17 @@ namespace ryo {
             projection = Matrix4::perspective(camera.fovY, aspect, camera.nearPlane, camera.farPlane);
         }
 
-        Matrix4 view = Matrix4::look_at(camera.position, camera.target, camera.up);
+        Matrix4 view = Matrix4::lookAt(camera.position, camera.target, camera.up);
         return projection * view;
     }
 
-    Matrix4 _draw_compute_mvp(const InternalRenderer& renderer, const Matrix4& modelMatrix, const DrawSettings* settings) {
+    Matrix4 _drawComputeMvp(const InternalRenderer& renderer, const Matrix4& modelMatrix, const DrawSettings* settings) {
         if (settings && settings->camera) {
             int width, height;
-            _draw_get_target_size(renderer, width, height);
+            _drawGetTargetSize(renderer, width, height);
             
             float aspect = static_cast<float>(width) / static_cast<float>(height);
-            Matrix4 cameraVp = _draw_compute_camera_vp(*settings->camera, aspect);
+            Matrix4 cameraVp = _drawComputeCameraVp(*settings->camera, aspect);
             return (cameraVp * modelMatrix).transpose();
         }
 

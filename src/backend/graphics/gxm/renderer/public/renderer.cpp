@@ -10,7 +10,7 @@ namespace ryo {
 
     Renderer::Renderer(const RendererConfig& config) {
         if (g_gxmInitialized) {
-            error_set("Cannot create more than one renderer on the PS Vita");
+            errorSet("Cannot create more than one renderer on the PS Vita");
             return;
         }
 
@@ -22,7 +22,7 @@ namespace ryo {
         SceGxmInitializeParams params = {};
         params.flags = 0;
         params.displayQueueMaxPendingCount = 2;
-        params.displayQueueCallback = _display_callback;
+        params.displayQueueCallback = _displayCallback;
         params.displayQueueCallbackDataSize = sizeof(void *);
         params.parameterBufferSize = SCE_GXM_DEFAULT_PARAMETER_BUFFER_SIZE;
 
@@ -30,103 +30,103 @@ namespace ryo {
 
         if (result < 0) {
             delete intern;
-            error_set("Failed to initialize GXM: 0x%08X", result);
+            errorSet("Failed to initialize GXM: 0x%08X", result);
             return;
         }
         g_gxmInitialized = true;
         
-        if (!_initialize_display_buffers(intern) ||
-            !_create_context(intern) ||
-            !_create_shader_patcher(intern) ||
-            !_create_default_render_target(intern) ||
-            !_create_default_depth_stencil(intern)
+        if (!_initializeDisplayBuffers(intern) ||
+            !_createContext(intern) ||
+            !_createShaderPatcher(intern) ||
+            !_createDefaultRenderTarget(intern) ||
+            !_createDefaultDepthStencil(intern)
         ) {
-            _renderer_destroy(intern);
+            _rendererDestroy(intern);
             return;
         }
 
-        internal = intern;
+        m_internal = intern;
 
-        _create_default_pipelines(internal, *this);
-        _create_default_buffers(internal, *this);
+        _createDefaultPipelines(m_internal, *this);
+        _createDefaultBuffers(m_internal, *this);
     }
 
     Renderer::Renderer(const RendererConfig& config, const Renderer& renderer) {
-        error_set("Cannot create more than one renderer on the PS Vita");
+        errorSet("Cannot create more than one renderer on the PS Vita");
     }
 
     Renderer::~Renderer() {
-        _renderer_destroy(internal);
+        _rendererDestroy(m_internal);
     }
 
-    Renderer::Renderer(Renderer&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Renderer::Renderer(Renderer&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Renderer& Renderer::operator=(Renderer&& other) {
         if (this == &other)
             return *this;
 
-        _renderer_destroy(internal);
+        _rendererDestroy(m_internal);
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Renderer::valid() const {
         return (
-            internal != nullptr &&
+            m_internal != nullptr &&
 
-            internal->context != nullptr &&
-            internal->contextHostMem != nullptr &&
-            internal->contextHostMemId >= 0 &&
+            m_internal->context != nullptr &&
+            m_internal->contextHostMem != nullptr &&
+            m_internal->contextHostMemId >= 0 &&
 
-            internal->shaderPatcher != nullptr &&
-            internal->shaderPatcherBuffer != nullptr &&
-            internal->shaderPatcherBufferId >= 0 &&
+            m_internal->shaderPatcher != nullptr &&
+            m_internal->shaderPatcherBuffer != nullptr &&
+            m_internal->shaderPatcherBufferId >= 0 &&
 
-            internal->displayBuffers[0].data != nullptr &&
-            internal->displayBuffers[0].memId >= 0 &&
-            internal->displayBuffers[0].sync != nullptr &&
+            m_internal->displayBuffers[0].data != nullptr &&
+            m_internal->displayBuffers[0].memId >= 0 &&
+            m_internal->displayBuffers[0].sync != nullptr &&
 
-            internal->displayBuffers[1].data != nullptr &&
-            internal->displayBuffers[1].memId >= 0 &&
-            internal->displayBuffers[1].sync != nullptr &&
+            m_internal->displayBuffers[1].data != nullptr &&
+            m_internal->displayBuffers[1].memId >= 0 &&
+            m_internal->displayBuffers[1].sync != nullptr &&
 
-            internal->displayBuffers[2].data != nullptr &&
-            internal->displayBuffers[2].memId >= 0 &&
-            internal->displayBuffers[2].sync != nullptr
+            m_internal->displayBuffers[2].data != nullptr &&
+            m_internal->displayBuffers[2].memId >= 0 &&
+            m_internal->displayBuffers[2].sync != nullptr
         ); // TODO: Improve this later, but it's fine enough for now
     }
 
-    bool Renderer::size_get(unsigned int& outWidth, unsigned int& outHeight) const {
+    bool Renderer::sizeGet(unsigned int& outWidth, unsigned int& outHeight) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
-        outWidth = static_cast<unsigned int>(internal->width);
-        outHeight = static_cast<unsigned int>(internal->height);
+        outWidth = static_cast<unsigned int>(m_internal->width);
+        outHeight = static_cast<unsigned int>(m_internal->height);
 
         return true;
     }
 
-    const Pipeline& Renderer::pipeline_builtin_get(BuiltinPipeline builtinPipeline) const {
+    const Pipeline& Renderer::pipelineBuiltinGet(BuiltinPipeline builtinPipeline) const {
         static const Pipeline invalidPipeline;
 
         RYO_ENSURE(valid(), invalidPipeline, "Invalid renderer");
 
         switch (builtinPipeline) {
             case BUILTIN_PIPELINE_COLOR:
-                return *internal->defaultColorPipeline;
+                return *m_internal->defaultColorPipeline;
 
             case BUILTIN_PIPELINE_TEXTURE:
-                return *internal->defaultTexturePipeline;
+                return *m_internal->defaultTexturePipeline;
 
             case BUILTIN_PIPELINE_STENCIL:
-                return *internal->stencilPipeline;
+                return *m_internal->stencilPipeline;
         }
 
-        error_set("Invalid built-in pipeline type: %u", static_cast<unsigned int>(builtinPipeline));
+        errorSet("Invalid built-in pipeline type: %u", static_cast<unsigned int>(builtinPipeline));
         RYO_ASSERT_NORETURN(false, "Invalid built-in pipeline type");
 
         return invalidPipeline;
@@ -140,7 +140,7 @@ namespace ryo {
         return true;
     }
 
-    bool Renderer::content_scale_get(float& outScale) {
+    bool Renderer::contentScaleGet(float& outScale) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         outScale = 1.0f;
@@ -148,24 +148,24 @@ namespace ryo {
         return true;
     }
 
-    bool Renderer::content_scale_set(float scale) {
+    bool Renderer::contentScaleSet(float scale) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         return true;
     }
 
-    bool Renderer::vsync_get(bool& outEnabled) const {
+    bool Renderer::vsyncGet(bool& outEnabled) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         outEnabled = true;
         return true;
     }
 
-    bool Renderer::vsync_set(bool enabled) {
+    bool Renderer::vsyncSet(bool enabled) {
         RYO_ENSURE(valid(), false, "Invalid renderer");
 
         if (!enabled) {
-            error_set("Vsync cannot be disabled on Playstation Vita");
+            errorSet("Vsync cannot be disabled on Playstation Vita");
             return false;
         }
         return true;

@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool Renderer::draw_mesh_texture(const Buffer& vertexBuffer, const Buffer& indexBuffer, uint32_t indexCount, const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4 &matrix, const DrawSettings* settings) const {
+    bool Renderer::drawMeshTexture(const Buffer& vertexBuffer, const Buffer& indexBuffer, uint32_t indexCount, const Texture& texture, SamplerType samplerType, const Color& color, const Matrix4 &matrix, const DrawSettings* settings) const {
         RYO_ENSURE(valid(), false, "Invalid renderer");
         RYO_ENSURE(vertexBuffer.valid(), false, "Invalid vertex buffer");
         RYO_ENSURE(indexBuffer.valid(), false, "Invalid index buffer");
@@ -10,15 +10,15 @@ namespace ryo {
         Matrix4 mvp = matrix;
         if (settings && settings->camera) {
             int width, height;
-            _draw_get_target_size(*internal, width, height);
-            mvp = _compute_camera_vp(*settings->camera, (float)width / (float)height) * matrix;
+            _drawGetTargetSize(*m_internal, width, height);
+            mvp = _computeCameraVp(*settings->camera, (float)width / (float)height) * matrix;
         }
 
         simd_float4 col = {color.r, color.g, color.b, color.a};
 
         const Pipeline& pipeline = settings && settings->pipelineOverride
             ? *settings->pipelineOverride
-            : *internal->defaultTexturePipeline;
+            : *m_internal->defaultTexturePipeline;
 
         const Texture* textures[] = { &texture };
         SamplerType samplers[] = { samplerType };
@@ -43,6 +43,6 @@ namespace ryo {
             settings ? settings->stencil : nullptr
         };
 
-        return draw_ex(call);
+        return drawEx(call);
     }
 }

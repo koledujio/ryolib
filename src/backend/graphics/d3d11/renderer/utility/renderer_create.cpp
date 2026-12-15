@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    InternalRenderer* _renderer_create(const RendererConfig& config, ID3D11Device* device, ID3D11DeviceContext* context) {
+    InternalRenderer* _rendererCreate(const RendererConfig& config, ID3D11Device* device, ID3D11DeviceContext* context) {
         HWND hwnd = static_cast<HWND>(config.nativeWindowHandle);
         RYO_ASSERT(hwnd, nullptr, "Failed to get native window handle HWND");
 
@@ -55,17 +55,17 @@ namespace ryo {
         dxgiDevice->Release();
 
         if (FAILED(hr)) {
-            error_set("Failed to create swap chain HRESULT: 0x%08X", (unsigned int)hr);
+            errorSet("Failed to create swap chain HRESULT: 0x%08X", (unsigned int)hr);
             intern->context->Release();
             intern->device->Release();
             delete intern;
             return nullptr;
         }
 
-        if (!_renderer_create_window_targets(*intern, width, height) ||
-            !_renderer_create_depth_stencil_state(*intern) ||
-            !_renderer_create_constant_buffers(*intern)) {
-            _renderer_release_window_targets(*intern);
+        if (!_rendererCreateWindowTargets(*intern, width, height) ||
+            !_rendererCreateDepthStencilState(*intern) ||
+            !_rendererCreateConstantBuffers(*intern)) {
+            _rendererReleaseWindowTargets(*intern);
             if (intern->vertexCB) intern->vertexCB->Release();
             if (intern->pixelCB) intern->pixelCB->Release();
 

@@ -66,7 +66,7 @@ namespace ryo {
          * @brief Target the camera looks at.
          *
          * The view matrix is built from the position, the target and the up vector, refer
-         * to @ref Matrix4::look_at.
+         * to @ref Matrix4::lookAt.
          */
         Vector3 target;
 
@@ -182,7 +182,7 @@ namespace ryo {
      * - @ref BUILTIN_PIPELINE_TEXTURE: Vertex layout @ref PositionUVVertex (@ref VERTEX_LAYOUT_POSITION_UV). Expects MVP matrix (@ref Matrix4) as vertex uniform, tint color (@ref Color) as fragment uniform, and 1 texture with sampler.
      * - @ref BUILTIN_PIPELINE_STENCIL: Vertex layout @ref PositionVertex (@ref VERTEX_LAYOUT_POSITION). Expects MVP matrix (@ref Matrix4) as vertex uniform.
      *
-     * @see Renderer::pipeline_builtin_get()
+     * @see Renderer::pipelineBuiltinGet()
      * @see BuiltinPipeline
      */
     enum BuiltinPipeline {

@@ -9,49 +9,49 @@
 namespace ryo {
     Application::Application() {
         if (!sdl_initialized) {
-            if (!_sdl_initialize()) {
-                error_set("Failed to initialize platform application: %s", SDL_GetError());
+            if (!_sdlInitialize()) {
+                errorSet("Failed to initialize platform application: %s", SDL_GetError());
                 return;
             }
         }
 
-        internal = new InternalApplication;
+        m_internal = new InternalApplication;
     }
 
     Application::~Application() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        delete internal;
-        internal = nullptr;
+        delete m_internal;
+        m_internal = nullptr;
 
-        _sdl_quit();
+        _sdlQuit();
     }
 
-    Application::Application(Application&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Application::Application(Application&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Application& Application::operator=(Application&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            delete internal;
-            _sdl_quit();
+        if (m_internal) {
+            delete m_internal;
+            _sdlQuit();
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Application::valid() const {
-        return internal != nullptr;
+        return m_internal != nullptr;
     }
 
-    bool Application::event_poll(Event& event) const {
+    bool Application::eventPoll(Event& event) const {
         RYO_ENSURE(valid(), false, "Invalid application");
 
         SDL_Event sdlEvent;
@@ -62,7 +62,7 @@ namespace ryo {
         event.type = EVENT_NONE;
         event.windowId = 0;
 
-        const PlatformCapabilities& capabilities = capabilities_get();
+        const PlatformCapabilities& capabilities = capabilitiesGet();
 
         switch (sdlEvent.type) {
             case SDL_EVENT_QUIT:
@@ -99,33 +99,33 @@ namespace ryo {
             case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
                 event.type = EVENT_PAD_BUTTON_DOWN;
                 event.data.pad.id = sdlEvent.gbutton.which;
-                event.data.pad.button = _gamepad_get_ryo_button(sdlEvent.gbutton.button);
+                event.data.pad.button = _gamepadGetRyoButton(sdlEvent.gbutton.button);
                 break;
             
             case SDL_EVENT_GAMEPAD_BUTTON_UP:
                 event.type = EVENT_PAD_BUTTON_UP;
                 event.data.pad.id = sdlEvent.gbutton.which;
-                event.data.pad.button = _gamepad_get_ryo_button(sdlEvent.gbutton.button);
+                event.data.pad.button = _gamepadGetRyoButton(sdlEvent.gbutton.button);
                 break;
             
             case SDL_EVENT_GAMEPAD_AXIS_MOTION:
                 event.type = EVENT_PAD_AXIS_MOTION;
                 event.data.pad.id = sdlEvent.gaxis.which;
-                event.data.pad.axis = _gamepad_get_ryo_axis(sdlEvent.gaxis.axis);
+                event.data.pad.axis = _gamepadGetRyoAxis(sdlEvent.gaxis.axis);
                 event.data.pad.axisValue = std::clamp(sdlEvent.gaxis.value / 32767.0f, -1.0f, 1.0f);
                 break;
             
             case SDL_EVENT_KEY_DOWN:
                 event.type = EVENT_KEY_DOWN;
                 event.windowId = static_cast<WindowID>(sdlEvent.key.windowID);
-                event.data.key.code = _keyboard_get_ryo_key(sdlEvent.key.scancode);
+                event.data.key.code = _keyboardGetRyoKey(sdlEvent.key.scancode);
                 event.data.key.isRepeat = sdlEvent.key.repeat;
                 break;
             
             case SDL_EVENT_KEY_UP:
                 event.type = EVENT_KEY_UP;
                 event.windowId = static_cast<WindowID>(sdlEvent.key.windowID);
-                event.data.key.code = _keyboard_get_ryo_key(sdlEvent.key.scancode);
+                event.data.key.code = _keyboardGetRyoKey(sdlEvent.key.scancode);
                 event.data.key.isRepeat = sdlEvent.key.repeat;
                 break;
 
@@ -145,7 +145,7 @@ namespace ryo {
                 event.windowId = static_cast<WindowID>(sdlEvent.button.windowID);
                 event.data.mouse.x = sdlEvent.button.x;
                 event.data.mouse.y = sdlEvent.button.y;
-                event.data.mouse.button = _mouse_get_ryo_button(sdlEvent.button.button);
+                event.data.mouse.button = _mouseGetRyoButton(sdlEvent.button.button);
                 event.data.mouse.clicks = sdlEvent.button.clicks;
                 event.data.mouse.buttons = static_cast<unsigned int>(SDL_GetMouseState(nullptr, nullptr));
                 break;
@@ -258,7 +258,7 @@ namespace ryo {
         return true;
     }
 
-    const PlatformCapabilities& Application::capabilities_get() const {
-        return _platform_get_capabilities();
+    const PlatformCapabilities& Application::capabilitiesGet() const {
+        return _platformGetCapabilities();
     }
 }

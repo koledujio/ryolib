@@ -3,32 +3,32 @@
 #include <psp2/gxm.h>
 
 namespace ryo {
-    void Renderer::frame_begin() {
+    void Renderer::frameBegin() {
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!internal->inFrame, "Renderer already in a frame");
+        RYO_ENSURE_VOID(!m_internal->inFrame, "Renderer already in a frame");
 
-        _DisplayBuffer& buffer = internal->displayBuffers[internal->backBuffer];
+        _DisplayBuffer& buffer = m_internal->displayBuffers[m_internal->backBuffer];
         sceGxmPadHeartbeat(&buffer.surface, buffer.sync);
 
-        internal->inFrame = true;
+        m_internal->inFrame = true;
     }
 
-    bool Renderer::frame_end() {
+    bool Renderer::frameEnd() {
         RYO_ENSURE(valid(), false, "Invalid renderer");
-        RYO_ENSURE(internal->inFrame, false, "Renderer is not in a frame");
+        RYO_ENSURE(m_internal->inFrame, false, "Renderer is not in a frame");
 
-        _DisplayBuffer& front = internal->displayBuffers[internal->frontBuffer];
-        _DisplayBuffer& back = internal->displayBuffers[internal->backBuffer];
+        _DisplayBuffer& front = m_internal->displayBuffers[m_internal->frontBuffer];
+        _DisplayBuffer& back = m_internal->displayBuffers[m_internal->backBuffer];
 
         if (sceGxmDisplayQueueAddEntry(front.sync, back.sync, &back.data) < 0) {
-            error_set("Failed to add display queue entry");
+            errorSet("Failed to add display queue entry");
             return false;
         }
 
-        internal->frontBuffer = internal->backBuffer;
-        internal->backBuffer = (internal->backBuffer + 1) % 3;
+        m_internal->frontBuffer = m_internal->backBuffer;
+        m_internal->backBuffer = (m_internal->backBuffer + 1) % 3;
 
-        internal->inFrame = false;
+        m_internal->inFrame = false;
 
         return true;
     }

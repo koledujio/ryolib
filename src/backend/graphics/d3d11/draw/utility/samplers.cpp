@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    ID3D11SamplerState* _draw_create_sampler(ID3D11Device* device, SamplerType samplerType) {
+    ID3D11SamplerState* _drawCreateSampler(ID3D11Device* device, SamplerType samplerType) {
         D3D11_SAMPLER_DESC desc = {};
         desc.AddressU = D3D11_TEXTURE_ADDRESS_WRAP;
         desc.AddressV = D3D11_TEXTURE_ADDRESS_WRAP;
@@ -33,7 +33,7 @@ namespace ryo {
         HRESULT hr = device->CreateSamplerState(&desc, &sampler);
 
         if (FAILED(hr)) {
-            error_set("Failed to create sampler state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create sampler state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return nullptr;
         }
 

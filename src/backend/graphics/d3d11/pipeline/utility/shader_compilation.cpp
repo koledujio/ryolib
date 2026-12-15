@@ -3,7 +3,7 @@
 #include <d3dcompiler.h>
 
 namespace ryo {
-    ID3DBlob* _pipeline_compile_shader(const _ShaderSource shader) {
+    ID3DBlob* _pipelineCompileShader(const _ShaderSource shader) {
         ID3DBlob* bytecode = nullptr;
         ID3DBlob* errors = nullptr;
 
@@ -19,11 +19,11 @@ namespace ryo {
         HRESULT hr = D3DCompile(
             shader.data,
             shader.size,
-            shader.debugName,
+            shader.m_debugName,
             nullptr,
             nullptr,
             "main",
-            shader.profile,
+            shader.m_profile,
             flags,
             0,
             &bytecode,
@@ -32,10 +32,10 @@ namespace ryo {
 
         if (FAILED(hr)) {
             if (errors) {
-                error_set("Failed to compile shader '%s':\n%.*s", shader.debugName, static_cast<int>(errors->GetBufferSize()), static_cast<const char*>(errors->GetBufferPointer()));
+                errorSet("Failed to compile shader '%s':\n%.*s", shader.m_debugName, static_cast<int>(errors->GetBufferSize()), static_cast<const char*>(errors->GetBufferPointer()));
                 errors->Release();
             } else {
-                error_set("Failed to compile shader '%s'", shader.debugName);
+                errorSet("Failed to compile shader '%s'", shader.m_debugName);
             }
 
             if (bytecode) {

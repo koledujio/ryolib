@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    Matrix4 _draw_compute_camera_vp(const Camera& camera, float aspect) {
+    Matrix4 _drawComputeCameraVp(const Camera& camera, float aspect) {
         Matrix4 projection;
 
         switch (camera.projectionType) {
@@ -19,25 +19,25 @@ namespace ryo {
             }
         }
 
-        Matrix4 view = Matrix4::look_at(camera.position, camera.target, camera.up);
+        Matrix4 view = Matrix4::lookAt(camera.position, camera.target, camera.up);
 
         return projection * view;
     }
 
-    Matrix4 _draw_get_mvp(const InternalRenderer& renderer, const DrawSettings* settings, const Matrix4& matrix, int targetWidth, int targetHeight) {
+    Matrix4 _drawGetMvp(const InternalRenderer& renderer, const DrawSettings* settings, const Matrix4& matrix, int targetWidth, int targetHeight) {
         if (!settings || !settings->camera) return matrix;
 
         float aspect = static_cast<float>(targetWidth) / static_cast<float>(targetHeight);
 
-        Matrix4 cameraMatrix = _draw_compute_camera_vp(*settings->camera, aspect);
+        Matrix4 cameraMatrix = _drawComputeCameraVp(*settings->camera, aspect);
 
         return cameraMatrix * matrix;
     }
 
-    bool _draw_bind_mvp(InternalRenderer& renderer, const Matrix4& mvp) {
+    bool _drawBindMvp(InternalRenderer& renderer, const Matrix4& mvp) {
         ID3D11Buffer* buffer = nullptr;
 
-        if (!_draw_create_dynamic_buffer(renderer.device, &mvp, sizeof(Matrix4), D3D11_BIND_CONSTANT_BUFFER, &buffer))
+        if (!_drawCreateDynamicBuffer(renderer.device, &mvp, sizeof(Matrix4), D3D11_BIND_CONSTANT_BUFFER, &buffer))
             return false;
 
         renderer.context->VSSetConstantBuffers(1, 1, &buffer);

@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _renderer_release_window_targets(InternalRenderer& ir) {
+    void _rendererReleaseWindowTargets(InternalRenderer& ir) {
         if (ir.colorView) {
             ir.colorView->Release();
             ir.colorView = nullptr;
@@ -18,7 +18,7 @@ namespace ryo {
         }
     }
 
-    bool _renderer_create_window_targets(InternalRenderer& ir, int width, int height) {
+    bool _rendererCreateWindowTargets(InternalRenderer& ir, int width, int height) {
         ID3D11Texture2D* backBuffer = nullptr;
 
         HRESULT hr = ir.swapChain->GetBuffer(
@@ -28,7 +28,7 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to retrieve swap-chain back buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to retrieve swap-chain back buffer HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -40,7 +40,7 @@ namespace ryo {
         backBuffer->Release();
 
         if (FAILED(hr)) {
-            error_set("Failed to create swap-chain view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create swap-chain view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -61,8 +61,8 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to create swap-chain depth texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
-            _renderer_release_window_targets(ir);
+            errorSet("Failed to create swap-chain depth texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            _rendererReleaseWindowTargets(ir);
             return false;
         }
 
@@ -73,8 +73,8 @@ namespace ryo {
         );
 
         if (FAILED(hr)) {
-            error_set("Failed to create swap-chain depth-stencil view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
-            _renderer_release_window_targets(ir);
+            errorSet("Failed to create swap-chain depth-stencil view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            _rendererReleaseWindowTargets(ir);
             return false;
         }
 

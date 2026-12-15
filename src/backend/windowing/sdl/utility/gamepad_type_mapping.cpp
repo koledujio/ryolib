@@ -2,7 +2,7 @@
 #include "SDL3/SDL_gamepad.h"
 
 namespace ryo {
-    GamepadType _gamepad_get_ryo_type(SDL_GamepadType type) {
+    GamepadType _gamepadGetRyoType(SDL_GamepadType type) {
         switch (type) {
             case SDL_GAMEPAD_TYPE_COUNT:
             case SDL_GAMEPAD_TYPE_UNKNOWN:

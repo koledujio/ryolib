@@ -41,9 +41,9 @@ namespace ryo {
      * @brief Sound load configuration options.
      */
     struct SoundDesc {
-        const char* path = nullptr;                      ///< Path to load sound from, must not be nullptr.
-        SoundLoadType loadType = SOUND_LOAD_TYPE_DECODE; ///< Sound load type.
-        SoundConfig config;                              ///< Initial sound configuration options.
+        const char* path = nullptr;                      ///< Path to load m_sound from, must not be nullptr.
+        SoundLoadType loadType = SOUND_LOAD_TYPE_DECODE; ///< Sound load m_type.
+        SoundConfig config;                              ///< Initial m_sound configuration options.
     };
 
     /**
@@ -53,7 +53,7 @@ namespace ryo {
      * @see AudioStream
      */
     struct Sound {
-        InternalSound* internal = nullptr;
+        InternalSound* m_internal = nullptr;
 
         /**
          * @brief Loads a sound from the specified path.
@@ -65,7 +65,7 @@ namespace ryo {
          *
          * @note Use @ref valid() to check if the audio engine has been created and initialized
          * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param engine    Audio engine to use for sound output.
          * @param soundDesc Sound load configuration options.
@@ -86,13 +86,13 @@ namespace ryo {
          *
          * @note Use @ref valid() to check if the audio engine has been created and initialized
          * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @param[in] engine Audio engine to use for sound output.
          * @param[in] source Source sound to clone.
          *
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
         Sound(const AudioEngine& engine, const Sound& source);
         ~Sound();
@@ -108,7 +108,7 @@ namespace ryo {
          *
          * @return True if the sound is valid and loaded, false otherwise.
          *
-         * @see error_get()
+         * @see errorGet()
          */
         bool valid() const;
 
@@ -121,7 +121,7 @@ namespace ryo {
          *
          * @pre The sound must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the sound has started playing, false on failure.
          *
@@ -140,7 +140,7 @@ namespace ryo {
          *
          * @pre The sound must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the sound has been resumed, false on failure.
          *
@@ -158,7 +158,7 @@ namespace ryo {
          *
          * @pre The sound must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the sound has been paused, false on failure.
          *
@@ -177,7 +177,7 @@ namespace ryo {
          *
          * @pre The sound must be valid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @return True if the sound has been stopped, false on failure.
          *
@@ -197,7 +197,7 @@ namespace ryo {
          *
          * @param[in] volume Target volume.
          */
-        void volume_set(float volume);
+        void volumeSet(float volume);
 
         /**
          * @brief Sets if the sound will loop to the beginning after finishing.
@@ -206,7 +206,7 @@ namespace ryo {
          *
          * @param[in] looping Target looping boolean.
          */
-        void looping_set(bool looping);
+        void loopingSet(bool looping);
 
         /**
          * @brief Gets the duration of the sound in milliseconds.
@@ -215,7 +215,7 @@ namespace ryo {
          *
          * @return Duration of the sound in milliseconds, or 0 if invalid.
          */
-        uint32_t duration_milliseconds_get() const;
+        uint32_t durationMillisecondsGet() const;
 
         /**
          * @brief Gets the duration of the sound in seconds.
@@ -224,7 +224,7 @@ namespace ryo {
          *
          * @return Duration of the sound in seconds, or 0.0f if invalid.
          */
-        float duration_seconds_get() const;
+        float durationSecondsGet() const;
 
         /**
          * @brief Gets the playback time of the sound in milliseconds.
@@ -233,7 +233,7 @@ namespace ryo {
          *
          * @return Current playback time of the sound in milliseconds, or 0 if invalid.
          */
-        uint32_t current_milliseconds_get() const;
+        uint32_t currentMillisecondsGet() const;
 
         /**
          * @brief Gets the playback time of the sound in seconds.
@@ -242,6 +242,6 @@ namespace ryo {
          *
          * @return Current playback time of the sound in seconds, or 0.0f if invalid.
          */
-        float current_seconds_get() const;
+        float currentSecondsGet() const;
     };
 }

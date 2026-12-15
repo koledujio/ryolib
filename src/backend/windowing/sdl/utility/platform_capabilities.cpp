@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    const PlatformCapabilities& _platform_get_capabilities() {
+    const PlatformCapabilities& _platformGetCapabilities() {
         static const PlatformCapabilities capabilities = []() {
             PlatformCapabilities caps{};
 #if defined(RYO_APPLE_MAC)
@@ -47,7 +47,7 @@ namespace ryo {
             caps.platformType = PLATFORM_IOS;
             caps.deviceType = DEVICE_MOBILE;
             caps.sizeManagementType = SIZE_MANAGED_RESIZABLE;
-            caps.isTablet = _platform_is_tablet();
+            caps.isTablet = _platformIsTablet();
             caps.fixedDefaultOrientation = false;
             caps.supportsMultipleWindows = false;
             caps.controllerSupport = true;
@@ -66,7 +66,7 @@ namespace ryo {
         return capabilities;
     }
 
-    bool _platform_get_forced_resolution(unsigned int& outWidth, unsigned int& outHeight) {
+    bool _platformGetForcedResolution(unsigned int& outWidth, unsigned int& outHeight) {
         #if !defined(RYO_VITA)
         return false;
         #else

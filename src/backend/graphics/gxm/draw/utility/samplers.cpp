@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _draw_apply_sampler_settings(SceGxmTexture* texture, SamplerType samplerType) {
+    void _drawApplySamplerSettings(SceGxmTexture* texture, SamplerType samplerType) {
         RYO_ENSURE_VOID(texture != nullptr, "Null texture pointer");
 
         switch (samplerType) {

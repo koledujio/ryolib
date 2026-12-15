@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    void _pipeline_release(InternalPipeline* pipeline) {
+    void _pipelineRelease(InternalPipeline* pipeline) {
         if (pipeline->blendState) {
             pipeline->blendState->Release();
         }

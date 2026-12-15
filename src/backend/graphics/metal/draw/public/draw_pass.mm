@@ -1,17 +1,17 @@
 #include "../private.h"
 
 namespace ryo {
-    void Renderer::draw_pass_begin(RenderTarget* target, const Color* clearColor) {
+    void Renderer::drawPassBegin(RenderTarget* target, const Color* clearColor) {
         RYO_ENSURE_VOID(valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(internal->inFrame, "Renderer not in a frame");
-        RYO_ENSURE_VOID(!internal->inPass, "Renderer already in a pass");
+        RYO_ENSURE_VOID(m_internal->inFrame, "Renderer not in a frame");
+        RYO_ENSURE_VOID(!m_internal->inPass, "Renderer already in a pass");
 
         MTLRenderPassDescriptor* pass = [MTLRenderPassDescriptor renderPassDescriptor];
-        pass.colorAttachments[0].texture = _draw_get_color_texture(*internal, target);
+        pass.colorAttachments[0].texture = _drawGetColorTexture(*m_internal, target);
         pass.colorAttachments[0].storeAction = MTLStoreActionStore;
-        pass.depthAttachment.texture = _draw_get_depth_texture(*internal, target);
+        pass.depthAttachment.texture = _drawGetDepthTexture(*m_internal, target);
         pass.depthAttachment.storeAction = MTLStoreActionStore;
-        pass.stencilAttachment.texture = _draw_get_depth_texture(*internal, target);
+        pass.stencilAttachment.texture = _drawGetDepthTexture(*m_internal, target);
         pass.stencilAttachment.storeAction = MTLStoreActionStore;
 
         if (clearColor != nullptr) {
@@ -27,19 +27,19 @@ namespace ryo {
             pass.stencilAttachment.loadAction = MTLLoadActionLoad;
         }
 
-        internal->currentEncoder = [internal->currentCommandBuffer renderCommandEncoderWithDescriptor:pass];
-        internal->currentTarget = target;
-        internal->inPass = true;
+        m_internal->currentEncoder = [m_internal->currentCommandBuffer renderCommandEncoderWithDescriptor:pass];
+        m_internal->currentTarget = target;
+        m_internal->inPass = true;
     }
 
-    void Renderer::draw_pass_end() {
+    void Renderer::drawPassEnd() {
         RYO_ENSURE_VOID(valid(), "Invalid renderer handle");
-        RYO_ENSURE_VOID(internal->inFrame, "Renderer not in a frame");
-        RYO_ENSURE_VOID(internal->inPass, "Renderer not in a pass");
+        RYO_ENSURE_VOID(m_internal->inFrame, "Renderer not in a frame");
+        RYO_ENSURE_VOID(m_internal->inPass, "Renderer not in a pass");
 
-        [internal->currentEncoder endEncoding];
-        internal->currentEncoder = nil;
-        internal->currentTarget = nullptr;
-        internal->inPass = false;
+        [m_internal->currentEncoder endEncoding];
+        m_internal->currentEncoder = nil;
+        m_internal->currentTarget = nullptr;
+        m_internal->inPass = false;
     }
 }

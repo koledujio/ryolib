@@ -51,7 +51,7 @@ struct MenuState {
     float contentScale = 1.0f;
 };
 
-static void menu_move_up(MenuState& menu) {
+static void menuMoveUp(MenuState& menu) {
     if (menu.items.empty())
         return;
 
@@ -68,7 +68,7 @@ static void menu_move_up(MenuState& menu) {
     }
 }
 
-static void menu_move_down(MenuState& menu) {
+static void menuMoveDown(MenuState& menu) {
     if (menu.items.empty())
         return;
 
@@ -114,7 +114,7 @@ struct MenuTouch {
     float time = 0.0f;           // seconds since startup, advanced once per frame
 };
 
-static void menu_touch_begin(MenuTouch& touch, const ryo::Event& event) {
+static void menuTouchBegin(MenuTouch& touch, const ryo::Event& event) {
     MenuTouch::Finger finger;
     finger.id = event.data.touch.fingerId;
     finger.startX = event.data.touch.x;
@@ -126,7 +126,7 @@ static void menu_touch_begin(MenuTouch& touch, const ryo::Event& event) {
     touch.fingers.push_back(finger);
 }
 
-static MenuGesture menu_touch_move(MenuTouch& touch, const ryo::Event& event) {
+static MenuGesture menuTouchMove(MenuTouch& touch, const ryo::Event& event) {
     for (auto& finger : touch.fingers) {
         if (finger.id != event.data.touch.fingerId)
             continue;
@@ -150,7 +150,7 @@ static MenuGesture menu_touch_move(MenuTouch& touch, const ryo::Event& event) {
     return MENU_GESTURE_NONE;
 }
 
-static MenuGesture menu_touch_end(MenuTouch& touch, const ryo::Event& event) {
+static MenuGesture menuTouchEnd(MenuTouch& touch, const ryo::Event& event) {
     for (size_t i = 0; i < touch.fingers.size(); i++) {
         if (touch.fingers[i].id != event.data.touch.fingerId)
             continue;
@@ -185,7 +185,7 @@ static MenuGesture menu_touch_end(MenuTouch& touch, const ryo::Event& event) {
     return MENU_GESTURE_NONE;
 }
 
-static MenuGesture menu_touch_update(MenuTouch& touch) {
+static MenuGesture menuTouchUpdate(MenuTouch& touch) {
     size_t expired = 0;
     while (expired < touch.tapTimes.size() && touch.time - touch.tapTimes[expired] > TOUCH_TAP_CLUSTER_TIME)
         expired++;
@@ -199,7 +199,7 @@ static MenuGesture menu_touch_update(MenuTouch& touch) {
     return singleTap ? MENU_GESTURE_ENTER : MENU_GESTURE_NONE;
 }
 
-static void menu_layout_update(MenuState& menu, unsigned int screenHeight) {
+static void menuLayoutUpdate(MenuState& menu, unsigned int screenHeight) {
     menu.visibleItemCount = std::max(1, (int)((screenHeight - MENU_TOP_MARGIN) / menu.itemHeight));
 
     if (menu.selectedIndex < menu.scrollOffset)
@@ -208,7 +208,7 @@ static void menu_layout_update(MenuState& menu, unsigned int screenHeight) {
         menu.scrollOffset = menu.selectedIndex - menu.visibleItemCount + 1;
 }
 
-static void menu_init(MenuState& menu, const ryo::Renderer& renderer, const ryo::Font& font, const std::vector<std::string>& titles) {
+static void menuInit(MenuState& menu, const ryo::Renderer& renderer, const ryo::Font& font, const std::vector<std::string>& titles) {
     ryo::Color textColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
     for (const auto& title : titles) {
@@ -216,17 +216,17 @@ static void menu_init(MenuState& menu, const ryo::Renderer& renderer, const ryo:
         item.title = title;
 
         void* pixels = nullptr;
-        if (font.pixels_render_line(title.c_str(), textColor, item.textWidth, item.textHeight, pixels)) {
+        if (font.pixelsRenderLine(title.c_str(), textColor, item.textWidth, item.textHeight, pixels)) {
             ryo::TextureDesc desc{static_cast<unsigned int>(item.textWidth), static_cast<unsigned int>(item.textHeight), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, pixels};
             item.texture = new ryo::Texture(renderer, desc);
-            font.pixels_free(pixels);
+            font.pixelsFree(pixels);
         }
 
         menu.items.push_back(item);
     }
 }
 
-static void menu_destroy(MenuState& menu) {
+static void menuDestroy(MenuState& menu) {
     for (const auto& item : menu.items) {
         if (item.texture)
             delete item.texture;
@@ -234,7 +234,7 @@ static void menu_destroy(MenuState& menu) {
     menu.items.clear();
 }
 
-static void menu_render(
+static void menuRender(
     const MenuState& menu, 
     const ryo::Renderer& renderer, 
     const ryo::Pipeline& textPipeline,
@@ -263,7 +263,7 @@ static void menu_render(
         if (isSelected) {
             ryo::Matrix4 barMatrix = ryo::Matrix4::translation(0.0f, rowY, 0.0f) * ryo::Matrix4::scaling(screenWidth, menu.itemHeight - 4.0f, 1.0f);
             ryo::Color highlightColor = {0.980f, 0.392f, 0.392f, 1.0f};
-            renderer.draw_rect_color(highlightColor, barMatrix, &baseSettings);
+            renderer.drawRectColor(highlightColor, barMatrix, &baseSettings);
         }
 
         float textWidth = (float)item.textWidth * textScale;
@@ -272,7 +272,7 @@ static void menu_render(
         float textX = startX + textWidth * 0.5f + (isSelected ? 16.0f : 0.0f);
         ryo::Matrix4 textMatrix = ryo::Matrix4::translation(textX, rowY, 0.0f) * ryo::Matrix4::scaling(textWidth, textHeight, 1.0f);
         ryo::Color tint = ryo::Color{1.0f, 1.0f, 1.0f, 1.0f};
-        renderer.draw_rect_texture(*item.texture, ryo::SAMPLER_TYPE_LINEAR, tint, textMatrix, &textSettings);
+        renderer.drawRectTexture(*item.texture, ryo::SAMPLER_TYPE_LINEAR, tint, textMatrix, &textSettings);
     }
 }
 
@@ -283,39 +283,39 @@ int main(int argc, char* argv[]) {
 
     ryo::Application app;
     if (!app.valid()) {
-        printf("Failed to initialize application: %s\n", ryo::error_get());
+        printf("Failed to initialize application: %s\n", ryo::errorGet());
         return 0;
     }
 
     ryo::Window window(app, "Ryolib demonstration menu", width, height, ryo::WINDOW_FLAG_RESIZABLE);
     if (!window.valid()) {
-        printf("Failed to create window: %s", ryo::error_get());
+        printf("Failed to create window: %s", ryo::errorGet());
         return 0;
     }
 
-    window.size_get(width, height);
+    window.sizeGet(width, height);
 
     ryo::AudioEngine audioEngine;
     if (!audioEngine.valid()) {
-        printf("Failed to create audio engine: %s\n", ryo::error_get());
+        printf("Failed to create audio engine: %s\n", ryo::errorGet());
     }
 
     ryo::RendererConfig config = {};
-    config.nativeWindowHandle = window.nwh_get();
+    config.nativeWindowHandle = window.nwhGet();
     config.width = width;
     config.height = height;
-    config.contentScale = window.hidpi_scale_get();
+    config.contentScale = window.hidpiScaleGet();
     config.vsync = true;
 
     ryo::Renderer renderer(config);
     if (!renderer.valid()) {
-        printf("Failed to create renderer: %s", ryo::error_get());
+        printf("Failed to create renderer: %s", ryo::errorGet());
         return 0;
     }
 
     unsigned int pixelWidth, pixelHeight;
-    if (!renderer.size_get(pixelWidth, pixelHeight)) {
-        printf("Failed to get renderer size: %s\n", ryo::error_get());
+    if (!renderer.sizeGet(pixelWidth, pixelHeight)) {
+        printf("Failed to get renderer size: %s\n", ryo::errorGet());
         return 0;
     }
 
@@ -342,13 +342,13 @@ int main(int argc, char* argv[]) {
     menuDrawSettings.stencil = nullptr;
 
     ryo::PipelineDesc texBlendDesc = {};
-    texBlendDesc.shader = ryo::BUILTIN_SHADER_TEXTURE;
+    texBlendDesc.m_shader = ryo::BUILTIN_SHADER_TEXTURE;
     texBlendDesc.blendMode = ryo::BLEND_MODE_ALPHA;
-    texBlendDesc.vertexLayout = ryo::VERTEX_LAYOUT_POSITION_UV;
+    texBlendDesc.m_vertexLayout = ryo::VERTEX_LAYOUT_POSITION_UV;
 
     ryo::Pipeline texBlend(renderer, texBlendDesc);
     if (!texBlend.valid()) {
-        printf("Failed to create texture blended pipeline: %s\n", ryo::error_get());
+        printf("Failed to create texture blended pipeline: %s\n", ryo::errorGet());
         return 0;
     }
 
@@ -360,7 +360,7 @@ int main(int argc, char* argv[]) {
 
     ryo::Font font(fontConfig);
     if (!font.valid()) {
-        printf("Failed to load font: %s", ryo::error_get());
+        printf("Failed to load font: %s", ryo::errorGet());
         return 0;
     }
 
@@ -388,12 +388,12 @@ int main(int argc, char* argv[]) {
 
     MenuState menuState;
     menuState.contentScale = contentScale;
-    menu_layout_update(menuState, height);
+    menuLayoutUpdate(menuState, height);
     std::vector<std::string> titles;
     for (const auto& demo : demos) {
-        titles.push_back(demo->title_get());
+        titles.push_back(demo->titleGet());
     }
-    menu_init(menuState, renderer, font, titles);
+    menuInit(menuState, renderer, font, titles);
 
     ryo::Gamepad* gamepad = nullptr;
     Demo* activeDemo = nullptr;
@@ -412,11 +412,11 @@ int main(int argc, char* argv[]) {
 
     ryo::Event windowEvent;
     bool running = true;
-    bool quitSupported = app.capabilities_get().quitSupported;
+    bool quitSupported = app.capabilitiesGet().quitSupported;
     MenuTouch menuTouch;
     ryo::Timer frameTimer(60.0);
 
-    auto enter_selected_demo = [&]() {
+    auto enterSelectedDemo = [&]() {
         if (menuState.selectedIndex < demos.size()) {
             activeDemo = demos[menuState.selectedIndex].get();
             if (!activeDemo->init(ctx)) {
@@ -425,7 +425,7 @@ int main(int argc, char* argv[]) {
         }
     };
 
-    auto go_back = [&]() {
+    auto goBack = [&]() {
         if (activeDemo) {
             activeDemo->quit(ctx);
             activeDemo = nullptr;
@@ -435,7 +435,7 @@ int main(int argc, char* argv[]) {
     };
 
     while (running) {
-        while (app.event_poll(windowEvent)) {
+        while (app.eventPoll(windowEvent)) {
             if (windowEvent.type == ryo::EVENT_PAD_ADDED) {
                 if (!gamepad) {
                     gamepad = new ryo::Gamepad(app, windowEvent.data.pad.id);
@@ -468,7 +468,7 @@ int main(int argc, char* argv[]) {
                 // before UIKit has finished laying out the window. Query the
                 // window after the event so the menu and renderer use the same
                 // logical size as the actual view.
-                //window.size_get(newWidth, newHeight);
+                //window.sizeGet(newWidth, newHeight);
 
                 if (newWidth != width || newHeight != height) {
                     width = newWidth;
@@ -477,10 +477,10 @@ int main(int argc, char* argv[]) {
                     ctx.screenWidth = width;
                     ctx.screenHeight = height;
                     menuCamera.orthographicSize = height;
-                    menu_layout_update(menuState, height);
+                    menuLayoutUpdate(menuState, height);
 
                     if (!renderer.resize(width, height))
-                        printf("Failed to resize renderer: %s\n", ryo::error_get());
+                        printf("Failed to resize renderer: %s\n", ryo::errorGet());
                 }
             }
 
@@ -490,15 +490,15 @@ int main(int argc, char* argv[]) {
             MenuGesture gesture = MENU_GESTURE_NONE;
             switch (windowEvent.type) {
                 case ryo::EVENT_TOUCH_BEGIN:
-                    menu_touch_begin(menuTouch, windowEvent);
+                    menuTouchBegin(menuTouch, windowEvent);
                     break;
 
                 case ryo::EVENT_TOUCH_MOVE:
-                    gesture = menu_touch_move(menuTouch, windowEvent);
+                    gesture = menuTouchMove(menuTouch, windowEvent);
                     break;
 
                 case ryo::EVENT_TOUCH_END:
-                    gesture = menu_touch_end(menuTouch, windowEvent);
+                    gesture = menuTouchEnd(menuTouch, windowEvent);
                     break;
 
                 default:
@@ -508,21 +508,21 @@ int main(int argc, char* argv[]) {
             switch (gesture) {
                 case MENU_GESTURE_UP:
                     if (activeDemo == nullptr)
-                        menu_move_up(menuState);
+                        menuMoveUp(menuState);
                     break;
 
                 case MENU_GESTURE_DOWN:
                     if (activeDemo == nullptr)
-                        menu_move_down(menuState);
+                        menuMoveDown(menuState);
                     break;
 
                 case MENU_GESTURE_ENTER:
                     if (activeDemo == nullptr)
-                        enter_selected_demo();
+                        enterSelectedDemo();
                     break;
 
                 case MENU_GESTURE_BACK:
-                    go_back();
+                    goBack();
                     break;
 
                 case MENU_GESTURE_NONE:
@@ -541,7 +541,7 @@ int main(int argc, char* argv[]) {
                     activeDemo->quit(ctx);
                     activeDemo = nullptr;
                 } else {
-                    activeDemo->on_event(ctx, windowEvent);
+                    activeDemo->onEvent(ctx, windowEvent);
                 }
             } else {
                 switch (windowEvent.type) {
@@ -551,11 +551,11 @@ int main(int argc, char* argv[]) {
 
                         switch (windowEvent.data.pad.button) {
                             case ryo::PAD_BUTTON_DPAD_DOWN:
-                                menu_move_down(menuState);
+                                menuMoveDown(menuState);
                                 break;
                             
                             case ryo::PAD_BUTTON_DPAD_UP:
-                                menu_move_up(menuState);
+                                menuMoveUp(menuState);
                                 break;
                             
                             case ryo::PAD_BUTTON_START:
@@ -563,7 +563,7 @@ int main(int argc, char* argv[]) {
                                 break;
                             
                             case ryo::PAD_BUTTON_DOWN:
-                                enter_selected_demo();
+                                enterSelectedDemo();
                                 break;
                             
                             default:
@@ -574,11 +574,11 @@ int main(int argc, char* argv[]) {
                     case ryo::EVENT_KEY_DOWN:
                         switch (windowEvent.data.key.code) {
                             case ryo::KEY_DOWN:
-                                menu_move_down(menuState);
+                                menuMoveDown(menuState);
                                 break;
                             
                             case ryo::KEY_UP:
-                                menu_move_up(menuState);
+                                menuMoveUp(menuState);
                                 break;
                             
                             case ryo::KEY_ESCAPE:
@@ -586,7 +586,7 @@ int main(int argc, char* argv[]) {
                                 break;
 
                             case ryo::KEY_RETURN:
-                                enter_selected_demo();
+                                enterSelectedDemo();
                                 break;
                             
                             default:
@@ -605,21 +605,21 @@ int main(int argc, char* argv[]) {
         // a single tap is only turned into the enter gesture once no other tap
         // followed it within the cluster time
         menuTouch.time += dt;
-        if (menu_touch_update(menuTouch) == MENU_GESTURE_ENTER)
-            enter_selected_demo();
+        if (menuTouchUpdate(menuTouch) == MENU_GESTURE_ENTER)
+            enterSelectedDemo();
 
-        renderer.frame_begin();
+        renderer.frameBegin();
 
         if (activeDemo != nullptr) {
             activeDemo->update(ctx, dt);
             activeDemo->render(ctx);
         } else {
-            renderer.draw_pass_begin(nullptr, &blackColor);
-            menu_render(menuState, renderer, texBlend, menuDrawSettings, width, height);
-            renderer.draw_pass_end();
+            renderer.drawPassBegin(nullptr, &blackColor);
+            menuRender(menuState, renderer, texBlend, menuDrawSettings, width, height);
+            renderer.drawPassEnd();
         }
 
-        renderer.frame_end();
+        renderer.frameEnd();
     }
 
     if (activeDemo != nullptr) {
@@ -630,6 +630,6 @@ int main(int argc, char* argv[]) {
     if (gamepad)
         delete gamepad;
 
-    menu_destroy(menuState);
+    menuDestroy(menuState);
     return 0;
 }

@@ -4,7 +4,7 @@ namespace ryo {
     Buffer::Buffer(const Renderer& renderer, const void* data, size_t size, BufferType type) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
         RYO_ENSURE_VOID(size > 0 && data != nullptr, "Invalid size or null data pointer");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
 
         UINT bindFlags = 0;
         switch (type) {
@@ -32,9 +32,9 @@ namespace ryo {
         pInitData = &initData;
 
         ID3D11Buffer* d3dBuffer = nullptr;
-        HRESULT hr = renderer.internal->device->CreateBuffer(&desc, pInitData, &d3dBuffer);
+        HRESULT hr = renderer.m_internal->device->CreateBuffer(&desc, pInitData, &d3dBuffer);
         if (FAILED(hr)) {
-            error_set("Failed to create ID3D11Buffer HRESULT: 0x%08X", (unsigned int)hr);
+            errorSet("Failed to create ID3D11Buffer HRESULT: 0x%08X", (unsigned int)hr);
             return;
         }
 
@@ -43,41 +43,41 @@ namespace ryo {
         intern->type = type;
         intern->size = size;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Buffer::~Buffer() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->buffer)
-            internal->buffer->Release();
+        if (m_internal->buffer)
+            m_internal->buffer->Release();
 
-        delete internal;
+        delete m_internal;
     }
 
-    Buffer::Buffer(Buffer&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Buffer::Buffer(Buffer&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Buffer& Buffer::operator=(Buffer&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            if (internal->buffer)
-                internal->buffer->Release();
+        if (m_internal) {
+            if (m_internal->buffer)
+                m_internal->buffer->Release();
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Buffer::valid() const {
-        return internal != nullptr && internal->buffer != nullptr;
+        return m_internal != nullptr && m_internal->buffer != nullptr;
     }
 }

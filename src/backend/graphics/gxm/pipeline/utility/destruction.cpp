@@ -3,7 +3,7 @@
 #include <cstdlib>
 
 namespace ryo {
-    void _destroy_pipeline(InternalPipeline* intern) {
+    void _destroyPipeline(InternalPipeline* intern) {
         if (!intern)
             return;
 

@@ -8,8 +8,8 @@ namespace ryo {
     Pipeline::Pipeline(const Renderer& renderer, const PipelineDesc& desc) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
 
-        const char* vertexFilename = _get_vertex_shader_filename(desc.shader);
-        const char* fragmentFilename = _get_fragment_shader_filename(desc.shader);
+        const char* vertexFilename = _getVertexShaderFilename(desc.m_shader);
+        const char* fragmentFilename = _getFragmentShaderFilename(desc.m_shader);
         RYO_ASSERT_VOID(vertexFilename != nullptr && fragmentFilename != nullptr, "Failed to get shader filename");
 
         char vertexPath[256];
@@ -19,17 +19,17 @@ namespace ryo {
         snprintf(fragmentPath, sizeof(fragmentPath), "shaders/%s", fragmentFilename);
 
         size_t vertexFileSize;
-        void* vertexFileData = _load_binary_file(vertexPath, vertexFileSize);
+        void* vertexFileData = _loadBinaryFile(vertexPath, vertexFileSize);
         if (vertexFileData == nullptr) {
-            error_set("Failed to load vertex shader binary");
+            errorSet("Failed to load vertex shader binary");
             return;
         }
 
         size_t fragmentFileSize;
-        void* fragmentFileData = _load_binary_file(fragmentPath, fragmentFileSize);
+        void* fragmentFileData = _loadBinaryFile(fragmentPath, fragmentFileSize);
         if (fragmentFileData == nullptr) {
             free(vertexFileData);
-            error_set("Failed to load fragment shader binary");
+            errorSet("Failed to load fragment shader binary");
             return;
         }
 
@@ -40,25 +40,25 @@ namespace ryo {
             sceGxmProgramCheck(fragmentProgramData) < 0) {
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to create vertex program data or fragment program data");
+            errorSet("Failed to create vertex program data or fragment program data");
             return;
         }
 
         SceGxmShaderPatcherId vertexProgramId;
         SceGxmShaderPatcherId fragmentProgramId;
 
-        if (sceGxmShaderPatcherRegisterProgram(renderer.internal->shaderPatcher, vertexProgramData, &vertexProgramId) < 0) {
+        if (sceGxmShaderPatcherRegisterProgram(renderer.m_internal->shaderPatcher, vertexProgramData, &vertexProgramId) < 0) {
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to register vertex program data");
+            errorSet("Failed to register vertex program data");
             return;
         }
 
-        if (sceGxmShaderPatcherRegisterProgram(renderer.internal->shaderPatcher, fragmentProgramData, &fragmentProgramId) < 0) {
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, vertexProgramId);
+        if (sceGxmShaderPatcherRegisterProgram(renderer.m_internal->shaderPatcher, fragmentProgramData, &fragmentProgramId) < 0) {
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, vertexProgramId);
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to register fragment program data");
+            errorSet("Failed to register fragment program data");
             return;
         }
 
@@ -68,25 +68,25 @@ namespace ryo {
         const SceGxmProgramParameter** vertexParams = nullptr;
         uint8_t fragmentParamCount = 0;
         const SceGxmProgramParameter** fragmentParams = nullptr;
-        if (!_get_vertex_layout_resource_indexes(vertexProgramData, fragmentProgramData, desc.vertexLayout, registers, registerCount, vertexParams, vertexParamCount, fragmentParams, fragmentParamCount)) {
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, vertexProgramId);
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, fragmentProgramId);
+        if (!_getVertexLayoutResourceIndexes(vertexProgramData, fragmentProgramData, desc.m_vertexLayout, registers, registerCount, vertexParams, vertexParamCount, fragmentParams, fragmentParamCount)) {
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, vertexProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, fragmentProgramId);
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to get vertex layout resource indexes");
+            errorSet("Failed to get vertex layout resource indexes");
             return;
         }
 
         uint32_t attributeCount = 0;
         SceGxmVertexAttribute* attributes = nullptr;
         size_t attributeSize = 0;
-        if (!_get_vertex_layout_attributes(desc.vertexLayout, registers, registerCount, attributes, attributeSize, attributeCount)) {
+        if (!_getVertexLayoutAttributes(desc.m_vertexLayout, registers, registerCount, attributes, attributeSize, attributeCount)) {
             delete[] registers;
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, vertexProgramId);
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, fragmentProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, vertexProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, fragmentProgramId);
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to register vertex layout attributes");
+            errorSet("Failed to register vertex layout attributes");
             return;
         }
 
@@ -96,7 +96,7 @@ namespace ryo {
 
         SceGxmVertexProgram* vertexProgram = nullptr;
         int vertexCreateResult = sceGxmShaderPatcherCreateVertexProgram(
-            renderer.internal->shaderPatcher,
+            renderer.m_internal->shaderPatcher,
             vertexProgramId,
             attributes,
             attributeCount,
@@ -107,19 +107,19 @@ namespace ryo {
         if (vertexCreateResult < 0) {
             delete[] registers;
             delete[] attributes;
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, vertexProgramId);
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, fragmentProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, vertexProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, fragmentProgramId);
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to create vertex program");
+            errorSet("Failed to create vertex program");
             return;
         }
 
         SceGxmBlendInfo blendInfo = {};
-        _blend_info_gxm_get(desc.blendMode, blendInfo);
+        _blendInfoGxmGet(desc.blendMode, blendInfo);
 
         const SceGxmBlendInfo* blendInfoPtr = nullptr;
-        if (desc.shader == BUILTIN_SHADER_STENCIL) {
+        if (desc.m_shader == BUILTIN_SHADER_STENCIL) {
             blendInfo.colorMask = SCE_GXM_COLOR_MASK_NONE;
             blendInfoPtr = &blendInfo;
         } else if (desc.blendMode != BLEND_MODE_OPAQUE) {
@@ -128,7 +128,7 @@ namespace ryo {
 
         SceGxmFragmentProgram* fragmentProgram = nullptr;
         int fragmentCreateResult = sceGxmShaderPatcherCreateFragmentProgram(
-            renderer.internal->shaderPatcher,
+            renderer.m_internal->shaderPatcher,
             fragmentProgramId,
             SCE_GXM_OUTPUT_REGISTER_FORMAT_UCHAR4,
             SCE_GXM_MULTISAMPLE_NONE,
@@ -138,14 +138,14 @@ namespace ryo {
         );
         if (fragmentCreateResult < 0) {
             // delete vertexprogram
-            sceGxmShaderPatcherReleaseVertexProgram(renderer.internal->shaderPatcher, vertexProgram);
+            sceGxmShaderPatcherReleaseVertexProgram(renderer.m_internal->shaderPatcher, vertexProgram);
             delete[] registers;
             delete[] attributes;
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, vertexProgramId);
-            sceGxmShaderPatcherUnregisterProgram(renderer.internal->shaderPatcher, fragmentProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, vertexProgramId);
+            sceGxmShaderPatcherUnregisterProgram(renderer.m_internal->shaderPatcher, fragmentProgramId);
             free(vertexFileData);
             free(fragmentFileData);
-            error_set("Failed to create fragment program");
+            errorSet("Failed to create fragment program");
             return;
         }
 
@@ -153,7 +153,7 @@ namespace ryo {
         delete[] attributes;
 
         InternalPipeline* intern = new InternalPipeline;
-        intern->shaderPatcher = renderer.internal->shaderPatcher;
+        intern->shaderPatcher = renderer.m_internal->shaderPatcher;
         intern->vertexFileData = vertexFileData;
         intern->fragmentFileData = fragmentFileData;
         intern->vertexProgramId = vertexProgramId;
@@ -165,41 +165,41 @@ namespace ryo {
         intern->fragmentParameters = fragmentParams;
         intern->fragmentParameterCount = fragmentParamCount;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Pipeline::~Pipeline() {
-        _destroy_pipeline(internal);
+        _destroyPipeline(m_internal);
     }
 
-    Pipeline::Pipeline(Pipeline&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Pipeline::Pipeline(Pipeline&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Pipeline& Pipeline::operator=(Pipeline&& other) {
         if (this == &other)
             return *this;
 
-        _destroy_pipeline(internal);
+        _destroyPipeline(m_internal);
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Pipeline::valid() const {
-        return (internal != nullptr &&
+        return (m_internal != nullptr &&
 
-                internal->shaderPatcher != nullptr &&
+                m_internal->shaderPatcher != nullptr &&
 
-                internal->vertexFileData != nullptr &&
-                internal->fragmentFileData != nullptr &&
+                m_internal->vertexFileData != nullptr &&
+                m_internal->fragmentFileData != nullptr &&
 
-                internal->vertexProgramId != 0 &&
-                internal->fragmentProgramId != 0 &&
+                m_internal->vertexProgramId != 0 &&
+                m_internal->fragmentProgramId != 0 &&
 
-                internal->vertexProgram != nullptr &&
-                internal->fragmentProgram != nullptr);
+                m_internal->vertexProgram != nullptr &&
+                m_internal->fragmentProgram != nullptr);
     }
 }

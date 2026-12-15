@@ -5,7 +5,7 @@
 #include <vector>
 
 namespace ryo {
-    static void _stencil_command_release_geometry(StencilCommand& command) {
+    static void _stencilCommandReleaseGeometry(StencilCommand& command) {
         delete command.vertexBuffer;
         command.vertexBuffer = nullptr;
 
@@ -15,7 +15,7 @@ namespace ryo {
         command.indexCount = 0;
     }
 
-    static bool _stencil_command_add(InternalStencil* stencil, StencilCommand command) {
+    static bool _stencilCommandAdd(InternalStencil* stencil, StencilCommand command) {
         if (stencil->commandCount >= stencil->commandCapacity) {
             const size_t newCapacity = stencil->commandCapacity == 0 ? 8 : stencil->commandCapacity + 8;
 
@@ -33,12 +33,12 @@ namespace ryo {
         return true;
     }
 
-    static void _stencil_destroy(InternalStencil* stencil) {
+    static void _stencilDestroy(InternalStencil* stencil) {
         if (!stencil)
             return;
 
         for (size_t i = 0; i < stencil->commandCount; i++)
-            _stencil_command_release_geometry(stencil->commands[i]);
+            _stencilCommandReleaseGeometry(stencil->commands[i]);
 
         if (stencil->commands)
             free(stencil->commands);
@@ -46,7 +46,7 @@ namespace ryo {
         delete stencil;
     }
 
-    static void _stencil_append_vertex(std::vector<PositionVertex>& vertices, float x, float y) {
+    static void _stencilAppendVertex(std::vector<PositionVertex>& vertices, float x, float y) {
         PositionVertex vertex = {};
         vertex.position[0] = x;
         vertex.position[1] = y;
@@ -54,21 +54,21 @@ namespace ryo {
         vertices.push_back(vertex);
     }
 
-    static void _stencil_build_rectangle(std::vector<PositionVertex>& vertices) {
-        _stencil_append_vertex(vertices, 0.5f, -0.5f);
-        _stencil_append_vertex(vertices, 0.5f, 0.5f);
-        _stencil_append_vertex(vertices, -0.5f, 0.5f);
-        _stencil_append_vertex(vertices, -0.5f, -0.5f);
+    static void _stencilBuildRectangle(std::vector<PositionVertex>& vertices) {
+        _stencilAppendVertex(vertices, 0.5f, -0.5f);
+        _stencilAppendVertex(vertices, 0.5f, 0.5f);
+        _stencilAppendVertex(vertices, -0.5f, 0.5f);
+        _stencilAppendVertex(vertices, -0.5f, -0.5f);
     }
 
-    static void _stencil_build_rounded_rectangle(std::vector<PositionVertex>& vertices, float radiusX, float radiusY) {
+    static void _stencilBuildRoundedRectangle(std::vector<PositionVertex>& vertices, float radiusX, float radiusY) {
         const float halfSize = 0.5f;
 
         if (radiusX > halfSize) radiusX = halfSize;
         if (radiusY > halfSize) radiusY = halfSize;
 
         if (radiusX <= 0.0f || radiusY <= 0.0f) {
-            _stencil_build_rectangle(vertices);
+            _stencilBuildRectangle(vertices);
             return;
         }
 
@@ -84,7 +84,7 @@ namespace ryo {
         for (int corner = 0; corner < 4; corner++) {
             for (int i = 0; i < segments; i++) {
                 const float angle = startAngle[corner] + ((float)i / (float)segments) * halfPi;
-                _stencil_append_vertex(
+                _stencilAppendVertex(
                     vertices,
                     centerX[corner] + radiusX * cosf(angle),
                     centerY[corner] + radiusY * sinf(angle)
@@ -93,17 +93,17 @@ namespace ryo {
         }
     }
 
-    static void _stencil_build_oval(std::vector<PositionVertex>& vertices) {
+    static void _stencilBuildOval(std::vector<PositionVertex>& vertices) {
         const int segments = 64;
         const float twoPi = 6.28318530718f;
 
         for (int i = 0; i < segments; i++) {
             const float angle = ((float)i / (float)segments) * twoPi;
-            _stencil_append_vertex(vertices, 0.5f * cosf(angle), 0.5f * sinf(angle));
+            _stencilAppendVertex(vertices, 0.5f * cosf(angle), 0.5f * sinf(angle));
         }
     }
 
-    static bool _stencil_command_build_geometry(const Renderer& renderer, StencilCommand& command) {
+    static bool _stencilCommandBuildGeometry(const Renderer& renderer, StencilCommand& command) {
         std::vector<PositionVertex> outline;
         outline.reserve(64);
 
@@ -123,17 +123,17 @@ namespace ryo {
                 if (sy <= 0.0f) sy = 1.0f;
 
                 const float worldRadius = command.radius * (sx < sy ? sx : sy);
-                _stencil_build_rounded_rectangle(outline, worldRadius / sx, worldRadius / sy);
+                _stencilBuildRoundedRectangle(outline, worldRadius / sx, worldRadius / sy);
                 break;
             }
 
             case _STENCIL_SHAPE_OVAL:
-                _stencil_build_oval(outline);
+                _stencilBuildOval(outline);
                 break;
 
             case _STENCIL_SHAPE_RECTANGLE:
             default:
-                _stencil_build_rectangle(outline);
+                _stencilBuildRectangle(outline);
                 break;
         }
 
@@ -142,7 +142,7 @@ namespace ryo {
 
         std::vector<PositionVertex> vertices;
         vertices.reserve(outline.size() + 1);
-        _stencil_append_vertex(vertices, 0.0f, 0.0f);
+        _stencilAppendVertex(vertices, 0.0f, 0.0f);
         vertices.insert(vertices.end(), outline.begin(), outline.end());
 
         std::vector<uint32_t> indices;
@@ -183,16 +183,16 @@ namespace ryo {
         return true;
     }
 
-    static bool _stencil_command_submit(const Renderer& renderer, InternalStencil* stencil, StencilCommand command) {
-        if (!_stencil_command_build_geometry(renderer, command)) {
-            _stencil_command_release_geometry(command);
-            error_set("Failed to build stencil geometry %s", error_get());
+    static bool _stencilCommandSubmit(const Renderer& renderer, InternalStencil* stencil, StencilCommand command) {
+        if (!_stencilCommandBuildGeometry(renderer, command)) {
+            _stencilCommandReleaseGeometry(command);
+            errorSet("Failed to build stencil geometry %s", errorGet());
             return false;
         }
 
-        if (!_stencil_command_add(stencil, command)) {
-            _stencil_command_release_geometry(command);
-            error_set("Failed to add stencil command");
+        if (!_stencilCommandAdd(stencil, command)) {
+            _stencilCommandReleaseGeometry(command);
+            errorSet("Failed to add stencil command");
             return false;
         }
 
@@ -203,46 +203,46 @@ namespace ryo {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
 
         InternalStencil* intern = new InternalStencil;
-        intern->renderer = renderer.internal;
+        intern->renderer = renderer.m_internal;
         intern->publicRenderer = &renderer;
         intern->commands = nullptr;
         intern->commandCount = 0;
         intern->commandCapacity = 0;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Stencil::~Stencil() {
-        _stencil_destroy(internal);
+        _stencilDestroy(m_internal);
     }
 
-    Stencil::Stencil(Stencil&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Stencil::Stencil(Stencil&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Stencil& Stencil::operator=(Stencil&& other) {
         if (&other == this)
             return *this;
 
-        _stencil_destroy(internal);
+        _stencilDestroy(m_internal);
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Stencil::valid() const {
-        return (internal != nullptr);
+        return (m_internal != nullptr);
     }
 
     bool Stencil::clear() {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
-        for (size_t i = 0; i < internal->commandCount; i++)
-            _stencil_command_release_geometry(internal->commands[i]);
+        for (size_t i = 0; i < m_internal->commandCount; i++)
+            _stencilCommandReleaseGeometry(m_internal->commands[i]);
 
-        internal->commandCount = 0;
+        m_internal->commandCount = 0;
 
         return true;
     }
@@ -250,10 +250,10 @@ namespace ryo {
     bool Stencil::empty() const {
         RYO_ENSURE(valid(), true, "Invalid stencil");
 
-        return internal->commandCount == 0;
+        return m_internal->commandCount == 0;
     }
 
-    bool Stencil::draw_rectangle(const Matrix4& matrix, const Camera* camera) {
+    bool Stencil::drawRectangle(const Matrix4& matrix, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -265,10 +265,10 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_submit(*internal->publicRenderer, internal, cmd);
+        return _stencilCommandSubmit(*m_internal->publicRenderer, m_internal, cmd);
     }
 
-    bool Stencil::draw_rounded_rectangle(const Matrix4& matrix, float radius, const Camera* camera) {
+    bool Stencil::drawRoundedRectangle(const Matrix4& matrix, float radius, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -280,10 +280,10 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_submit(*internal->publicRenderer, internal, cmd);
+        return _stencilCommandSubmit(*m_internal->publicRenderer, m_internal, cmd);
     }
 
-    bool Stencil::draw_oval(const Matrix4& matrix, const Camera* camera) {
+    bool Stencil::drawOval(const Matrix4& matrix, const Camera* camera) {
         RYO_ENSURE(valid(), false, "Invalid stencil");
 
         StencilCommand cmd = {};
@@ -295,6 +295,6 @@ namespace ryo {
             cmd.hasCamera = true;
         }
 
-        return _stencil_command_submit(*internal->publicRenderer, internal, cmd);
+        return _stencilCommandSubmit(*m_internal->publicRenderer, m_internal, cmd);
     }
 }

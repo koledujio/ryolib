@@ -1,8 +1,8 @@
 #include "../private.h"
 
 namespace ryo {
-    void _render_target_release(InternalRenderTarget& renderTarget) {
-        _render_target_release_views(renderTarget);
+    void _renderTargetRelease(InternalRenderTarget& renderTarget) {
+        _renderTargetReleaseViews(renderTarget);
 
         if (renderTarget.colorTexture->valid()) {
             delete renderTarget.colorTexture;

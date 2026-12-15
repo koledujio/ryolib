@@ -7,7 +7,7 @@
 
 class DrawImageDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Draw Image";
     }
 
@@ -28,9 +28,9 @@ public:
         m_settings.pipelineOverride = nullptr;
         m_settings.stencil = nullptr;
 
-        m_texture = ryo::image_load_texture(ctx.renderer, "assets/hatsune-miku.png", m_width, m_height);
+        m_texture = ryo::imageLoadTexture(ctx.renderer, "assets/hatsune-miku.png", m_width, m_height);
         if (m_texture == nullptr || !m_texture->valid()) {
-            printf("Failed to load texture: %s\n", ryo::error_get());
+            printf("Failed to load texture: %s\n", ryo::errorGet());
             return false;
         }
 
@@ -50,17 +50,18 @@ public:
         ryo::Color clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
         ryo::Color imageColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_rect_texture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_settings);
+        ctx.renderer.drawRectTexture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
     ryo::Camera m_camera;
     ryo::DrawSettings m_settings;
     ryo::Matrix4 m_matrix;
-    int m_width, m_height;
-    ryo::Texture* m_texture;
+    int m_width = 0;
+    int m_height = 0;
+    ryo::Texture* m_texture = nullptr;
 };

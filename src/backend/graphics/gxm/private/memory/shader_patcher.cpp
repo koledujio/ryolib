@@ -6,21 +6,21 @@
 namespace ryo {
     static std::unordered_map<void*, SceUID> g_patcher_memory_registry;
 
-    void* _memory_patcher_alloc(void* userdata, SceSize size) {
+    void* _memoryPatcherAlloc(void* userdata, SceSize size) {
         return malloc(size);
     }
 
-    void _memory_patcher_free(void* userdata, void* mem) {
+    void _memoryPatcherFree(void* userdata, void* mem) {
         free(mem);
     }
 
-    void* _memory_patcher_buffer_alloc(void* userdata, SceSize size) {
-        size_t alignedSize = _memory_align_main(size);
+    void* _memoryPatcherBufferAlloc(void* userdata, SceSize size) {
+        size_t alignedSize = _memoryAlignMain(size);
 
         void* mem = nullptr;
         SceUID memId = -1;
 
-        if (!_memory_alloc_gpu_rw("gxm_shader_patcher_host_mem", alignedSize, _MEMORY_TYPE_MAIN, mem, memId))
+        if (!_memoryAllocGpuRw("gxm_shader_patcher_host_mem", alignedSize, _MEMORY_TYPE_MAIN, mem, memId))
             return nullptr;
 
         g_patcher_memory_registry[mem] = memId;
@@ -28,7 +28,7 @@ namespace ryo {
         return mem;
     }
 
-    void _memory_patcher_buffer_free(void* userdata, void* mem) {
+    void _memoryPatcherBufferFree(void* userdata, void* mem) {
         if (!mem)
             return;
 
@@ -36,20 +36,20 @@ namespace ryo {
         if (it != g_patcher_memory_registry.end()) {
             SceUID memId = it->second;
 
-            _memory_free_gpu(mem, memId);
+            _memoryFreeGpu(mem, memId);
 
             g_patcher_memory_registry.erase(it);
         }
     }
 
-    void* _memory_patcher_vertex_usse_alloc(void* userdata, SceSize size, unsigned int* usseOffset) {
-        size_t alignedSize = _memory_align_main(size);
+    void* _memoryPatcherVertexUsseAlloc(void* userdata, SceSize size, unsigned int* usseOffset) {
+        size_t alignedSize = _memoryAlignMain(size);
 
         void* mem = nullptr;
         SceUID memId = -1;
         unsigned int offset = 0;
 
-        if (!_memory_alloc_usse("gxm_shader_patcher_vertex_usse_mem", alignedSize, _USSE_MEMORY_TYPE_VERTEX, mem, memId, offset))
+        if (!_memoryAllocUsse("gxm_shader_patcher_vertex_usse_mem", alignedSize, _USSE_MEMORY_TYPE_VERTEX, mem, memId, offset))
             return nullptr;
 
         g_patcher_memory_registry[mem] = memId;
@@ -60,7 +60,7 @@ namespace ryo {
         return mem;
     }
 
-    void _memory_patcher_vertex_usse_free(void* userdata, void* mem) {
+    void _memoryPatcherVertexUsseFree(void* userdata, void* mem) {
         if (!mem)
             return;
 
@@ -68,20 +68,20 @@ namespace ryo {
         if (it != g_patcher_memory_registry.end()) {
             SceUID memId = it->second;
 
-            _memory_free_usse(_USSE_MEMORY_TYPE_VERTEX, mem, memId);
+            _memoryFreeUsse(_USSE_MEMORY_TYPE_VERTEX, mem, memId);
 
             g_patcher_memory_registry.erase(it);
         }
     }
 
-    void* _memory_patcher_fragment_usse_alloc(void* userdata, SceSize size, unsigned int* usseOffset) {
-        size_t alignedSize = _memory_align_main(size);
+    void* _memoryPatcherFragmentUsseAlloc(void* userdata, SceSize size, unsigned int* usseOffset) {
+        size_t alignedSize = _memoryAlignMain(size);
 
         void* mem = nullptr;
         SceUID memId = -1;
         unsigned int offset = 0;
 
-        if (!_memory_alloc_usse("gxm_shader_patcher_fragment_usse_mem", alignedSize, _USSE_MEMORY_TYPE_FRAGMENT, mem, memId, offset))
+        if (!_memoryAllocUsse("gxm_shader_patcher_fragment_usse_mem", alignedSize, _USSE_MEMORY_TYPE_FRAGMENT, mem, memId, offset))
             return nullptr;
 
         g_patcher_memory_registry[mem] = memId;
@@ -92,7 +92,7 @@ namespace ryo {
         return mem;
     }
 
-    void _memory_patcher_fragment_usse_free(void* userdata, void* mem) {
+    void _memoryPatcherFragmentUsseFree(void* userdata, void* mem) {
         if (!mem)
             return;
 
@@ -100,7 +100,7 @@ namespace ryo {
         if (it != g_patcher_memory_registry.end()) {
             SceUID memId = it->second;
 
-            _memory_free_usse(_USSE_MEMORY_TYPE_FRAGMENT, mem, memId);
+            _memoryFreeUsse(_USSE_MEMORY_TYPE_FRAGMENT, mem, memId);
 
             g_patcher_memory_registry.erase(it);
         }

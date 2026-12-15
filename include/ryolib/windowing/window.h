@@ -17,8 +17,8 @@ namespace ryo {
      * applies to iPadOS.
      *
      * @see Window()
-     * @see Window::flags_get()
-     * @see Window::flags_set()
+     * @see Window::flagsGet()
+     * @see Window::flagsSet()
      */
     enum WindowFlags : unsigned int {
         WINDOW_FLAG_NONE       = 0,      ///< Default window with no special attributes.
@@ -38,7 +38,7 @@ namespace ryo {
     };
 
     struct Window {
-        InternalWindow* internal = nullptr;
+        InternalWindow* m_internal = nullptr;
 
         /**
          * @brief Creates a new application window with specified properties
@@ -67,16 +67,16 @@ namespace ryo {
          * @warning If @ref PlatformCapabilities::supportsMultipleWindows is false and another window
          * is currently valid, creation will fail and @ref valid() will return false.
          * @warning Always verify construction success using @ref valid(). In case of failure,
-         * call @ref error_get() for error diagnostics and discard the object.
+         * call @ref errorGet() for error diagnostics and discard the object.
          *
          * @see Application
          * @see PlatformCapabilities
          * @see DisplayOrientations
          * @see SizeManagementType
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          * @see ~Window()
-         * @see nwh_get()
+         * @see nwhGet()
          */
         Window(
             const Application& app,
@@ -128,7 +128,7 @@ namespace ryo {
          *
          * @see valid()
          */
-        WindowID id_get() const;
+        WindowID idGet() const;
 
         /**
          * @brief Gets the window's native window handle.
@@ -139,13 +139,13 @@ namespace ryo {
          *
          * @note Check @ref PlatformCapabilities::nativeWindowHandleSupported to verify if native
          * window handles are supported, if they're not, a null pointer will be returned.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see valid()
-         * @see error_get()
+         * @see errorGet()
          */
-        void* nwh_get() const;
+        void* nwhGet() const;
 
         /**
          * @brief Gets the title of the window.
@@ -158,14 +158,14 @@ namespace ryo {
          *
          * @note Check @ref PlatformCapabilities::windowTitlesSupported to verify if window titles are
          * supported, if they're not, a null pointer will be returned.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see valid()
-         * @see error_get()
-         * @see title_set()
+         * @see errorGet()
+         * @see titleSet()
          */
-        const char* title_get() const;
+        const char* titleGet() const;
 
         /**
          * @brief Sets the title of the window.
@@ -182,14 +182,14 @@ namespace ryo {
          * @note Check @ref PlatformCapabilities::windowTitlesSupported to determine if the current
          * platform permits custom window titles. If this value is false, this function will always
          * return false.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see valid()
-         * @see error_get()
-         * @see title_get()
+         * @see errorGet()
+         * @see titleGet()
          */
-        bool title_set(const char* title);
+        bool titleSet(const char* title);
 
         /**
          * @brief Gets the window's logical dimensions.
@@ -204,19 +204,19 @@ namespace ryo {
          * @note On platforms with a managed window size, this function should be used to get the initial
          * managed dimensions.
          * @note If the return value is false, the values weren't changed.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_get(unsigned int& outWidth, unsigned int& outHeight) const;
+        bool sizeGet(unsigned int& outWidth, unsigned int& outHeight) const;
 
         /**
          * @brief Sets the window's logical dimensions.
@@ -232,22 +232,22 @@ namespace ryo {
          * @note Refer to @ref PlatformCapabilities::sizeManagementType to check if resizing is supported.
          * This function will return false and the resize will fail if the value is other than
          * @ref SizeManagementType::SIZE_FREE_RESIZABLE.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see SizeManagementType
          * @see valid()
-         * @see error_get()
-         * @see size_get()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeGet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_set(unsigned int width, unsigned height);
+        bool sizeSet(unsigned int width, unsigned height);
 
         /**
          * @brief Gets the window's minimum logical dimensions.
@@ -266,24 +266,24 @@ namespace ryo {
          * @ref SizeManagementType::SIZE_FREE_RESIZABLE, this function will return false.
          * @note If the window doesn't have the @ref WindowFlags::WINDOW_FLAG_RESIZABLE flag, this
          * function will return false.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          * @note If the window is invalid or the operation failed, the values won't be changed.
          *
          * @see PlatformCapabilities
          * @see SizeManagementType
          * @see WindowFlags
          * @see valid()
-         * @see error_get()
-         * @see size_min_set()
-         * @see size_get()
-         * @see size_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeMinSet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_min_get(unsigned int& outWidth, unsigned int& outHeight) const;
+        bool sizeMinGet(unsigned int& outWidth, unsigned int& outHeight) const;
 
         /**
          * @brief Sets the window's minimum logical dimensions.
@@ -303,23 +303,23 @@ namespace ryo {
          * @ref SizeManagementType::SIZE_FREE_RESIZABLE, this function will return false.
          * @note If the window doesn't have the @ref WindowFlags::WINDOW_FLAG_RESIZABLE flag, this
          * function will return false.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see SizeManagementType
          * @see WindowFlags
          * @see valid()
-         * @see error_get()
-         * @see size_min_get()
-         * @see size_get()
-         * @see size_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeMinGet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_min_set(unsigned int width, unsigned int height);
+        bool sizeMinSet(unsigned int width, unsigned int height);
 
         /**
          * @brief Gets the window's maximum logical dimensions.
@@ -338,24 +338,24 @@ namespace ryo {
          * @ref SizeManagementType::SIZE_FREE_RESIZABLE, this function will return false.
          * @note If the window doesn't have the @ref WindowFlags::WINDOW_FLAG_RESIZABLE flag, this
          * function will return false.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          * @note If the window is invalid or the operation failed, the values won't be changed.
          *
          * @see PlatformCapabilities
          * @see SizeManagementType
          * @see WindowFlags
          * @see valid()
-         * @see error_get()
-         * @see size_max_set()
-         * @see size_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeMaxSet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_max_get(unsigned int& outWidth, unsigned int& outHeight) const;
+        bool sizeMaxGet(unsigned int& outWidth, unsigned int& outHeight) const;
 
         /**
          * @brief Sets the window's maximum logical dimensions.
@@ -375,23 +375,23 @@ namespace ryo {
          * @ref SizeManagementType::SIZE_FREE_RESIZABLE, this function will return false.
          * @note If the window doesn't have the @ref WindowFlags::WINDOW_FLAG_RESIZABLE flag, this
          * function will return false.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see PlatformCapabilities
          * @see SizeManagementType
          * @see WindowFlags
          * @see valid()
-         * @see error_get()
-         * @see size_max_get()
-         * @see size_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeMaxGet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        bool size_max_set(unsigned int width, unsigned int height);
+        bool sizeMaxSet(unsigned int width, unsigned int height);
 
         /**
          * @brief Gets the window's aspect ratio.
@@ -402,20 +402,20 @@ namespace ryo {
          *
          * @return The window's aspect ratio, or 0.0f if the operation failed or invalid.
          *
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see valid()
-         * @see error_get()
-         * @see size_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see hidpi_scale_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see hidpiScaleGet()
+         * @see safeAreaInsetsGet()
          */
-        float aspect_ratio_get() const;
+        float aspectRatioGet() const;
 
         /**
          * @brief Gets the window's content scale.
@@ -436,22 +436,22 @@ namespace ryo {
          * is triggered whenever it does.
          * @note The renderer doesn't automatically render at this density, it has to be passed
          * to the renderer in order to render at the window's physical resolution, refer to
-         * `RendererConfig::contentScale` and `Renderer::size_get()`.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * `RendererConfig::contentScale` and `Renderer::sizeGet()`.
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see EventType::EVENT_WINDOW_HIDPI_SCALE_CHANGED
          * @see valid()
-         * @see error_get()
-         * @see size_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see aspect_ratio_get()
-         * @see safe_area_insets_get()
+         * @see errorGet()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see aspectRatioGet()
+         * @see safeAreaInsetsGet()
          */
-        float hidpi_scale_get() const;
+        float hidpiScaleGet() const;
 
         /**
          * @brief Gets the current safe area insets.
@@ -472,16 +472,16 @@ namespace ryo {
          * @see DisplayOrientations
          * @see EventType::EVENT_WINDOW_SAFE_AREA_CHANGED
          * @see valid()
-         * @see size_get()
-         * @see size_set()
-         * @see size_min_get()
-         * @see size_min_set()
-         * @see size_max_get()
-         * @see size_max_set()
-         * @see aspect_ratio_get()
-         * @see hidpi_scale_get()
+         * @see sizeGet()
+         * @see sizeSet()
+         * @see sizeMinGet()
+         * @see sizeMinSet()
+         * @see sizeMaxGet()
+         * @see sizeMaxSet()
+         * @see aspectRatioGet()
+         * @see hidpiScaleGet()
          */
-        SafeAreaInsets safe_area_insets_get() const;
+        SafeAreaInsets safeAreaInsetsGet() const;
 
         /**
          * @brief Gets the window's current flags.
@@ -494,9 +494,9 @@ namespace ryo {
          *
          * @see WindowFlags
          * @see valid()
-         * @see flags_set()
+         * @see flagsSet()
          */
-        unsigned int flags_get() const;
+        unsigned int flagsGet() const;
 
         /**
          * @brief Sets the window's flags.
@@ -511,16 +511,16 @@ namespace ryo {
          *
          * @note This function is only supported for @ref DeviceType::DEVICE_DESKTOP, this can be checked in @ref PlatformCapabilities.
          * On non-desktop device types, this always results in a false return value.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see WindowFlags
          * @see PlatformCapabilities
          * @see DeviceType
          * @see valid()
-         * @see flags_set()
-         * @see capabilities_get()
+         * @see flagsSet()
+         * @see capabilitiesGet()
          */
-        bool flags_set(unsigned int flags);
+        bool flagsSet(unsigned int flags);
 
         /**
          * @brief Gets the currently allowed display orientations.
@@ -539,9 +539,9 @@ namespace ryo {
          * @see DisplayOrientations
          * @see PlatformCapabilities
          * @see valid()
-         * @see orientations_set()
+         * @see orientationsSet()
          */
-        unsigned int orientations_get() const;
+        unsigned int orientationsGet() const;
 
         /**
          * @brief Sets the currently allowed display orientations.
@@ -559,14 +559,14 @@ namespace ryo {
          * @note iPadOS devices always have the allowed orientations as @ref DisplayOrientations::ORIENTATION_ALL
          * regardless of @p orientations and calls to this function are ignored, unless
          * the @ref WindowFlags::WINDOW_FLAG_STRICT_ORIENTATIONS flags was set during window creation.
-         * @note On failure, an error message is set and can be retrieved via @ref error_get().
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see DisplayOrientations
          * @see PlatformCapabilities
          * @see valid()
-         * @see orientations_get()
+         * @see orientationsGet()
          */
-        bool orientations_set(unsigned int orientations);
+        bool orientationsSet(unsigned int orientations);
 
         /**
          * @brief Gets the current display orientation.
@@ -583,8 +583,8 @@ namespace ryo {
          * @see DisplayOrientations
          * @see PlatformCapabilities
          * @see valid()
-         * @see orientations_set()
+         * @see orientationsSet()
          */
-        unsigned int orientation_get() const;
+        unsigned int orientationGet() const;
     };
 }

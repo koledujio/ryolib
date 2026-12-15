@@ -5,19 +5,19 @@
 
 class SoundEffectDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Sound Effect";
     }
 
     bool init(DemoContext& ctx) override {
         ryo::PipelineDesc pipelineDesc = {};
-        pipelineDesc.shader = ryo::BUILTIN_SHADER_TEXTURE;
+        pipelineDesc.m_shader = ryo::BUILTIN_SHADER_TEXTURE;
         pipelineDesc.blendMode = ryo::BLEND_MODE_ALPHA;
-        pipelineDesc.vertexLayout = ryo::VERTEX_LAYOUT_POSITION_UV;
+        pipelineDesc.m_vertexLayout = ryo::VERTEX_LAYOUT_POSITION_UV;
 
         m_pipeline = new ryo::Pipeline(ctx.renderer, pipelineDesc);
         if (!m_pipeline->valid()) {
-            printf("Failed to create pipeline: %s\n", ryo::error_get());
+            printf("Failed to create pipeline: %s\n", ryo::errorGet());
             return false;
         }
 
@@ -43,7 +43,7 @@ public:
 
         m_font = new ryo::Font(fontConfig);
         if (!m_font->valid()) {
-            printf("Failed to load font: %s\n", ryo::error_get());
+            printf("Failed to load font: %s\n", ryo::errorGet());
             quit(ctx);
             return 0;
         }
@@ -52,17 +52,17 @@ public:
         ryo::Color textColor = {1.0f, 1.0f, 1.0f, 1.0f};
 
         void* pixels = nullptr;
-        if (!m_font->pixels_render_line(text, textColor, m_width, m_height, pixels)) {
-            printf("Failed to render text line: %s\n", ryo::error_get());
+        if (!m_font->pixelsRenderLine(text, textColor, m_width, m_height, pixels)) {
+            printf("Failed to render text line: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
 
         ryo::TextureDesc desc{static_cast<unsigned int>(m_width), static_cast<unsigned int>(m_height), ryo::TEXTURE_PIXEL_FORMAT_RGBA8_UNORM, pixels};
         m_texture = new ryo::Texture(ctx.renderer, desc);
-        m_font->pixels_free(pixels);
+        m_font->pixelsFree(pixels);
         if (m_texture == nullptr || !m_texture->valid()) {
-            printf("Failed to create text texture: %s\n", ryo::error_get());
+            printf("Failed to create text texture: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -72,7 +72,7 @@ public:
 
         m_sound = new ryo::Sound(ctx.audioEngine, soundDesc);
         if (!m_sound->valid()) {
-            printf("Failed to load sound: %s\n", ryo::error_get());
+            printf("Failed to load sound: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -80,7 +80,7 @@ public:
         return true;
     }
 
-    void on_event(DemoContext& ctx, const ryo::Event& event) override {
+    void onEvent(DemoContext& ctx, const ryo::Event& event) override {
         switch (event.type) {
             case ryo::EVENT_PAD_BUTTON_DOWN:
                 if (event.data.pad.button == ryo::PAD_BUTTON_DOWN)
@@ -127,11 +127,11 @@ public:
 
         ryo::Matrix4 matrix = ryo::Matrix4::scaling((float)m_width, (float)m_height, 1.0f);
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_rect_texture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, matrix, &m_settings);
+        ctx.renderer.drawRectTexture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, matrix, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
@@ -139,7 +139,8 @@ private:
     ryo::Camera m_camera;
     ryo::DrawSettings m_settings;
     ryo::Font* m_font;
-    int m_width, m_height;
+    int m_width = 0;
+    int m_height = 0;
     ryo::Texture* m_texture;
     ryo::Sound* m_sound;
 };

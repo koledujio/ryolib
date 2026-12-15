@@ -10,18 +10,18 @@ namespace ryo {
         RYO_ENSURE_VOID(data != nullptr, "Null buffer data");
         RYO_ENSURE_VOID(size > 0, "Invalid data size");
 
-        size_t alignedSize = _memory_align_main(size);
+        size_t alignedSize = _memoryAlignMain(size);
 
         void* mem = nullptr;
         SceUID memId = -1;
-        if (!_memory_alloc_gpu_rw(
+        if (!_memoryAllocGpuRw(
             type == BUFFER_TYPE_VERTEX ? "buffer_vertex" : "buffer_index",
             alignedSize,
             _MEMORY_TYPE_UNCACHE,
             mem,
             memId
         )) {
-            error_set("Failed to allocate memory for buffer %s", error_get());
+            errorSet("Failed to allocate memory for buffer %s", errorGet());
             return;
         }
 
@@ -34,52 +34,52 @@ namespace ryo {
         intern->size = alignedSize;
         intern->type = type;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Buffer::~Buffer() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->mem != nullptr && internal->memId >= 0) {
-            if (internal->renderer && internal->renderer->valid() && internal->renderer->internal && internal->renderer->internal->context) {
-                sceGxmFinish(internal->renderer->internal->context);
+        if (m_internal->mem != nullptr && m_internal->memId >= 0) {
+            if (m_internal->renderer && m_internal->renderer->valid() && m_internal->renderer->m_internal && m_internal->renderer->m_internal->context) {
+                sceGxmFinish(m_internal->renderer->m_internal->context);
             }
-            _memory_free_gpu(internal->mem, internal->memId);
+            _memoryFreeGpu(m_internal->mem, m_internal->memId);
         }
 
-        delete internal;
+        delete m_internal;
     }
 
-    Buffer::Buffer(Buffer&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Buffer::Buffer(Buffer&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Buffer& Buffer::operator=(Buffer&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            if (internal->mem != nullptr && internal->memId >= 0) {
-                if (internal->renderer && internal->renderer->valid() && internal->renderer->internal && internal->renderer->internal->context) {
-                    sceGxmFinish(internal->renderer->internal->context);
+        if (m_internal) {
+            if (m_internal->mem != nullptr && m_internal->memId >= 0) {
+                if (m_internal->renderer && m_internal->renderer->valid() && m_internal->renderer->m_internal && m_internal->renderer->m_internal->context) {
+                    sceGxmFinish(m_internal->renderer->m_internal->context);
                 }
-                _memory_free_gpu(internal->mem, internal->memId);
+                _memoryFreeGpu(m_internal->mem, m_internal->memId);
             }
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
         
         return *this;
     }
 
     bool Buffer::valid() const {
-        return (internal != nullptr &&
-                internal->mem != nullptr &&
-                internal->memId >= 0 &&
-                internal->size > 0);
+        return (m_internal != nullptr &&
+                m_internal->mem != nullptr &&
+                m_internal->memId >= 0 &&
+                m_internal->size > 0);
     }
 }

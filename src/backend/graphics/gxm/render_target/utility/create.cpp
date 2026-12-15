@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _render_target_create(const Renderer& renderer, unsigned int width, unsigned int height, InternalRenderTarget* target) {
+    bool _renderTargetCreate(const Renderer& renderer, unsigned int width, unsigned int height, InternalRenderTarget* target) {
         RYO_ENSURE(renderer.valid(), false, "Invalid renderer");
         RYO_ENSURE(target != nullptr, false, "Null target pointer");
 
@@ -21,13 +21,13 @@ namespace ryo {
 
         int renderTargetCreateResult = sceGxmCreateRenderTarget(&params, &target->renderTarget);
         if (renderTargetCreateResult < 0) {
-            error_set("sceGxmCreateRenderTarget failed: 0x%08X", renderTargetCreateResult);
+            errorSet("sceGxmCreateRenderTarget failed: 0x%08X", renderTargetCreateResult);
             return false;
         }
 
-        const uint32_t colorSize = _memory_align_cdram(target->stride * height * 4);
-        if (!_memory_alloc_gpu_rw("rt_color", colorSize, _MEMORY_TYPE_CDRAM, target->colorMem, target->colorMemId)) {
-            error_set("Failed to allocate render target color memory");
+        const uint32_t colorSize = _memoryAlignCdram(target->stride * height * 4);
+        if (!_memoryAllocGpuRw("rt_color", colorSize, _MEMORY_TYPE_CDRAM, target->colorMem, target->colorMemId)) {
+            errorSet("Failed to allocate render target color memory");
             return false;
         }
 
@@ -43,15 +43,15 @@ namespace ryo {
             target->colorMem
         );
         if (colorSurfaceInitResult < 0) {
-            error_set("sceGxmColorSurfaceInit failed: 0x%08X", colorSurfaceInitResult);
+            errorSet("sceGxmColorSurfaceInit failed: 0x%08X", colorSurfaceInitResult);
             return false;
         }
 
         const uint32_t depthStride = (width + 31) & ~31;
         const uint32_t depthHeight = (height + 31) & ~31;
-        const uint32_t depthSize = _memory_align_cdram(depthStride * depthHeight * 4);
-        if (!_memory_alloc_gpu_rw("rt_depth", depthSize, _MEMORY_TYPE_CDRAM, target->depthMem, target->depthMemId)) {
-            error_set("Failed to allocate render target depth memory");
+        const uint32_t depthSize = _memoryAlignCdram(depthStride * depthHeight * 4);
+        if (!_memoryAllocGpuRw("rt_depth", depthSize, _MEMORY_TYPE_CDRAM, target->depthMem, target->depthMemId)) {
+            errorSet("Failed to allocate render target depth memory");
             return false;
         }
 
@@ -64,13 +64,13 @@ namespace ryo {
             nullptr
         );
         if (depthStencilSurfaceInitResult < 0) {
-            error_set("sceGxmDepthStencilSurfaceInit failed: 0x%08X", depthStencilSurfaceInitResult);
+            errorSet("sceGxmDepthStencilSurfaceInit failed: 0x%08X", depthStencilSurfaceInitResult);
             return false;
         }
 
         int syncObjectCreateResult = sceGxmSyncObjectCreate(&target->sync);
         if (syncObjectCreateResult < 0) {
-            error_set("sceGxmSyncObjectCreate failed: 0x%08X", syncObjectCreateResult);
+            errorSet("sceGxmSyncObjectCreate failed: 0x%08X", syncObjectCreateResult);
             return false;
         }
 
@@ -91,7 +91,7 @@ namespace ryo {
         );
         if (textureInitLinearResult < 0) {
             delete colorTexIntern;
-            error_set("sceGxmTextureInitLinearStrided for render target color texture failed: 0x%08X", textureInitLinearResult);
+            errorSet("sceGxmTextureInitLinearStrided for render target color texture failed: 0x%08X", textureInitLinearResult);
             return false;
         }
 

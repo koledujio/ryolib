@@ -8,8 +8,8 @@ namespace ryo {
      *
      * @pre The path must not be nullptr.
      *
-     * @note The pixel buffer allocated by this function must be freed using @ref image_free_pixels().
-     * @note On failure, an error message is set and can be retrieved via @ref error_get().
+     * @note The pixel buffer allocated by this function must be freed using @ref imageFreePixels().
+     * @note On failure, an error message is set and can be retrieved via @ref errorGet().
      *
      * @param[in]  path      Path of the image to decode
      * @param[out] outWidth  Width of the pixel buffer
@@ -18,23 +18,23 @@ namespace ryo {
      *
      * @return True if succeeded, false if failed.
      */
-    bool image_load(const char* path, int& outWidth, int& outHeight, void*& outPixels);
+    bool imageLoad(const char* path, int& outWidth, int& outHeight, void*& outPixels);
 
     /**
      * @brief Frees an allocated image pixel buffer.
      *
-     * @pre The pixel buffer pointer must not be nullptr and must have been allocated by @ref image_load().
+     * @pre The pixel buffer pointer must not be nullptr and must have been allocated by @ref imageLoad().
      *
      * @param[in] pixels Pointer to the pixel buffer to be freed.
      */
-    void image_free_pixels(void* pixels);
+    void imageFreePixels(void* pixels);
 
     /**
      * @brief Loads, decodes and uploads an image from a specified path to a texture.
      *
      * @pre The path must not be nullptr.
      *
-     * @note On failure, an error message is set and can be retrieved via @ref error_get().
+     * @note On failure, an error message is set and can be retrieved via @ref errorGet().
      *
      * @param[in]  renderer  Renderer to use for texture creation.
      * @param[in]  path      Path to the image to decode and upload.
@@ -43,5 +43,5 @@ namespace ryo {
      *
      * @return Pointer to a valid texture on success, otherwise nullptr or invalid texture if failed.
      */
-    Texture* image_load_texture(const Renderer& renderer, const char* path, int& outWidth, int& outHeight);
+    Texture* imageLoadTexture(const Renderer& renderer, const char* path, int& outWidth, int& outHeight);
 }

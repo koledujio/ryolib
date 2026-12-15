@@ -1,11 +1,11 @@
 #include "../private.h"
 
 namespace ryo {
-    Matrix4 _compute_camera_vp(const Camera& camera, float aspect);
-    void _draw_apply_settings(id<MTLRenderCommandEncoder> encoder, const DrawSettings* settings);
-    id<MTLSamplerState> _sampler_get_from_type(InternalRenderer& internalRenderer, SamplerType type);
-    id<MTLTexture> _draw_get_color_texture(InternalRenderer& ir, RenderTarget* target);
-    id<MTLTexture> _draw_get_depth_texture(InternalRenderer& ir, RenderTarget* target);
-    id<MTLRenderPipelineState> _draw_get_pso(const DrawSettings* settings, const Pipeline* defaultPipeline);
-    void _draw_get_target_size(const InternalRenderer& renderer, int& width, int& height);
+    Matrix4 _computeCameraVp(const Camera& camera, float aspect);
+    void _drawApplySettings(id<MTLRenderCommandEncoder> encoder, const DrawSettings* settings);
+    id<MTLSamplerState> _samplerGetFromType(InternalRenderer& internalRenderer, SamplerType type);
+    id<MTLTexture> _drawGetColorTexture(InternalRenderer& ir, RenderTarget* target);
+    id<MTLTexture> _drawGetDepthTexture(InternalRenderer& ir, RenderTarget* target);
+    id<MTLRenderPipelineState> _drawGetPso(const DrawSettings* settings, const Pipeline* defaultPipeline);
+    void _drawGetTargetSize(const InternalRenderer& renderer, int& width, int& height);
 }

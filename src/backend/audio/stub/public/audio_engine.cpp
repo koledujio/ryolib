@@ -11,5 +11,5 @@ namespace ryo {
 
     bool AudioEngine::valid() const {return true;}
 
-    bool AudioEngine::master_volume_set(float volume) {return true;}
+    bool AudioEngine::masterVolumeSet(float volume) {return true;}
 }

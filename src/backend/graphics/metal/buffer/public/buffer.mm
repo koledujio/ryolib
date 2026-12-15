@@ -3,49 +3,49 @@
 namespace ryo {
     Buffer::Buffer(const Renderer& renderer, const void *data, size_t size, BufferType type) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
 
-        id<MTLDevice> device = renderer.internal->device;
+        id<MTLDevice> device = renderer.m_internal->device;
         id<MTLBuffer> mtlBuffer = [device newBufferWithBytes:data length:size options:MTLResourceStorageModeShared];
 
         InternalBuffer* intern = new InternalBuffer;
         intern->buffer = mtlBuffer;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Buffer::~Buffer() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->buffer)
-            [internal->buffer release];
+        if (m_internal->buffer)
+            [m_internal->buffer release];
 
-        delete internal;
+        delete m_internal;
     }
 
-    Buffer::Buffer(Buffer&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Buffer::Buffer(Buffer&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Buffer& Buffer::operator=(Buffer&& other) {
         if (this == &other)
             return *this;
         
-        if (internal) {
-            if (internal->buffer != nil)
-                [internal->buffer release];
+        if (m_internal) {
+            if (m_internal->buffer != nil)
+                [m_internal->buffer release];
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Buffer::valid() const {
-        return internal != nullptr && internal->buffer != nil;
+        return m_internal != nullptr && m_internal->buffer != nil;
     }
 }

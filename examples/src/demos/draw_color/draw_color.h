@@ -5,7 +5,7 @@
 
 class DrawColorDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Draw Color";
     }
 
@@ -39,11 +39,11 @@ public:
         ryo::Color clearColor = {0.0f, 0.0f, 0.0f, 1.0f};
         ryo::Color rectColor = {1.0f, sin(m_time), cos(m_time), 1.0f};
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_rect_color(rectColor, m_matrix, &m_settings);
+        ctx.renderer.drawRectColor(rectColor, m_matrix, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:

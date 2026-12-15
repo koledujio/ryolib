@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _render_target_create_textures(ID3D11Device* device, int width, int height, InternalRenderTarget& result) {
+    bool _renderTargetCreateTextures(ID3D11Device* device, int width, int height, InternalRenderTarget& result) {
         ID3D11Texture2D* colorTexture = nullptr;
         ID3D11ShaderResourceView* colorSrv = nullptr;
         ID3D11RenderTargetView* colorView = nullptr;
@@ -27,7 +27,7 @@ namespace ryo {
         hr = device->CreateTexture2D(&colorDesc, nullptr, &colorTexture);
 
         if (FAILED(hr)) {
-            error_set("Failed to create color texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create color texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -39,7 +39,7 @@ namespace ryo {
         hr = device->CreateRenderTargetView(colorTexture, &colorViewDesc, &colorView);
 
         if (FAILED(hr)) {
-            error_set("Failed to create color view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create color view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             colorTexture->Release();
             return false;
         }
@@ -53,7 +53,7 @@ namespace ryo {
         hr = device->CreateShaderResourceView(colorTexture, &colorSrvDesc, &colorSrv);
 
         if (FAILED(hr)) {
-            error_set("Failed to create color shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create color shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             colorTexture->Release();
             colorView->Release();
             return false;
@@ -74,7 +74,7 @@ namespace ryo {
         hr = device->CreateTexture2D(&depthDesc, nullptr, &depthTexture);
 
         if (FAILED(hr)) {
-            error_set("Failed to create depth texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create depth texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             colorSrv->Release();
             colorView->Release();
             colorTexture->Release();
@@ -89,7 +89,7 @@ namespace ryo {
         hr = device->CreateDepthStencilView(depthTexture, &depthViewDesc, &depthView);
 
         if (FAILED(hr)) {
-            error_set("Failed to create depth view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create depth view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             depthTexture->Release();
             colorSrv->Release();
             colorView->Release();
@@ -106,7 +106,7 @@ namespace ryo {
         hr = device->CreateShaderResourceView(depthTexture, &depthSrvDesc, &depthSrv);
 
         if (FAILED(hr)) {
-            error_set("Failed to create depth shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create depth shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             depthView->Release();
             depthTexture->Release();
             colorSrv->Release();

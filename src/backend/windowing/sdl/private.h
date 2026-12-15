@@ -29,16 +29,16 @@ namespace ryo {
     extern bool sdl_initialized;
     extern uint32_t window_count;
 
-    GamepadButton _gamepad_get_ryo_button(unsigned char event);
-    GamepadType _gamepad_get_ryo_type(SDL_GamepadType type);
-    GamepadAxis _gamepad_get_ryo_axis(uint8_t axis);
-    KeyCode _keyboard_get_ryo_key(SDL_Scancode scancode);
-    MouseButton _mouse_get_ryo_button(unsigned char button);
-    const PlatformCapabilities& _platform_get_capabilities();
-    bool _platform_get_forced_resolution(unsigned int& outWidth, unsigned int& outHeight);
-    float _platform_get_content_scale(SDL_Window* sdlWindow);
-    bool _platform_is_tablet();
+    GamepadButton _gamepadGetRyoButton(unsigned char event);
+    GamepadType _gamepadGetRyoType(SDL_GamepadType type);
+    GamepadAxis _gamepadGetRyoAxis(uint8_t axis);
+    KeyCode _keyboardGetRyoKey(SDL_Scancode scancode);
+    MouseButton _mouseGetRyoButton(unsigned char button);
+    const PlatformCapabilities& _platformGetCapabilities();
+    bool _platformGetForcedResolution(unsigned int& outWidth, unsigned int& outHeight);
+    float _platformGetContentScale(SDL_Window* sdlWindow);
+    bool _platformIsTablet();
 
-    bool _sdl_initialize();
-    void _sdl_quit();
+    bool _sdlInitialize();
+    void _sdlQuit();
 }

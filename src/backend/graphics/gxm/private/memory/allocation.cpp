@@ -3,7 +3,7 @@
 #include <psp2/kernel/sysmem.h>
 
 namespace ryo {
-    bool _memory_alloc(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
+    bool _memoryAlloc(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
         SceKernelMemBlockType memBlockType = SCE_KERNEL_MEMBLOCK_TYPE_USER_RW;
 
         if (type == _MEMORY_TYPE_CDRAM)
@@ -19,57 +19,57 @@ namespace ryo {
         );
 
         if (memId < 0) {
-            error_set("Failed to allocate memory block %d", memId);
+            errorSet("Failed to allocate memory block %d", memId);
             return false;
         }
 
         int result = sceKernelGetMemBlockBase(memId, &mem);
         if (result < 0) {
-            error_set("Failed to get memory block base %d", result);
+            errorSet("Failed to get memory block base %d", result);
             return false;
         }
 
         return true;
     }
 
-    bool _memory_alloc_gpu_rw(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
-        size_t alignedSize = (type == _MEMORY_TYPE_MAIN || type == _MEMORY_TYPE_UNCACHE) ? _memory_align_main(size) : _memory_align_cdram(size);
+    bool _memoryAllocGpuRw(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
+        size_t alignedSize = (type == _MEMORY_TYPE_MAIN || type == _MEMORY_TYPE_UNCACHE) ? _memoryAlignMain(size) : _memoryAlignCdram(size);
 
-        if (!_memory_alloc(name, alignedSize, type, mem, memId))
+        if (!_memoryAlloc(name, alignedSize, type, mem, memId))
             return false;
 
         SceGxmMemoryAttribFlags flags = static_cast<SceGxmMemoryAttribFlags>(SCE_GXM_MEMORY_ATTRIB_READ | SCE_GXM_MEMORY_ATTRIB_WRITE);
 
         int result = sceGxmMapMemory(mem, alignedSize, flags);
         if (result < 0) {
-            error_set("Failed to map gxm memory %d", result);
+            errorSet("Failed to map gxm memory %d", result);
             return false;
         }
 
         return true;
     }
 
-    bool _memory_alloc_gpu_r(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
-        size_t alignedSize = (type == _MEMORY_TYPE_MAIN || type == _MEMORY_TYPE_UNCACHE) ? _memory_align_main(size) : _memory_align_cdram(size);
+    bool _memoryAllocGpuR(const char* name, size_t size, _MemoryType type, void*& mem, SceUID& memId) {
+        size_t alignedSize = (type == _MEMORY_TYPE_MAIN || type == _MEMORY_TYPE_UNCACHE) ? _memoryAlignMain(size) : _memoryAlignCdram(size);
 
-        if (!_memory_alloc(name, alignedSize, type, mem, memId))
+        if (!_memoryAlloc(name, alignedSize, type, mem, memId))
             return false;
 
         SceGxmMemoryAttribFlags flags = static_cast<SceGxmMemoryAttribFlags>(SCE_GXM_MEMORY_ATTRIB_READ);
 
         int result = sceGxmMapMemory(mem, alignedSize, flags);
         if (result < 0) {
-            error_set("Failed to map gxm memory %d", result);
+            errorSet("Failed to map gxm memory %d", result);
             return false;
         }
 
         return true;
     }
 
-    bool _memory_alloc_usse(const char* name, size_t size, _USSEMemoryType type, void*& mem, SceUID& memId, unsigned int& offset) {
-        size_t alignedSize = _memory_align_main(size);
+    bool _memoryAllocUsse(const char* name, size_t size, _USSEMemoryType type, void*& mem, SceUID& memId, unsigned int& offset) {
+        size_t alignedSize = _memoryAlignMain(size);
 
-        if (!_memory_alloc(name, alignedSize, _MEMORY_TYPE_MAIN, mem, memId))
+        if (!_memoryAlloc(name, alignedSize, _MEMORY_TYPE_MAIN, mem, memId))
             return false;
 
         int result = 0;
@@ -78,7 +78,7 @@ namespace ryo {
             case _USSE_MEMORY_TYPE_VERTEX:
                 result = sceGxmMapVertexUsseMemory(mem, alignedSize, &offset);
                 if (result < 0) {
-                    error_set("Failed to map vertex usse memory %d", result);
+                    errorSet("Failed to map vertex usse memory %d", result);
                     return false;
                 }
                 break;
@@ -86,7 +86,7 @@ namespace ryo {
             case _USSE_MEMORY_TYPE_FRAGMENT:
                 result = sceGxmMapFragmentUsseMemory(mem, alignedSize, &offset);
                 if (result < 0) {
-                    error_set("Failed to map fragment usse memory %d", result);
+                    errorSet("Failed to map fragment usse memory %d", result);
                     return false;
                 }
                 break;

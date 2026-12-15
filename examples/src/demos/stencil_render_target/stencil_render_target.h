@@ -5,7 +5,7 @@
 
 class StencilRenderTargetDemo : public Demo {
 public:
-    const char* title_get() const override {
+    const char* titleGet() const override {
         return "Stencil Render Target";
     }
 
@@ -26,9 +26,9 @@ public:
         m_settings.pipelineOverride = nullptr;
         m_settings.stencil = nullptr;
 
-        m_texture = ryo::image_load_texture(ctx.renderer, "assets/hatsune-miku.png", m_width, m_height);
+        m_texture = ryo::imageLoadTexture(ctx.renderer, "assets/hatsune-miku.png", m_width, m_height);
         if (m_texture == nullptr || !m_texture->valid()) {
-            printf("Failed to load image: %s\n", ryo::error_get());
+            printf("Failed to load image: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -38,14 +38,14 @@ public:
 
         m_renderTarget = new ryo::RenderTarget(ctx.renderer, renderTargetWidth, renderTargetHeight);
         if (!m_renderTarget->valid()) {
-            printf("Failed to create render target: %s\n", ryo::error_get());
+            printf("Failed to create render target: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
 
         m_stencil = new ryo::Stencil(ctx.renderer);
         if (!m_stencil->valid()) {
-            printf("Failed to create stencil: %s\n", ryo::error_get());
+            printf("Failed to create stencil: %s\n", ryo::errorGet());
             quit(ctx);
             return false;
         }
@@ -60,7 +60,7 @@ public:
         m_renderTargetCamera.target = {0.0f, 0.0f, 0.0f};
         m_renderTargetCamera.up = {0.0f, 1.0f, 0.0f};
 
-        m_stencil->draw_rectangle(stencilMatrix, &m_renderTargetCamera);
+        m_stencil->drawRectangle(stencilMatrix, &m_renderTargetCamera);
 
         m_renderTargetSettings.cullMode = ryo::CULL_MODE_BACK;
         m_renderTargetSettings.windingOrder = ryo::WINDING_ORDER_COUNTER_CLOCKWISE;
@@ -101,18 +101,18 @@ public:
         ryo::Matrix4 identity = ryo::Matrix4();
 
         if (!m_imageDrawn) {
-            ctx.renderer.draw_pass_begin(m_renderTarget, &clearColor);
-            ctx.renderer.draw_rect_texture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_renderTargetSettings);
-            ctx.renderer.draw_pass_end();
+            ctx.renderer.drawPassBegin(m_renderTarget, &clearColor);
+            ctx.renderer.drawRectTexture(*m_texture, ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_renderTargetSettings);
+            ctx.renderer.drawPassEnd();
 
             m_imageDrawn = true;
         }
 
-        ctx.renderer.draw_pass_begin(nullptr, &clearColor);
+        ctx.renderer.drawPassBegin(nullptr, &clearColor);
 
-        ctx.renderer.draw_rect_texture(*m_renderTarget->texture_color_get(), ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_settings);
+        ctx.renderer.drawRectTexture(*m_renderTarget->textureColorGet(), ryo::SAMPLER_TYPE_LINEAR, imageColor, m_matrix, &m_settings);
 
-        ctx.renderer.draw_pass_end();
+        ctx.renderer.drawPassEnd();
     }
 
 private:
@@ -120,10 +120,11 @@ private:
     ryo::DrawSettings m_settings;
     ryo::Camera m_renderTargetCamera;
     ryo::DrawSettings m_renderTargetSettings;
-    int m_width, m_height;
+    int m_width = 0;
+    int m_height = 0;
     ryo::Texture* m_texture;
-    ryo::RenderTarget* m_renderTarget;
-    bool m_imageDrawn;
-    ryo::Stencil* m_stencil;
+    ryo::RenderTarget* m_renderTarget = nullptr;
+    bool m_imageDrawn = false;
+    ryo::Stencil* m_stencil = nullptr;
     ryo::Matrix4 m_matrix;
 };

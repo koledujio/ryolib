@@ -1,11 +1,11 @@
 #include "../private.h"
 
 namespace ryo {
-    void _render_target_destroy(InternalRenderTarget* target) {
+    void _renderTargetDestroy(InternalRenderTarget* target) {
         if (!target) return;
 
-        if (target->renderer && target->renderer->valid() && target->renderer->internal && target->renderer->internal->context) {
-            sceGxmFinish(target->renderer->internal->context);
+        if (target->renderer && target->renderer->valid() && target->renderer->m_internal && target->renderer->m_internal->context) {
+            sceGxmFinish(target->renderer->m_internal->context);
         }
 
         if (target->colorTexture) {
@@ -19,12 +19,12 @@ namespace ryo {
         }
 
         if (target->depthMem) {
-            _memory_free_gpu(target->depthMem, target->depthMemId);
+            _memoryFreeGpu(target->depthMem, target->depthMemId);
             target->depthMem = nullptr;
         }
 
         if (target->colorMem) {
-            _memory_free_gpu(target->colorMem, target->colorMemId);
+            _memoryFreeGpu(target->colorMem, target->colorMemId);
             target->colorMem = nullptr;
         }
 

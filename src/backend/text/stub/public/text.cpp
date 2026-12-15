@@ -11,11 +11,11 @@ namespace ryo {
 
     bool Font::valid() const {return true;}
 
-    bool Font::fallback_add(const Font& fallback) {return true;}
-    void Font::fallback_remove(const Font& fallback) {}
-    void Font::fallback_clear() {}
+    bool Font::fallbackAdd(const Font& fallback) {return true;}
+    void Font::fallbackRemove(const Font& fallback) {}
+    void Font::fallbackClear() {}
 
-    bool Font::pixels_render_line(const char* text, const Color& color, int& outWidth, int& outHeight, void*& outPixels) const {
+    bool Font::pixelsRenderLine(const char* text, const Color& color, int& outWidth, int& outHeight, void*& outPixels) const {
         RYO_ENSURE(text, false, "Null text pointer provided");
 
         constexpr int width = 100;
@@ -53,7 +53,7 @@ namespace ryo {
         return true;
     }
 
-    void Font::pixels_free(void* pixels) const {
+    void Font::pixelsFree(void* pixels) const {
         RYO_ENSURE_VOID(pixels, "Null pixels pointer provided");
 
         delete[] static_cast<unsigned char*>(pixels);

@@ -6,7 +6,7 @@
 namespace ryo {
     bool _upload(const ryo::InternalTexture& texture) {
         if (!texture.renderer || !texture.renderer->context) {
-            ryo::error_set("Invalid renderer");
+            ryo::errorSet("Invalid renderer");
             return false;
         }
 
@@ -15,7 +15,7 @@ namespace ryo {
             texture.texture, 0, D3D11_MAP_WRITE_DISCARD, 0, &mapped
         );
         if (FAILED(hr)) {
-            ryo::error_set("Failed to map texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            ryo::errorSet("Failed to map texture HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 
@@ -47,7 +47,7 @@ namespace ryo {
 
     Texture::Texture(const Renderer& renderer, TextureDesc desc) {
         RYO_ENSURE_VOID(renderer.valid(), "Invalid renderer");
-        RYO_ENSURE_VOID(!renderer.internal->inFrame, "Renderer is in a frame");
+        RYO_ENSURE_VOID(!renderer.m_internal->inFrame, "Renderer is in a frame");
         RYO_ENSURE_VOID(desc.width > 0 && desc.height > 0, "Invalid dimensions");
         RYO_ENSURE_VOID(desc.initialPixels != nullptr || desc.updatable, "Initial pixels are required for immutable textures");
 
@@ -55,7 +55,7 @@ namespace ryo {
         if (desc.format == TEXTURE_PIXEL_FORMAT_BGRA8_UNORM) {
             format = DXGI_FORMAT_B8G8R8A8_UNORM;
         } else if (desc.format != TEXTURE_PIXEL_FORMAT_RGBA8_UNORM) {
-            error_set("Unsupported texture pixel format");
+            errorSet("Unsupported texture pixel format");
             return;
         }
 
@@ -82,9 +82,9 @@ namespace ryo {
         initData.SysMemSlicePitch = 0;
 
         ID3D11Texture2D* tex = nullptr;
-        HRESULT hr = renderer.internal->device->CreateTexture2D(&textureDesc, desc.initialPixels ? &initData : nullptr, &tex);
+        HRESULT hr = renderer.m_internal->device->CreateTexture2D(&textureDesc, desc.initialPixels ? &initData : nullptr, &tex);
         if (FAILED(hr)) {
-            error_set("Failed to create Texture2D HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create Texture2D HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return;
         }
 
@@ -95,9 +95,9 @@ namespace ryo {
         srvDesc.Texture2D.MipLevels = 1;
 
         ID3D11ShaderResourceView* srv = nullptr;
-        hr = renderer.internal->device->CreateShaderResourceView(tex, &srvDesc, &srv);
+        hr = renderer.m_internal->device->CreateShaderResourceView(tex, &srvDesc, &srv);
         if (FAILED(hr)) {
-            error_set("Failed to create shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create shader resource view HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             tex->Release();
             return;
         }
@@ -105,7 +105,7 @@ namespace ryo {
         InternalTexture* intern = new InternalTexture;
         intern->texture = tex;
         intern->srv = srv;
-        intern->renderer = renderer.internal;
+        intern->renderer = renderer.m_internal;
         intern->format = format;
         intern->width = static_cast<int>(desc.width);
         intern->height = static_cast<int>(desc.height);
@@ -114,7 +114,7 @@ namespace ryo {
         if (desc.updatable) {
             intern->shadow = new (std::nothrow) uint8_t[tightPitch * desc.height];
             if (!intern->shadow) {
-                error_set("Failed to allocate texture shadow buffer");
+                errorSet("Failed to allocate texture shadow buffer");
                 _release(intern);
                 return;
             }
@@ -133,66 +133,66 @@ namespace ryo {
             }
         }
 
-        internal = intern;
+        m_internal = intern;
     }
 
     Texture::Texture(InternalTexture* intern) {
-        internal = intern;
+        m_internal = intern;
     }
 
     Texture::~Texture() {
-        _release(internal);
+        _release(m_internal);
     }
 
-    Texture::Texture(Texture&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    Texture::Texture(Texture&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     Texture& Texture::operator=(Texture&& other) {
         if (this == &other)
             return *this;
 
-        _release(internal);
-        internal = other.internal;
-        other.internal = nullptr;
+        _release(m_internal);
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool Texture::valid() const {
-        return internal != nullptr && internal->srv != nullptr && internal->texture != nullptr;
+        return m_internal != nullptr && m_internal->srv != nullptr && m_internal->texture != nullptr;
     }
 
     bool Texture::update(const void* pixels, unsigned int bytesPerRow) {
-        RYO_ENSURE(internal && internal->updatable, false, "Texture is not updatable");
-        return update_region(0, 0, static_cast<unsigned int>(internal->width), static_cast<unsigned int>(internal->height), pixels, bytesPerRow);
+        RYO_ENSURE(m_internal && m_internal->updatable, false, "Texture is not updatable");
+        return updateRegion(0, 0, static_cast<unsigned int>(m_internal->width), static_cast<unsigned int>(m_internal->height), pixels, bytesPerRow);
     }
 
-    bool Texture::update_region(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow) {
-        RYO_ENSURE(internal && internal->updatable, false, "Texture is not updatable");
+    bool Texture::updateRegion(unsigned int x, unsigned int y, unsigned int width, unsigned int height, const void* pixels, unsigned int bytesPerRow) {
+        RYO_ENSURE(m_internal && m_internal->updatable, false, "Texture is not updatable");
         RYO_ENSURE(pixels != nullptr, false, "Pixels pointer is null");
         RYO_ENSURE(width > 0 && height > 0, false, "Invalid region dimensions");
 
-        const unsigned int textureWidth = static_cast<unsigned int>(internal->width);
-        const unsigned int textureHeight = static_cast<unsigned int>(internal->height);
+        const unsigned int textureWidth = static_cast<unsigned int>(m_internal->width);
+        const unsigned int textureHeight = static_cast<unsigned int>(m_internal->height);
         RYO_ENSURE(x <= textureWidth && width <= textureWidth - x
                 && y <= textureHeight && height <= textureHeight - y, false, "Region is outside the texture");
-        RYO_ENSURE(internal->renderer, false, "Invalid renderer");
+        RYO_ENSURE(m_internal->renderer, false, "Invalid renderer");
 
         const size_t tightPitch = static_cast<size_t>(width) * 4;
         const unsigned int sourcePitch = bytesPerRow != 0 ? bytesPerRow : static_cast<unsigned int>(tightPitch);
         RYO_ENSURE(sourcePitch >= tightPitch && sourcePitch % 4 == 0, false, "Invalid bytesPerRow");
 
-        const size_t texturePitch = static_cast<size_t>(internal->width) * 4;
+        const size_t texturePitch = static_cast<size_t>(m_internal->width) * 4;
         const uint8_t* src = static_cast<const uint8_t*>(pixels);
         for (unsigned int row = 0; row < height; ++row) {
             std::memcpy(
-                internal->shadow + (static_cast<size_t>(y + row) * texturePitch) + x * 4,
+                m_internal->shadow + (static_cast<size_t>(y + row) * texturePitch) + x * 4,
                 src + static_cast<size_t>(row) * sourcePitch,
                 tightPitch
             );
         }
 
-        return _upload(*internal);
+        return _upload(*m_internal);
     }
 }

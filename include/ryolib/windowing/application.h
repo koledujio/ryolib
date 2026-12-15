@@ -13,7 +13,7 @@ namespace ryo {
      *
      * @see Window
      * @see PlatformCapability
-     * @see Window::capabilities_get()
+     * @see Window::capabilitiesGet()
      */
     enum PlatformType {
         PLATFORM_UNKNOWN, ///< Unknown platform.
@@ -29,7 +29,7 @@ namespace ryo {
      *
      * @see Window
      * @see PlatformCapability
-     * @see Window::capabilities_get()
+     * @see Window::capabilitiesGet()
      */
     enum DeviceType {
         DEVICE_UNKNOWN, ///< Unknown device type.
@@ -169,7 +169,7 @@ namespace ryo {
     };
 
     struct Application {
-        InternalApplication* internal = nullptr;
+        InternalApplication* m_internal = nullptr;
 
         /**
          * @brief Initializes the application and underlying platform subsystems.
@@ -178,12 +178,12 @@ namespace ryo {
          * Must be created before creating any windows or polling events.
          *
          * @warning Always verify construction success using @ref valid(). In case of failure,
-         * call @ref error_get() for error diagnostics and discard the object.
+         * call @ref errorGet() for error diagnostics and discard the object.
          *
          * @see valid()
          * @see ~Application()
-         * @see event_poll()
-         * @see capabilities_get()
+         * @see eventPoll()
+         * @see capabilitiesGet()
          */
         Application();
 
@@ -230,7 +230,7 @@ namespace ryo {
          * @see WindowID
          * @see valid()
          */
-        bool event_poll(Event& event) const;
+        bool eventPoll(Event& event) const;
 
         /**
          * @brief Gets the platform's capabilities.
@@ -244,6 +244,6 @@ namespace ryo {
          * @see PlatformCapabilities
          * @see valid()
          */
-        const PlatformCapabilities& capabilities_get() const;
+        const PlatformCapabilities& capabilitiesGet() const;
     };
 }

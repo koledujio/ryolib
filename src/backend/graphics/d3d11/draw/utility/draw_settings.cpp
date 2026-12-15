@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    ID3D11RasterizerState* _draw_create_rasterizer(ID3D11Device* device, const DrawSettings* settings) {
+    ID3D11RasterizerState* _drawCreateRasterizer(ID3D11Device* device, const DrawSettings* settings) {
         DrawSettings defaults = {};
 
         CullMode cullMode = settings ? settings->cullMode : defaults.cullMode;
@@ -34,7 +34,7 @@ namespace ryo {
         HRESULT hr = device->CreateRasterizerState(&desc, &state);
 
         if (FAILED(hr)) {
-            error_set("Failed to create rasterizer state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create rasterizer state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return nullptr;
         }
 

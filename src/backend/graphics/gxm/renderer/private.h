@@ -7,21 +7,21 @@
 namespace ryo {
     extern bool g_gxmInitialized;
 
-    void _renderer_destroy(InternalRenderer*& intern);
+    void _rendererDestroy(InternalRenderer*& intern);
 
-    void _display_callback(const void* callback_data);
+    void _displayCallback(const void* callback_data);
 
-    bool _initialize_display_buffers(InternalRenderer* intern);
+    bool _initializeDisplayBuffers(InternalRenderer* intern);
 
-    bool _create_context(InternalRenderer* intern);
+    bool _createContext(InternalRenderer* intern);
 
-    bool _create_shader_patcher(InternalRenderer* intern);
+    bool _createShaderPatcher(InternalRenderer* intern);
 
-    bool _create_default_render_target(InternalRenderer* intern);
+    bool _createDefaultRenderTarget(InternalRenderer* intern);
 
-    bool _create_default_depth_stencil(InternalRenderer* intern);
+    bool _createDefaultDepthStencil(InternalRenderer* intern);
 
-    bool _create_default_pipelines(InternalRenderer* intern, Renderer& renderer);
+    bool _createDefaultPipelines(InternalRenderer* intern, Renderer& renderer);
 
-    bool _create_default_buffers(InternalRenderer* intern, Renderer& renderer);
+    bool _createDefaultBuffers(InternalRenderer* intern, Renderer& renderer);
 }

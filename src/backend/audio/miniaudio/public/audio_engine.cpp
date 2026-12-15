@@ -7,63 +7,63 @@ namespace ryo {
 
         if (result != MA_SUCCESS) {
             delete engine;
-            error_set("Failed to create miniaudio audio engine: %s", ma_result_description(result));
+            errorSet("Failed to create miniaudio audio engine: %s", ma_result_description(result));
             return;
         }
 
         InternalAudioEngine* intern = new InternalAudioEngine;
         intern->engine = engine;
 
-        internal = intern;
+        m_internal = intern;
     }
 
     AudioEngine::~AudioEngine() {
-        if (!internal)
+        if (!m_internal)
             return;
 
-        if (internal->engine) {
-            ma_engine_uninit(internal->engine);
-            delete internal->engine;
+        if (m_internal->engine) {
+            ma_engine_uninit(m_internal->engine);
+            delete m_internal->engine;
         }
 
-        delete internal;
+        delete m_internal;
     }
 
-    AudioEngine::AudioEngine(AudioEngine&& other) : internal(other.internal) {
-        other.internal = nullptr;
+    AudioEngine::AudioEngine(AudioEngine&& other) : m_internal(other.m_internal) {
+        other.m_internal = nullptr;
     }
 
     AudioEngine& AudioEngine::operator=(AudioEngine&& other) {
         if (this == &other)
             return *this;
 
-        if (internal) {
-            if (internal->engine) {
-                ma_engine_uninit(internal->engine);
-                delete internal->engine;
+        if (m_internal) {
+            if (m_internal->engine) {
+                ma_engine_uninit(m_internal->engine);
+                delete m_internal->engine;
             }
 
-            delete internal;
+            delete m_internal;
         }
 
-        internal = other.internal;
-        other.internal = nullptr;
+        m_internal = other.m_internal;
+        other.m_internal = nullptr;
 
         return *this;
     }
 
     bool AudioEngine::valid() const {
-        return internal != nullptr && internal->engine != nullptr;
+        return m_internal != nullptr && m_internal->engine != nullptr;
     }
 
-    bool AudioEngine::master_volume_set(float volume) {
+    bool AudioEngine::masterVolumeSet(float volume) {
         RYO_ENSURE(valid(), false, "Invalid audio engine");
         RYO_ENSURE(volume > 0.0f, false, "Volume value is less than 0.0f");
 
-        ma_result result = ma_engine_set_volume(internal->engine, volume);
+        ma_result result = ma_engine_set_volume(m_internal->engine, volume);
 
         if (result != MA_SUCCESS) {
-            error_set("Failed to set audio engine master volume: %s", ma_result_description(result));
+            errorSet("Failed to set audio engine master volume: %s", ma_result_description(result));
             return false;
         }
 

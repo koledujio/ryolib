@@ -8,7 +8,7 @@
 #include <stencil_ps.h>
 
 namespace ryo {
-    _ShaderSource _pipeline_get_vertex_shader(BuiltinShader shader) {
+    _ShaderSource _pipelineGetVertexShader(BuiltinShader shader) {
         _ShaderSource source = {};
 
         switch (shader) {
@@ -41,7 +41,7 @@ namespace ryo {
         return source;
     }
 
-    _ShaderSource _pipeline_get_pixel_shader(BuiltinShader shader) {
+    _ShaderSource _pipelineGetPixelShader(BuiltinShader shader) {
         _ShaderSource source = {};
 
         switch (shader) {

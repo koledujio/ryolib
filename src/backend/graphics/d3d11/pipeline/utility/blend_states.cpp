@@ -1,7 +1,7 @@
 #include "../private.h"
 
 namespace ryo {
-    bool _pipeline_create_blend_state(ID3D11Device* device, BlendMode blendMode, ID3D11BlendState** result) {
+    bool _pipelineCreateBlendState(ID3D11Device* device, BlendMode blendMode, ID3D11BlendState** result) {
         D3D11_BLEND_DESC blendDesc = {};
 
         blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -35,7 +35,7 @@ namespace ryo {
         HRESULT hr = device->CreateBlendState(&blendDesc, result);
 
         if (FAILED(hr)) {
-            error_set("Failed to create blend state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
+            errorSet("Failed to create blend state HRESULT: 0x%08X", static_cast<unsigned int>(hr));
             return false;
         }
 

@@ -4,7 +4,7 @@
 #include <psp2/display.h>
 
 namespace ryo {
-    void _renderer_destroy(InternalRenderer*& intern) {
+    void _rendererDestroy(InternalRenderer*& intern) {
         if (!intern)
             return;
 
@@ -80,42 +80,42 @@ namespace ryo {
                 buffer.sync = nullptr;
             }
 
-            _memory_free_gpu(buffer.data, buffer.memId);
+            _memoryFreeGpu(buffer.data, buffer.memId);
             buffer.data = nullptr;
             buffer.memId = -1;
         }
 
-        _memory_free(intern->contextHostMemId);
+        _memoryFree(intern->contextHostMemId);
         intern->contextHostMemId = -1;
         intern->contextHostMem = nullptr;
 
-        _memory_free_gpu(intern->vdmRingBuffer, intern->vdmRingBufferId);
+        _memoryFreeGpu(intern->vdmRingBuffer, intern->vdmRingBufferId);
         intern->vdmRingBuffer = nullptr;
         intern->vdmRingBufferId = -1;
 
-        _memory_free_gpu(intern->vertexRingBuffer, intern->vertexRingBufferId);
+        _memoryFreeGpu(intern->vertexRingBuffer, intern->vertexRingBufferId);
         intern->vertexRingBuffer = nullptr;
         intern->vertexRingBufferId = -1;
 
-        _memory_free_gpu(intern->fragmentRingBuffer, intern->fragmentRingBufferId);
+        _memoryFreeGpu(intern->fragmentRingBuffer, intern->fragmentRingBufferId);
         intern->fragmentRingBuffer = nullptr;
         intern->fragmentRingBufferId = -1;
 
-        _memory_free_usse(_USSE_MEMORY_TYPE_FRAGMENT, intern->fragmentUsseRingBuffer, intern->fragmentUsseRingBufferId);
+        _memoryFreeUsse(_USSE_MEMORY_TYPE_FRAGMENT, intern->fragmentUsseRingBuffer, intern->fragmentUsseRingBufferId);
         intern->fragmentUsseRingBuffer = nullptr;
         intern->fragmentUsseRingBufferId = -1;
         intern->fragmentUsseRingOffset = 0;
 
-        _memory_free_gpu(intern->shaderPatcherBuffer, intern->shaderPatcherBufferId);
+        _memoryFreeGpu(intern->shaderPatcherBuffer, intern->shaderPatcherBufferId);
         intern->shaderPatcherBuffer = nullptr;
         intern->shaderPatcherBufferId = -1;
 
-        _memory_free_usse(_USSE_MEMORY_TYPE_VERTEX, intern->vertexUsse, intern->vertexUsseId);
+        _memoryFreeUsse(_USSE_MEMORY_TYPE_VERTEX, intern->vertexUsse, intern->vertexUsseId);
         intern->vertexUsse = nullptr;
         intern->vertexUsseId = -1;
         intern->vertexUsseOffset = 0;
 
-        _memory_free_usse(_USSE_MEMORY_TYPE_FRAGMENT, intern->fragmentUsse, intern->fragmentUsseId);
+        _memoryFreeUsse(_USSE_MEMORY_TYPE_FRAGMENT, intern->fragmentUsse, intern->fragmentUsseId);
         intern->fragmentUsse = nullptr;
         intern->fragmentUsseId = -1;
         intern->fragmentUsseOffset = 0;
