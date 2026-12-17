@@ -14,7 +14,7 @@ if(APPLE)
     enable_language(OBJC OBJCXX)
 endif()
 
-set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS ON)
 
@@ -37,7 +37,11 @@ set(RYOLIB_SOURCES
     src/math/vector2.cpp
 
     src/timing/timer.cpp
+
     src/debug/error/error.cpp
+
+    src/runtime/object.cpp
+    src/runtime/object_control.cpp
 )
 
 set(RYOLIBC_SOURCES

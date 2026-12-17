@@ -25,6 +25,7 @@
 #include "demos/stencil_render_target/stencil_render_target.h"
 #include "demos/stencil_streched_rounded_rectangle/stencil_streched_rounded_rectangle.h"
 #include "demos/timer_step/timer_step.h"
+#include "demos/object/object.h"
 
 #include <vector>
 #include <string>
@@ -385,6 +386,7 @@ int main(int argc, char* argv[]) {
     demos.push_back(std::make_unique<StencilRenderTargetDemo>());
     demos.push_back(std::make_unique<StencilStrechedRoundedRectangleDemo>());
     demos.push_back(std::make_unique<TimerFixedStepDemo>());
+    demos.push_back(std::make_unique<ObjectDemo>());
 
     MenuState menuState;
     menuState.contentScale = contentScale;
