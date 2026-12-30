@@ -21,7 +21,8 @@ namespace ryo {
         PLATFORM_MACOS,   ///< macOS.
         PLATFORM_WINDOWS, ///< Windows.
         PLATFORM_VITA,    ///< Playstation Vita.
-        PLATFORM_IOS      ///< iOS/iPadOS.
+        PLATFORM_IOS,     ///< iOS/iPadOS.
+        PLATFORM_LINUX,
     };
 
     /**

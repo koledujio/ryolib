@@ -3,7 +3,12 @@
 #include <cstdio>
 #include <cstring>
 
-#include "SDL3/SDL_error.h"
+#include <SDL3/SDL_error.h>
+
+#if defined(RYO_LINUX)
+#include <X11/Xlib.h>       // Display, Window
+#include <wayland-client.h> // wl_display, wl_surface*
+#endif
 
 namespace ryo {
     Window::Window(
@@ -140,10 +145,24 @@ namespace ryo {
         if (!m_internal->metalView)
             m_internal->metalView = SDL_Metal_CreateView(m_internal->sdlWindow);
         return m_internal->metalView;
+        #elif defined(RYO_LINUX)
+        const char* driver = SDL_GetCurrentVideoDriver();
+        if (driver == nullptr)
+            return nullptr;
+
+        if (SDL_strcmp(driver, "wayland") == 0)
+            return SDL_GetPointerProperty(props, SDL_PROP_WINDOW_WAYLAND_SURFACE_POINTER, nullptr);
+
+        if (SDL_strcmp(driver, "x11") == 0)
+            return reinterpret_cast<void *>(static_cast<uintptr_t>(SDL_GetNumberProperty(props, SDL_PROP_WINDOW_X11_WINDOW_NUMBER, 0)));
+
+        return nullptr;
         #else
         #pragma error "Native window handle sdl pointer property not specified"
         #endif
     }
+
+    // TODO: add ndt and window type(win32, cocoa, gxm, wayland, x11)
 
     const char* Window::titleGet() const {
         RYO_ENSURE(valid(), nullptr, "Invalid window");

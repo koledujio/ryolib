@@ -2,6 +2,8 @@
 
 #include "ryolib/runtime/object.h"
 
+#include <climits>
+
 namespace ryo {
     ObjectControl::ObjectControl(Object* object, void (*suicideCallback)(Object*))
     : m_object(object), m_suicideCallback(suicideCallback)

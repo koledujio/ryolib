@@ -57,6 +57,22 @@ namespace ryo {
             caps.windowTitlesSupported = false;
             caps.nativeWindowHandleSupported = true;
             caps.quitSupported = false;
+#elif defined(RYO_LINUX)
+            // TODO: add linux mobile target
+            // TODO: update docs
+            caps.platformType = PLATFORM_LINUX;
+            caps.deviceType = DEVICE_DESKTOP;
+            caps.sizeManagementType = SIZE_FREE_RESIZABLE;
+            caps.isTablet = _platformIsTablet();
+            caps.fixedDefaultOrientation = true;
+            caps.supportsMultipleWindows = true;
+            caps.controllerSupport = true;
+            caps.keyboardSupport = true;
+            caps.mouseSupport = true;
+            caps.touchSupport = true;
+            caps.windowTitlesSupported = true;
+            caps.nativeWindowHandleSupported = true;
+            caps.quitSupported = true;
 #else
             #error "Capabilities not defined for target"
 #endif

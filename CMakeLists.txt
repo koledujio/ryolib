@@ -42,6 +42,7 @@ set(RYOLIB_SOURCES
 
     src/runtime/object.cpp
     src/runtime/object_control.cpp
+        src/backend/graphics/stub/stencil/public/stencil.cpp
 )
 
 set(RYOLIBC_SOURCES
@@ -231,6 +232,23 @@ elseif(VITA)
 
     include(audio/SDLMixerBackend)
     setup_sdl_mixer_backend(ryolib)
+elseif(LINUX)
+    target_compile_definitions(ryolib PUBLIC RYO_LINUX=1)
+
+    include(graphics/StubBackend)
+    setup_stub_graphics_backend(ryolib)
+
+    include(windowing/SDLBackend)
+    setup_sdl_backend(ryolib)
+
+    include(text/SDLBackend)
+    setup_sdl_ttf_backend(ryolib)
+
+    include(image/StbImageBackend)
+    setup_stb_image_backend(ryolib)
+
+    include(audio/MiniaudioBackend)
+    setup_miniaudio_backend(ryolib)
 else()
     message(FATAL_ERROR
         "[ryolib] Unsupported platform ${CMAKE_SYSTEM_NAME}.\n"

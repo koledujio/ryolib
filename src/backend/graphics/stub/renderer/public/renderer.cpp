@@ -11,7 +11,9 @@ namespace ryo {
     bool Renderer::valid() const {return true;}
 
     bool Renderer::resize(unsigned int width, unsigned int height) {return true;}
-    bool Renderer::sizeGet(unsigned int& outWidth, unsigned int& outHeight) const {outWidth = 0; outHeight = 0; return false;}
+    bool Renderer::sizeGet(unsigned int& outWidth, unsigned int& outHeight) const {outWidth = 1000; outHeight = 1000; return true;}
+    bool Renderer::contentScaleGet(float &outScale) {return 1.0f;}
+    bool Renderer::contentScaleSet(float scale) {return true;}
     bool Renderer::vsyncGet(bool& outEnabled) const {outEnabled = true; return true;}
     bool Renderer::vsyncSet(bool enabled) {return enabled;}
 
