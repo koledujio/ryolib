@@ -20,23 +20,8 @@ option(RYO_SAFETY
     ON
 )
 
-option(RYOLIB_BUILD_C_BINDING
-    "Build the C ABI binding target (ryolibc)"
-    ON
-)
-
 option(RYOLIB_BUILD_SHARED
     "Build ryolib as a shared library instead of a static library"
-    OFF
-)
-
-option(RYOLIBC_BUILD_SHARED
-    "Build the C binding as a shared library instead of a static library"
-    OFF
-)
-
-option(RYOLIB_COMBINED_SHARED
-    "Combine ryolib and ryolibc into one shared library when both shared builds are requested"
     OFF
 )
 
@@ -94,41 +79,8 @@ if(RYO_SDL3_TTF_DYNAMIC OR RYO_SDL3_MIXER_DYNAMIC)
     endif()
 endif()
 
-function(_ryolib_combined_shared_enabled OUT_VAR)
-    if(RYOLIB_BUILD_C_BINDING
-       AND RYOLIB_BUILD_SHARED
-       AND RYOLIBC_BUILD_SHARED
-       AND RYOLIB_COMBINED_SHARED)
-        set(${OUT_VAR} TRUE PARENT_SCOPE)
-    else()
-        set(${OUT_VAR} FALSE PARENT_SCOPE)
-    endif()
-endfunction()
-
 function(_ryolib_validate_options)
-    if(NOT RYOLIB_BUILD_C_BINDING)
-        if(RYOLIBC_BUILD_SHARED)
-            message(FATAL_ERROR
-                "[ryolib] RYOLIBC_BUILD_SHARED requires RYOLIB_BUILD_C_BINDING"
-            )
-        endif()
-
-        if(RYOLIB_COMBINED_SHARED)
-            message(FATAL_ERROR
-                "[ryolib] RYOLIB_COMBINED_SHARED requires RYOLIB_BUILD_C_BINDING"
-            )
-        endif()
-    endif()
-
-    if(RYOLIB_COMBINED_SHARED
-       AND NOT (RYOLIB_BUILD_SHARED AND RYOLIBC_BUILD_SHARED))
-        message(STATUS
-            "[ryolib] RYOLIB_COMBINED_SHARED requires RYOLIB_BUILD_SHARED and "
-            "RYOLIBC_BUILD_SHARED; building separate libraries"
-        )
-    endif()
-
-    if(RYOLIB_BUILD_SHARED OR (RYOLIB_BUILD_C_BINDING AND RYOLIBC_BUILD_SHARED))
+    if(RYOLIB_BUILD_SHARED)
         if(VITA)
             message(FATAL_ERROR "[ryolib] Shared builds are not supported on Vita")
         endif()

@@ -9,9 +9,7 @@ The library is the repository's top-level project, there's a demo application in
 ```
 CMakeLists.txt        library project and target definition
 include/ryolib/       public C++ headers
-include/ryolibc/      public C ABI headers
 src/                  library implementation and built-in shaders
-src/binding_c/        C ABI to C++ bridge implementation
 cmake/                platform/backend CMake modules
 examples/             example application, assets and build helpers
 examples/build-*.sh   convenience scripts for the example app
@@ -80,7 +78,7 @@ The resulting package is `examples/build-vita/dist/TestApp.vpk`, it embeds every
 
 ### Using ryolib as a library
 
-ryolib can be easily used as an library in another C/C++/Obj-C/Obj-C++ project using the CMake build system,
+ryolib can be easily used as an library in another C++ project using the CMake build system,
 a fuller example of how this can be done using `add_subdirectory` is the examples app in the `examples` directory in this repo. I recommend you pin the ryolib version you are using to a specific commit or version as to not have frequent issues from ryolib updates. Below you can find a list of multiple minimal ways of including `ryolib` in another project using CMake.
 
 #### Git submodule / vendored copy
@@ -106,31 +104,6 @@ FetchContent_MakeAvailable(ryolib)
 
 target_link_libraries(myproject PRIVATE ryolib::ryolib)
 ```
-
-### Using the C binding
-
-`ryolibc` is a flat C ABI over ryolib. It uses opaque handles, `RYBOOL` return
-values and `ryo_error_get()` for diagnostics, so it can be consumed from C,
-C++, C#, Rust, Zig, Swift and other languages with C FFI.
-
-```cmake
-add_subdirectory(third_party/ryolib)
-
-add_executable(myproject src/main.c)
-target_link_libraries(myproject PRIVATE ryolibc::ryolibc)
-```
-
-Public headers are under `include/ryolibc/`. Include `<ryolibc/ryolib.h>` for
-the umbrella header, or include only the subsystem headers you need. The C++
-implementation stays private behind the shared or static library.
-
-Set `RYOLIB_BUILD_C_BINDING=OFF` to omit the C ABI target entirely. Set
-`RYOLIBC_BUILD_SHARED=ON` to build a `.dylib`, `.so` or `.dll` instead of a
-static library, or `RYOLIB_BUILD_SHARED=ON` to make the C++ library shared.
-When both shared options are enabled, `RYOLIB_COMBINED_SHARED=ON` builds a
-single shared library containing both the C++ API and C ABI; the CMake targets
-`ryolib::ryolib` and `ryolibc::ryolibc` then point to that library.
-Shared builds are not supported on Vita.
 
 ### Assets and application packaging
 
@@ -247,10 +220,7 @@ Options are declared in `cmake/Options.cmake`.
 | `RYOLIB_OUTPUT_DIR` | `${CMAKE_BINARY_DIR}/dist` | Folder where `ryolib_package_app()` writes final executables, bundles and VPKs. |
 | `RYO_DEBUG` | `ON` in `Debug`, otherwise `OFF` | Compile in debug assertions that abort on invalid use. |
 | `RYO_SAFETY` | `ON` | Compile in runtime safety checks that report an error and return instead of crashing. |
-| `RYOLIB_BUILD_C_BINDING` | `ON` | Build the `ryolibc` C ABI target. |
 | `RYOLIB_BUILD_SHARED` | `OFF` | Build `ryolib` as a shared library instead of a static library. |
-| `RYOLIBC_BUILD_SHARED` | `OFF` | Build `ryolibc` as a shared library instead of a static library. |
-| `RYOLIB_COMBINED_SHARED` | `OFF` | When both shared options are enabled, build one shared library containing both APIs. |
 | `RYO_SDL3_DYNAMIC` | `OFF` | Link SDL3 dynamically instead of statically. |
 | `RYO_SDL3_TTF_DYNAMIC` | `OFF` | Link SDL3_ttf dynamically instead of statically; enables `RYO_SDL3_DYNAMIC`. |
 | `RYO_SDL3_MIXER_DYNAMIC` | `OFF` | Link SDL3_mixer dynamically instead of statically; enables `RYO_SDL3_DYNAMIC`. |
