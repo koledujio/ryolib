@@ -1,4 +1,4 @@
-include(graphics/CompileHLSL)
+include(graphics/utilities/CompileHLSL)
 
 function(setup_d3d11_backend TARGET_NAME)
     file(GLOB_RECURSE D3D11_SOURCES CONFIGURE_DEPENDS

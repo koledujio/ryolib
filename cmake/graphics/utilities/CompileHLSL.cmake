@@ -5,7 +5,7 @@ find_program(FXC_EXECUTABLE fxc
     "$ENV{DXSDK_DIR}/Utilities/bin/x64"
 )
 
-set(GFX_HLSL_CMAKE_DIR "${CMAKE_CURRENT_LIST_DIR}")
+set(GFX_HLSL_CMAKE_DIR "..")
 
 function(target_compile_hlsl TARGET_NAME)
     cmake_parse_arguments(ARG "" "" "SHADERS" ${ARGN})

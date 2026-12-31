@@ -41,7 +41,7 @@ function(setup_metal_backend TARGET_NAME)
         set(DEFAULT_SDK "${CMAKE_OSX_SYSROOT}")
     endif()
 
-    set(COMPILE_METAL_SCRIPT "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/compile_metal.sh")
+    set(COMPILE_METAL_SCRIPT "${CMAKE_CURRENT_FUNCTION_LIST_DIR}/utilities/compile_metal.sh")
 
     foreach(SHADER IN LISTS METAL_SHADERS)
         get_filename_component(SHADER_NAME ${SHADER} NAME_WE)
