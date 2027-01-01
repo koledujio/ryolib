@@ -11,7 +11,7 @@ namespace ryo {
     class Weak final {
     public:
         Weak() = default;
-        explicit Weak(std::nullptr_t);
+        Weak(std::nullptr_t);
 
         Weak(const Weak<T>& other);
         Weak(Weak<T>&& other) noexcept;
