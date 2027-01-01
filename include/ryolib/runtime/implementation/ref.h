@@ -8,6 +8,15 @@ namespace ryo {
     Ref<T>::Ref(std::nullptr_t) {}
 
     template<typename T>
+    Ref<T>::Ref(const Object* object) {
+        if (!object)
+            return;
+
+        if (ObjectControl* control = object->getControl(); control && control->retain())
+            m_control = control;
+    }
+
+    template<typename T>
     Ref<T>::Ref(ObjectControl* objectControl) {
         if (objectControl && objectControl->retain())
             m_control = objectControl;

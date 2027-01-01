@@ -13,7 +13,8 @@ namespace ryo {
     class Ref final {
     public:
         Ref() = default;
-        explicit Ref(std::nullptr_t);
+        Ref(std::nullptr_t);
+        explicit Ref(const Object* object);
         explicit Ref(ObjectControl* objectControl);
         explicit Ref(ObjectControl* objectControl, AdoptRefTag);
 
