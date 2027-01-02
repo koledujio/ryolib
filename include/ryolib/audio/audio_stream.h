@@ -2,207 +2,200 @@
 
 #include <cstdint>
 
+#include "../runtime/object.h"
+#include "../runtime/ref.h"
+#include "../runtime/validatable.h"
+
+#include "backend/audio_stream.h"
+
 namespace ryo {
-    // Forward declarations
-    struct AudioEngine;
-
-    /**
-     * @brief Backend-specific internal implementation struct.
-     */
-    struct InternalAudioStream;
-
-    /**
-     * @brief Audio stream format.
-     */
-    enum AudioFormat {
-        AUDIO_FORMAT_S16,
-        AUDIO_FORMAT_F32
-    };
-
-    /**
-     * @brief Audio stream configuration.
-     */
-    struct AudioStreamDesc {
-        uint32_t sampleRate = 48000;           ///< The audio's sample rate
-        uint16_t channels = 2;                 ///< Number of audio m_channels.
-        AudioFormat format = AUDIO_FORMAT_S16; ///< Audio m_format
-        uint32_t bufferFrames = 4096;          ///< Number of buffer frames
-
-        /**
-         * @brief Initial audio volume.
-         *
-         * @pre Cannot be less than 0.0f.
-         *
-         * @note If the value is more than 1.0f, gain is also increased.
-         */
-        float volume = 1.0f;
-    };
+    class AudioDevice;
 
     /**
      * @brief PCM audio stream.
      *
-     * @see AudioEngine
+     * Queues interleaved PCM frames for playback in the format from @ref AudioStreamDesc.
+     *
+     * @see AudioDevice
      * @see Sound
+     * @see errorGet()
      */
-    struct AudioStream {
-        InternalAudioStream* m_internal = nullptr;
-
+    class AudioStream : public Object, public IValidatable {
+    public:
         /**
-         * @brief Creates a new audio stream.
+         * @brief Creates a wrapper around an audio stream backend.
          *
-         * @pre The audio engine must be valid.
-         * @pre The audio stream volume must not be less than 0.0f.
+         * @note Create streams through @ref AudioDevice::createAudioStream() instead.
          *
-         * @note Use @ref valid() to check if the audio engine has been created and initialized
-         * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @param[in] engine     Audio engine to use for audio output.
-         * @param[in] streamDesc Audio stream configuration options.
+         * @param[in] backend Initialized stream backend.
+         * @param[in] device  Audio device this stream belongs to.
          */
-        AudioStream(const AudioEngine& engine, AudioStreamDesc streamDesc);
+        AudioStream(Ref<IAudioStreamBackend> backend, Ref<AudioDevice> device);
         ~AudioStream();
 
         AudioStream(const AudioStream&) = delete;
         AudioStream& operator=(const AudioStream&) = delete;
-
-        AudioStream(AudioStream&&);
-        AudioStream& operator=(AudioStream&&);
+        AudioStream(AudioStream&&) = delete;
+        AudioStream& operator=(AudioStream&&) = delete;
 
         /**
-         * @brief Checks if the audio stream is valid and initialized.
+         * @brief Checks if the audio stream is initialized.
          *
          * @return True if the audio stream is valid, false otherwise.
          *
          * @see errorGet()
          */
-        bool valid() const;
+        bool isValid() const override;
 
         /**
-         * @brief Writes new pcm frames to the audio stream.
+         * @brief Gets the audio device this stream was created from.
          *
-         * @pre The audio stream must be valid.
+         * @pre The audio stream must be valid (@ref isValid() == true).
          *
-         * @note Frames are interleaved.
+         * @return Reference to the owning @ref AudioDevice, or nullptr if invalid.
          *
-         * @param[in] frames     Pointer to the frames' data.
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
+         *
+         * @see errorGet()
+         */
+        Ref<AudioDevice> getAudioDevice() const;
+
+        /**
+         * @brief Writes new PCM frames to the audio stream.
+         *
+         * @pre The audio stream must be valid (@ref isValid() == true).
+         * @pre @p frames must not be nullptr.
+         * @pre @p frameCount must be greater than 0.
+         *
+         * @note Frames are interleaved and must match the format in @ref AudioStreamDesc.
+         *
+         * @param[in] frames     Pointer to the PCM frame data.
          * @param[in] frameCount Number of frames provided.
          *
-         * @return Number of frames queued.
+         * @return Number of frames queued, which may be less than @p frameCount if the
+         *         buffer is full, or 0 on failure.
          *
-         * @see valid()
-         * @see availableGet()
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
+         *
+         * @see getAvailable()
+         * @see errorGet()
          */
         uint32_t write(const void* frames, uint32_t frameCount);
 
         /**
-         * @brief Gets the amount of frames that are ready to be played.
+         * @brief Gets the number of queued PCM frames waiting to be played.
          *
-         * @pre The audio stream must be valid.
+         * @pre The audio stream must be valid (@ref isValid() == true).
          *
-         * @return Number of frames available to play, or 0 if the audio stream is invalid.
-         *
-         * @see valid()
-         * @see availableGet()
-         */
-        uint32_t availableGet() const;
-
-        /**
-         * @brief Begins playback of the audio stream.
-         *
-         * Begins playback of the audio stream from the beginning.
-         * If the audio stream is currently playing or paused, it is stopped, seeked to the beginning
-         * and the audio stream begins playing.
-         *
-         * @pre The audio stream must be valid.
+         * @return Number of queued frames, or 0 on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @return True if the audio stream has begun to play, false on failure.
+         * @see write()
+         * @see errorGet()
+         */
+        uint32_t getAvailable() const;
+
+        /**
+         * @brief Starts playback from the beginning.
+         *
+         * If the stream is playing or paused, it is stopped, seeked to the beginning
+         * and starts playing.
+         *
+         * @pre The audio stream must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
+         *
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see resume()
          * @see pause()
          * @see stop()
+         * @see errorGet()
          */
         bool play();
 
         /**
-         * @brief Resumes playback of the audio stream.
+         * @brief Resumes playback from the current position.
          *
-         * Resumes playback of the audio stream from the current playback position.
-         * If the audio stream is playing, this does nothing.
-         * If the audio stream is stopped, this plays it from the beginning.
+         * Does nothing if the stream is playing. If it is stopped, plays from the beginning.
          *
-         * @pre The audio stream must be valid.
+         * @pre The audio stream must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @return True if the audio stream has been resumed, false on failure.
          *
          * @see play()
          * @see pause()
          * @see stop()
+         * @see errorGet()
          */
         bool resume();
 
         /**
-         * @brief Pauses playback of the audio stream.
+         * @brief Pauses playback at the current position.
          *
-         * Pauses playback of the audio stream at the current playback position.
-         * If the audio stream is not playing, this does nothing.
+         * Does nothing if the stream is not playing.
          *
-         * @pre The audio stream must be valid.
+         * @pre The audio stream must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @return True if the audio stream has been paused, false on failure.
          *
          * @see play()
          * @see resume()
          * @see stop()
+         * @see errorGet()
          */
         bool pause();
 
         /**
-         * @brief Stops playback of the audio stream and clears queued pcm.
+         * @brief Stops playback, seeks to the beginning and clears queued PCM frames.
          *
-         * Stops playback of the audio stream and clears currently queued pcm frames.
-         * If the audio stream is not playing, this seeks the playback position to the beginning
-         * and clears queued pcm frames.
-         * If the audio stream is playing, this stops playback, seeks to the beginning and clears queued
-         * pcm frames.
+         * @pre The audio stream must be valid (@ref isValid() == true).
          *
-         * @pre The audio stream must be valid.
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @return True if the audio stream has been stopped and the pcm frames have been cleared, false on failure.
-         *
          * @see play()
-         * @see resume()
-         * @see pause()
+         * @see clear()
+         * @see errorGet()
          */
         bool stop();
 
         /**
          * @brief Sets the audio stream's volume.
          *
-         * @pre The audio stream must be valid.
-         * @pre The target volume must not be less than 0.0f.
+         * @pre The audio stream must be valid (@ref isValid() == true).
+         * @pre @p volume must not be less than 0.0f.
          *
-         * @note If the target volume is more than 1.0f, gain is applied.
+         * @note Values above 1.0f apply gain.
          *
          * @param[in] volume Target volume.
+         *
+         * @see isValid()
          */
-        void volumeSet(float volume);
+        void setVolume(float volume);
 
         /**
-         * @brief Clears queued pcm frames.
+         * @brief Clears queued PCM frames.
          *
-         * @pre The audio stream must be valid.
+         * @pre The audio stream must be valid (@ref isValid() == true).
          *
-         * @note If there are no queued pcm frames, this function does nothing.
+         * @note Does nothing if there are no queued frames.
+         *
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
+         *
+         * @see stop()
+         * @see errorGet()
          */
         void clear();
+
+    protected:
+        Ref<IAudioStreamBackend> m_backend;
+        Ref<AudioDevice> m_device;
     };
 }

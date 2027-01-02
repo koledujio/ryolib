@@ -2,106 +2,40 @@
 
 #include <cstdint>
 
+#include "../runtime/object.h"
+#include "../runtime/ref.h"
+#include "../runtime/validatable.h"
+
+#include "backend/sound.h"
+
 namespace ryo {
-    // Forward declarations
-    struct AudioEngine;
+    class AudioDevice;
 
     /**
-     * @brief Backend-specific internal implementation struct.
-     */
-    struct InternalSound;
-
-    /**
-     * @brief Sound load type.
-     */
-    enum SoundLoadType {
-        SOUND_LOAD_TYPE_DECODE, ///< Decodes and stores the sound in memory.
-        SOUND_LOAD_TYPE_STREAM  ///< Dynamically streams the sound from the specified path.
-    };
-
-    /**
-     * @brief Sound configuration options.
-     */
-    struct SoundConfig {
-        /**
-         * @brief Initial sound volume.
-         *
-         * @note Must not be less than 0.0f.
-         * @note Setting this to more than 1.0f applies gain.
-         */
-        float volume = 1.0f;
-
-        /**
-         * @brief Specifies weather the sound should loop back to the beginning instead of stopping at the end.
-         */
-        bool looping = false;
-    };
-
-    /**
-     * @brief Sound load configuration options.
-     */
-    struct SoundDesc {
-        const char* path = nullptr;                      ///< Path to load m_sound from, must not be nullptr.
-        SoundLoadType loadType = SOUND_LOAD_TYPE_DECODE; ///< Sound load m_type.
-        SoundConfig config;                              ///< Initial m_sound configuration options.
-    };
-
-    /**
-     * @brief Decoded or streamed sound from specified path.
+     * @brief Decoded or streamed sound loaded from a path.
      *
-     * @see AudioEngine
+     * @see AudioDevice
+     * @see SoundDesc
      * @see AudioStream
+     * @see errorGet()
      */
-    struct Sound {
-        InternalSound* m_internal = nullptr;
-
+    class Sound : public Object, public IValidatable {
+    public:
         /**
-         * @brief Loads a sound from the specified path.
+         * @brief Creates a wrapper around a sound backend.
          *
-         * @pre The audio engine must be valid.
-         * @pre The specified path in the sound load configuration options must not be nullptr.
-         * @pre The initial volume specified in the sound load configuration options must not be less
-         * than 0.0f.
+         * @note Create sounds through @ref AudioDevice::createSound() instead.
          *
-         * @note Use @ref valid() to check if the audio engine has been created and initialized
-         * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @param engine    Audio engine to use for sound output.
-         * @param soundDesc Sound load configuration options.
-         *
-         * @see valid()
+         * @param[in] backend Initialized sound backend.
+         * @param[in] device  Audio device this sound belongs to.
          */
-        Sound(const AudioEngine& engine, SoundDesc soundDesc);
-
-        /**
-         * @brief Clones a specified already existing sound.
-         *
-         * Clones a specified, already existing sound by sharing the same memory, but allowing multiple
-         * different playback states and layering of the same audio.
-         *
-         * @pre The audio engine must be valid.
-         * @pre The audio engine must be the same as the source sound's.
-         * @pre The source sound must be valid.
-         *
-         * @note Use @ref valid() to check if the audio engine has been created and initialized
-         * successfully.
-         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @param[in] engine Audio engine to use for sound output.
-         * @param[in] source Source sound to clone.
-         *
-         * @see valid()
-         * @see errorGet()
-         */
-        Sound(const AudioEngine& engine, const Sound& source);
+        Sound(Ref<ISoundBackend> backend, Ref<AudioDevice> device);
         ~Sound();
 
         Sound(const Sound&) = delete;
         Sound& operator=(const Sound&) = delete;
-
-        Sound(Sound&&);
-        Sound& operator=(Sound&&);
+        Sound(Sound&&) = delete;
+        Sound& operator=(Sound&&) = delete;
 
         /**
          * @brief Checks if the sound is valid and loaded.
@@ -110,138 +44,182 @@ namespace ryo {
          *
          * @see errorGet()
          */
-        bool valid() const;
+        bool isValid() const override;
 
         /**
-         * @brief Begins playback of the sound.
+         * @brief Gets the audio device this sound was created from.
          *
-         * Begins playback of the sound from the beginning.
-         * If the sound is currently playing or paused, it is stopped, seeked to the beginning
-         * and starts playing.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @pre The sound must be valid.
+         * @return Reference to the owning @ref AudioDevice, or nullptr if invalid.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
-         * @return True if the sound has started playing, false on failure.
+         * @see errorGet()
+         */
+        Ref<AudioDevice> getAudioDevice() const;
+
+        /**
+         * @brief Clones this sound.
+         *
+         * Shares the loaded audio data, but keeps a separate playback state so the
+         * same sound can be played layered or at different positions.
+         *
+         * @pre The sound must be valid (@ref isValid() == true).
+         *
+         * @return A valid @ref Sound, or nullptr on failure or if the backend does
+         *         not support cloning.
+         *
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
+         *
+         * @see errorGet()
+         */
+        Ref<Sound> clone();
+
+        /**
+         * @brief Starts playback from the beginning.
+         *
+         * If the sound is playing or paused, it is stopped, seeked to the beginning
+         * and starts playing.
+         *
+         * @pre The sound must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
+         *
+         * @note On failure, an error message is set and can be retrieved via @ref errorGet().
          *
          * @see resume()
          * @see pause()
          * @see stop()
+         * @see errorGet()
          */
         bool play();
 
         /**
-         * @brief Resumes playback of the sound.
+         * @brief Resumes playback from the current position.
          *
-         * Resumes playback of the sound from the current playback position.
-         * If the sound is playing, this does nothing.
-         * If the sound is stopped, this plays it from the beginning.
+         * Does nothing if the sound is playing. If it is stopped, plays from the beginning.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @return True if the sound has been resumed, false on failure.
          *
          * @see play()
          * @see pause()
          * @see stop()
+         * @see errorGet()
          */
         bool resume();
 
         /**
-         * @brief Pauses playback of the sound.
+         * @brief Pauses playback at the current position.
          *
-         * Pauses playback of the sound at the current playback position.
-         * If the sound is not playing, this does nothing.
+         * Does nothing if the sound is not playing.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
+         *
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @return True if the sound has been paused, false on failure.
          *
          * @see play()
          * @see resume()
          * @see stop()
+         * @see errorGet()
          */
         bool pause();
 
         /**
-         * @brief Stops playback of the sound.
+         * @brief Stops playback and seeks to the beginning.
          *
-         * Stops playback of the sound.
-         * If the sound is not playing, this seeks the playback position to the beginning.
-         * If the sound is playing, this stops playback and then seeks to the beginning.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @pre The sound must be valid.
+         * @return True on success, false on failure.
          *
          * @note On failure, an error message is set and can be retrieved via @ref errorGet().
-         *
-         * @return True if the sound has been stopped, false on failure.
          *
          * @see play()
          * @see resume()
          * @see pause()
+         * @see errorGet()
          */
         bool stop();
 
         /**
          * @brief Sets the sound's volume.
          *
-         * @pre The sound must be valid.
-         * @pre The target volume must not be less than 0.0f.
+         * @pre The sound must be valid (@ref isValid() == true).
+         * @pre @p volume must not be less than 0.0f.
          *
-         * @note If the target volume is more than 1.0f, gain is applied.
+         * @note Values above 1.0f apply gain.
          *
          * @param[in] volume Target volume.
+         *
+         * @see isValid()
          */
-        void volumeSet(float volume);
+        void setVolume(float volume);
 
         /**
-         * @brief Sets if the sound will loop to the beginning after finishing.
+         * @brief Sets whether the sound loops back to the beginning when it finishes.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @param[in] looping Target looping boolean.
+         * @param[in] looping Target looping flag.
+         *
+         * @see isValid()
          */
-        void loopingSet(bool looping);
+        void setLooping(bool looping);
 
         /**
          * @brief Gets the duration of the sound in milliseconds.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @return Duration of the sound in milliseconds, or 0 if invalid.
+         * @return Duration in milliseconds, or 0 if invalid or unsupported by the backend.
+         *
+         * @see getDurationSeconds()
          */
-        uint32_t durationMillisecondsGet() const;
+        uint32_t getDurationMilliseconds() const;
 
         /**
          * @brief Gets the duration of the sound in seconds.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @return Duration of the sound in seconds, or 0.0f if invalid.
+         * @return Duration in seconds, or 0.0f if invalid or unsupported by the backend.
+         *
+         * @see getDurationMilliseconds()
          */
-        float durationSecondsGet() const;
+        float getDurationSeconds() const;
 
         /**
-         * @brief Gets the playback time of the sound in milliseconds.
+         * @brief Gets the current playback time of the sound in milliseconds.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @return Current playback time of the sound in milliseconds, or 0 if invalid.
+         * @return Current playback time in milliseconds, or 0 if invalid or unsupported
+         *         by the backend.
+         *
+         * @see getCurrentSeconds()
          */
-        uint32_t currentMillisecondsGet() const;
+        uint32_t getCurrentMilliseconds() const;
 
         /**
-         * @brief Gets the playback time of the sound in seconds.
+         * @brief Gets the current playback time of the sound in seconds.
          *
-         * @pre The sound must be valid.
+         * @pre The sound must be valid (@ref isValid() == true).
          *
-         * @return Current playback time of the sound in seconds, or 0.0f if invalid.
+         * @return Current playback time in seconds, or 0.0f if invalid or unsupported
+         *         by the backend.
+         *
+         * @see getCurrentMilliseconds()
          */
-        float currentSecondsGet() const;
+        float getCurrentSeconds() const;
+
+    protected:
+        Ref<ISoundBackend> m_backend;
+        Ref<AudioDevice> m_device;
     };
 }
